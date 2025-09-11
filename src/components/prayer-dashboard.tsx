@@ -82,18 +82,18 @@ const FeatureButton = ({
 
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
-  const [prayerTimes, setPrayerTimes] = useState < PrayerTimes | null > (null);
-  const [location, setLocation] = useState < Location | null > (settings.location);
+  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
+  const [location, setLocation] = useState<Location | null>(settings.location);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
-  const [nextPrayerInfo, setNextPrayerInfo] = useState < {
+  const [nextPrayerInfo, setNextPrayerInfo] = useState<{
     name: string;
     countdown: string;
     time: string;
-  } | null > (null);
+  } | null>(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
-  const adhanAudioRef = useRef < HTMLAudioElement > (null);
+  const adhanAudioRef = useRef<HTMLAudioElement>(null);
 
   const fetchPrayerTimes = (loc: Location, method: string) => {
     setIsLoading(true);
