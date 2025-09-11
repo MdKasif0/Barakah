@@ -347,10 +347,7 @@ export default function PrayerDashboard() {
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
            <div className="space-y-4">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <span className="cursor-pointer">{location?.city || "Set Location"}</span>
-                </div>
+            <div className="flex items-center justify-end">
                  <Button variant="ghost" size="icon" onClick={() => setIsLocationModalOpen(true)}>
                     <MapPin className="h-5 w-5 text-white" />
                 </Button>
@@ -553,4 +550,5 @@ export default function PrayerDashboard() {
     
 
     
+
 
