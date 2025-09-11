@@ -178,6 +178,8 @@ export default function PrayerDashboard() {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
+  const [currentDate, setCurrentDate] = useState({ islamic: '', gregorian: '' });
+
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
@@ -227,6 +229,12 @@ export default function PrayerDashboard() {
   };
 
   useEffect(() => {
+    // This will only run on the client, after initial hydration
+    setCurrentDate({
+        islamic: getHijriDate(new Date()),
+        gregorian: format(new Date(), "EEEE, MMMM d, yyyy"),
+    });
+
     if (settingsLoaded) {
       if (settings.location) {
         setLocation(settings.location);
@@ -329,9 +337,6 @@ export default function PrayerDashboard() {
     setIsLocationModalOpen(false);
   };
 
-  const islamicDate = getHijriDate(new Date());
-  const gregorianDate = format(new Date(), "EEEE, MMMM d, yyyy");
-
   return (
     <div className="relative min-h-screen">
       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
@@ -365,8 +370,17 @@ export default function PrayerDashboard() {
          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/10 p-3 shadow-lg backdrop-blur-sm">
             <div className="flex items-center justify-between text-white">
               <div>
-                <p className="font-semibold text-base">{islamicDate}</p>
-                <p className="text-xs text-white/70">{gregorianDate}</p>
+                {currentDate.islamic ? (
+                    <>
+                        <p className="font-semibold text-base">{currentDate.islamic}</p>
+                        <p className="text-xs text-white/70">{currentDate.gregorian}</p>
+                    </>
+                ) : (
+                    <>
+                        <Skeleton className="w-40 h-6 mb-1 bg-white/20" />
+                        <Skeleton className="w-48 h-4 bg-white/20" />
+                    </>
+                )}
               </div>
               <div className="text-right">
                 <div className="text-xl font-bold">
