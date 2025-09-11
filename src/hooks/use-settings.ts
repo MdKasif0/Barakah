@@ -2,19 +2,42 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
+type PrayerNotificationSettings = {
+  fajr: boolean;
+  dhuhr: boolean;
+  asr: boolean;
+  maghrib: boolean;
+  isha: boolean;
+};
+
 type Settings = {
   calculationMethod: string;
-  adhanAudio: boolean;
   language: string;
   location: { latitude: number; longitude: number; city: string } | null;
+  notifications: PrayerNotificationSettings;
+  adhanAudio: PrayerNotificationSettings;
 };
 
 const defaultSettings: Settings = {
   calculationMethod: 'ISNA',
-  adhanAudio: true,
   language: 'en',
   location: null,
+  notifications: {
+    fajr: true,
+    dhuhr: true,
+    asr: true,
+    maghrib: true,
+    isha: true,
+  },
+  adhanAudio: {
+    fajr: true,
+    dhuhr: false,
+    asr: false,
+    maghrib: true,
+    isha: false,
+  },
 };
+
 
 const SETTINGS_KEY = 'barakah-settings';
 
@@ -26,7 +49,9 @@ export function useSettings() {
     try {
       const storedSettings = localStorage.getItem(SETTINGS_KEY);
       if (storedSettings) {
-        setSettings(JSON.parse(storedSettings));
+        const parsed = JSON.parse(storedSettings);
+        // Merge stored settings with defaults to avoid breakages on new settings
+        setSettings(prev => ({ ...defaultSettings, ...parsed, notifications: {...defaultSettings.notifications, ...parsed.notifications}, adhanAudio: {...defaultSettings.adhanAudio, ...parsed.adhanAudio} }));
       }
     } catch (error) {
       console.error("Failed to load settings from localStorage", error);

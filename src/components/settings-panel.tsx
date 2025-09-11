@@ -7,9 +7,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
+import { Separator } from "./ui/separator";
+import { BellRing, Volume2 } from "lucide-react";
+import type { PrayerName } from "@/lib/types";
+
+const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
 
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded } = useSettings();
+
+  const handleNotificationChange = (prayer: string, checked: boolean) => {
+    const prayerKey = prayer.toLowerCase();
+    updateSettings({
+      notifications: {
+        ...settings.notifications,
+        [prayerKey]: checked,
+      },
+    });
+  };
+
+  const handleAudioChange = (prayer: string, checked: boolean) => {
+    const prayerKey = prayer.toLowerCase();
+    updateSettings({
+      adhanAudio: {
+        ...settings.adhanAudio,
+        [prayerKey]: checked,
+      },
+    });
+  };
+
 
   if (!isLoaded) {
     return (
@@ -24,10 +51,23 @@ export default function SettingsPanel() {
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-10 w-full" />
                     </div>
-                    <div className="flex items-center justify-between">
-                         <Skeleton className="h-4 w-28" />
-                         <Skeleton className="h-6 w-11 rounded-full" />
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-32" />
+                    <Skeleton className="h-4 w-48 mt-2" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                   {[...Array(5)].map((_, i) => (
+                     <div key={i} className="flex items-center justify-between">
+                         <Skeleton className="h-5 w-20" />
+                         <div className="flex gap-4">
+                            <Skeleton className="h-6 w-11 rounded-full" />
+                            <Skeleton className="h-6 w-11 rounded-full" />
+                         </div>
                     </div>
+                   ))}
                 </CardContent>
             </Card>
         </div>
@@ -66,22 +106,43 @@ export default function SettingsPanel() {
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Notifications</CardTitle>
-          <CardDescription>Manage audio alerts for prayers.</CardDescription>
+          <CardDescription>Manage alerts and adhan audio for each prayer.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="adhan-audio" className="flex flex-col space-y-1">
-              <span>Adhan Audio</span>
-              <span className="font-normal leading-snug text-muted-foreground">
-                Play the call to prayer at prayer times.
-              </span>
-            </Label>
-            <Switch
-              id="adhan-audio"
-              checked={settings.adhanAudio}
-              onCheckedChange={(checked) => updateSettings({ adhanAudio: checked })}
-            />
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-end gap-6 pr-2">
+            <div className="flex flex-col items-center gap-1">
+              <BellRing className="w-5 h-5 text-muted-foreground"/>
+              <span className="text-xs font-semibold text-muted-foreground">Alert</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Volume2 className="w-5 h-5 text-muted-foreground"/>
+               <span className="text-xs font-semibold text-muted-foreground">Adhan</span>
+            </div>
           </div>
+          <Separator />
+          {PRAYERS.map(prayer => {
+            const prayerKey = prayer.toLowerCase() as keyof typeof settings.notifications;
+            return (
+            <div key={prayer} className="flex items-center justify-between">
+              <Label htmlFor={`notif-${prayer}`} className="font-semibold">
+                {prayer}
+              </Label>
+              <div className="flex items-center gap-4">
+                <Switch
+                  id={`notif-${prayer}`}
+                  checked={settings.notifications[prayerKey]}
+                  onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
+                  aria-label={`${prayer} notification`}
+                />
+                 <Switch
+                  id={`audio-${prayer}`}
+                  checked={settings.adhanAudio[prayerKey]}
+                  onCheckedChange={(checked) => handleAudioChange(prayer, checked)}
+                  aria-label={`${prayer} adhan audio`}
+                />
+              </div>
+            </div>
+          )})}
         </CardContent>
       </Card>
     </div>

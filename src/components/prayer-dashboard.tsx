@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSettings } from "@/hooks/use-settings";
-import { getPrayerTimes } from "@/lib/prayer-times";
+import { getPrayerTimes, getNextPrayer } from "@/lib/prayer-times";
 import type { PrayerTimes } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,12 @@ import {
   Bell,
   ChevronRight,
   LocateFixed,
+  Volume2,
+  BellRing,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
-import { getNextPrayer } from "@/lib/prayer-times";
-import { formatDistanceToNowStrict } from "date-fns";
+import { format, formatDistanceToNowStrict, parse } from "date-fns";
 import { Progress } from "./ui/progress";
 import Link from "next/link";
 import {
@@ -92,6 +93,7 @@ export default function PrayerDashboard() {
   } | null>(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
+  const adhanAudioRef = useRef<HTMLAudioElement>(null);
 
   const fetchPrayerTimes = (loc: Location, method: string) => {
     setIsLoading(true);
@@ -123,6 +125,21 @@ export default function PrayerDashboard() {
     );
   };
 
+  const requestNotificationPermission = () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'denied') {
+          toast({
+            variant: 'destructive',
+            title: 'Notification Permission Denied',
+            description: 'You will not receive prayer alerts. You can enable them in your browser settings.',
+          });
+        }
+      });
+    }
+  };
+
+
   useEffect(() => {
     if (settingsLoaded) {
       if (settings.location) {
@@ -131,11 +148,46 @@ export default function PrayerDashboard() {
       } else {
         handleGeolocation();
       }
+      requestNotificationPermission();
     }
   }, [settings.location, settings.calculationMethod, settingsLoaded]);
+  
 
   useEffect(() => {
     if (!prayerTimes) return;
+
+    const timeoutIds: NodeJS.Timeout[] = [];
+
+    const scheduleNotifications = () => {
+        const now = new Date();
+        Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
+            if (prayerName === 'Sunrise') return;
+
+            const prayerTime = parse(prayerTimeStr, 'HH:mm', now);
+            if (prayerTime > now) {
+                const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
+                
+                if (settings.notifications[prayerKey] || settings.adhanAudio[prayerKey]) {
+                    const timeToPrayer = prayerTime.getTime() - now.getTime();
+                    
+                    const timeoutId = setTimeout(() => {
+                        if (settings.notifications[prayerKey]) {
+                            new Notification(`${prayerName} Prayer Time`, {
+                                body: `It's time for ${prayerName} prayer.`,
+                                icon: '/icon.png',
+                            });
+                        }
+                        if (settings.adhanAudio[prayerKey] && adhanAudioRef.current) {
+                            adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
+                        }
+                    }, timeToPrayer);
+                    timeoutIds.push(timeoutId);
+                }
+            }
+        });
+    };
+    
+    scheduleNotifications();
 
     const updateCountdown = () => {
       const prayer = getNextPrayer(prayerTimes);
@@ -156,8 +208,11 @@ export default function PrayerDashboard() {
     updateCountdown();
     const interval = setInterval(updateCountdown, 1000);
 
-    return () => clearInterval(interval);
-  }, [prayerTimes]);
+    return () => {
+        clearInterval(interval);
+        timeoutIds.forEach(clearTimeout);
+    };
+  }, [prayerTimes, settings.notifications, settings.adhanAudio]);
 
   const handleManualLocationSubmit = () => {
     const lat = parseFloat(manualLocation.lat);
@@ -178,18 +233,37 @@ export default function PrayerDashboard() {
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
   };
+  
+  const handleRequestPermissions = () => {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          toast({ title: 'Notifications enabled!' });
+        } else if (permission === 'denied') {
+          toast({
+            variant: 'destructive',
+            title: 'Notifications disabled',
+            description: 'You can enable them later in your browser settings.'
+          });
+        }
+      });
+    }
+  };
+
 
   const islamicDate = "Dhu'l-Qi'dah 25";
-  const gregorianDate = "Sunday, June 2 2024";
+  const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
+
 
   return (
     <div className="relative min-h-screen">
+       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
       {/* Header with Background Image */}
       <div className="relative h-60 w-full">
         <Image
           src="https://picsum.photos/seed/mosque/800/400"
           alt="Mosque"
-          layout="fill"
+          fill
           objectFit="cover"
           className="z-0"
           data-ai-hint="mosque sunset"
@@ -201,7 +275,7 @@ export default function PrayerDashboard() {
               <ArrowLeft />
             </Button>
             <h1 className="text-xl font-bold">Prayer time</h1>
-            <Button variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
+             <Button onClick={handleRequestPermissions} variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
               <Bell />
             </Button>
           </div>
