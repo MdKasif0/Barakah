@@ -350,13 +350,17 @@ export default function PrayerDashboard() {
                 <span onClick={() => setIsLocationModalOpen(true)} className="cursor-pointer">{location?.city || "Set Location"}</span>
              </div>
           </div>
+          <div>
+            <p className="text-white/80">Assalamualaikum,</p>
+            <h2 className="text-2xl font-bold text-white">Md Kasif</h2>
+          </div>
         </div>
       </div>
 
       {/* Main Content */}
       <div className="relative z-20 -mt-24 transform rounded-t-3xl bg-background p-4 pb-24">
         {/* Prayer Time Card */}
-        <div className="overflow-hidden rounded-2xl border border-border/20 bg-white/30 shadow-lg backdrop-blur-md -mt-8">
+        <div className="overflow-hidden rounded-2xl border border-border/20 bg-white/30 shadow-lg backdrop-blur-md -mt-16">
           <div className="p-4">
             <div className="flex items-center justify-between text-foreground">
               <div>
@@ -392,14 +396,6 @@ export default function PrayerDashboard() {
               : "Loading next prayer..."}
           </p>
         </div>
-
-        {/* Greeting */}
-        <Card className="mt-6 bg-transparent backdrop-blur-md border-none shadow-lg">
-          <CardContent className="p-4">
-            <p className="text-foreground/80">Assalamualaikum,</p>
-            <h2 className="text-2xl font-bold text-foreground">Abdul Qadir</h2>
-          </CardContent>
-        </Card>
 
         {/* Quran Completion */}
         <Card className="mt-6">
@@ -543,5 +539,8 @@ export default function PrayerDashboard() {
       </Dialog>
     </div>
   );
+
+    
+
 
     
