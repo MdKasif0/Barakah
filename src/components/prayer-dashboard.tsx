@@ -304,12 +304,12 @@ export default function PrayerDashboard() {
                 <p className="text-xs text-foreground/70">{gregorianDate}</p>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold">
+                <div className="text-2xl font-bold">
                   {nextPrayerInfo?.name || <Skeleton className="w-20 h-8" />}
-                </p>
-                <p className="font-bold text-2xl">
+                </div>
+                <div className="font-bold text-2xl">
                   {nextPrayerInfo?.time || <Skeleton className="w-16 h-8" />}
-                </p>
+                </div>
               </div>
             </div>
           </CardContent>
