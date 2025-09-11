@@ -31,6 +31,11 @@ import {
 } from "./ui/dialog";
 import { Label } from "./ui/label";
 import { getHijriDate } from "@/lib/hijri-date";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
 
 type Location = {
   latitude: number;
@@ -56,6 +61,58 @@ const FeatureButton = ({
     <span className="text-sm font-medium text-foreground/80">{label}</span>
   </Link>
 );
+
+const features = [
+  {
+    href: "#",
+    label: "Donate",
+    icon: <Image src="/donate-logo.png" alt="Donate" width={40} height={40} />,
+  },
+  {
+    href: "/qibla",
+    label: "Qibla",
+    icon: <Image src="/qibla-logo.png" alt="Qibla" width={40} height={40} />,
+  },
+  {
+    href: "#",
+    label: "Duas",
+    icon: <Image src="/dua-logo.png" alt="Duas" width={40} height={40} />,
+  },
+  {
+    href: "#",
+    label: "Tasbih",
+    icon: <Image src="/tasbih-logo.png" alt="Tasbih" width={40} height={40} />,
+  },
+  {
+    href: "#",
+    label: "Books",
+    icon: <Image src="/books-logo.png" alt="Books" width={40} height={40} />,
+  },
+  {
+    href: "#",
+    label: "Recitation",
+    icon: (
+      <Image
+        src="/recitation-logo.png"
+        alt="Recitation"
+        width={40}
+        height={40}
+      />
+    ),
+  },
+  {
+    href: "#",
+    label: "Hijri",
+    icon: <Image src="/hijri-logo.png" alt="Hijri" width={40} height={40} />,
+  },
+  {
+    href: "#",
+    label: "History",
+    icon: (
+      <Image src="/history-logo.png" alt="History" width={40} height={40} />
+    ),
+  },
+];
 
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
@@ -103,19 +160,19 @@ export default function PrayerDashboard() {
   };
 
   const requestNotificationPermission = () => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().then(permission => {
-        if (permission === 'denied') {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().then((permission) => {
+        if (permission === "denied") {
           toast({
-            variant: 'destructive',
-            title: 'Notification Permission Denied',
-            description: 'You will not receive prayer alerts. You can enable them in your browser settings.',
+            variant: "destructive",
+            title: "Notification Permission Denied",
+            description:
+              "You will not receive prayer alerts. You can enable them in your browser settings.",
           });
         }
       });
     }
   };
-
 
   useEffect(() => {
     if (settingsLoaded) {
@@ -128,7 +185,6 @@ export default function PrayerDashboard() {
       requestNotificationPermission();
     }
   }, [settings.location, settings.calculationMethod, settingsLoaded]);
-  
 
   useEffect(() => {
     if (!prayerTimes) return;
@@ -136,34 +192,40 @@ export default function PrayerDashboard() {
     const timeoutIds: NodeJS.Timeout[] = [];
 
     const scheduleNotifications = () => {
-        const now = new Date();
-        Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
-            if (prayerName === 'Sunrise') return;
+      const now = new Date();
+      Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
+        if (prayerName === "Sunrise") return;
 
-            const prayerTime = parse(prayerTimeStr, 'HH:mm', now);
-            if (prayerTime > now) {
-                const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
-                
-                if (settings.notifications[prayerKey] || settings.adhanAudio[prayerKey]) {
-                    const timeToPrayer = prayerTime.getTime() - now.getTime();
-                    
-                    const timeoutId = setTimeout(() => {
-                        if (settings.notifications[prayerKey]) {
-                            new Notification(`${prayerName} Prayer Time`, {
-                                body: `It's time for ${prayerName} prayer.`,
-                                icon: '/icon.png',
-                            });
-                        }
-                        if (settings.adhanAudio[prayerKey] && adhanAudioRef.current) {
-                            adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
-                        }
-                    }, timeToPrayer);
-                    timeoutIds.push(timeoutId);
-                }
-            }
-        });
+        const prayerTime = parse(prayerTimeStr, "HH:mm", now);
+        if (prayerTime > now) {
+          const prayerKey =
+            prayerName.toLowerCase() as keyof typeof settings.notifications;
+
+          if (
+            settings.notifications[prayerKey] ||
+            settings.adhanAudio[prayerKey]
+          ) {
+            const timeToPrayer = prayerTime.getTime() - now.getTime();
+
+            const timeoutId = setTimeout(() => {
+              if (settings.notifications[prayerKey]) {
+                new Notification(`${prayerName} Prayer Time`, {
+                  body: `It's time for ${prayerName} prayer.`,
+                  icon: "/icon.png",
+                });
+              }
+              if (settings.adhanAudio[prayerKey] && adhanAudioRef.current) {
+                adhanAudioRef.current
+                  .play()
+                  .catch((e) => console.error("Error playing adhan:", e));
+              }
+            }, timeToPrayer);
+            timeoutIds.push(timeoutId);
+          }
+        }
+      });
     };
-    
+
     scheduleNotifications();
 
     const updateCountdown = () => {
@@ -186,8 +248,8 @@ export default function PrayerDashboard() {
     const interval = setInterval(updateCountdown, 1000);
 
     return () => {
-        clearInterval(interval);
-        timeoutIds.forEach(clearTimeout);
+      clearInterval(interval);
+      timeoutIds.forEach(clearTimeout);
     };
   }, [prayerTimes, settings.notifications, settings.adhanAudio]);
 
@@ -204,23 +266,27 @@ export default function PrayerDashboard() {
       return;
     }
 
-    const newLocation = { latitude: lat, longitude: lon, city: "Manual Location" };
+    const newLocation = {
+      latitude: lat,
+      longitude: lon,
+      city: "Manual Location",
+    };
     setLocation(newLocation);
     fetchPrayerTimes(newLocation, settings.calculationMethod);
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
   };
-  
+
   const handleRequestPermissions = () => {
-    if ('Notification' in window) {
-      Notification.requestPermission().then(permission => {
-        if (permission === 'granted') {
-          toast({ title: 'Notifications enabled!' });
-        } else if (permission === 'denied') {
+    if ("Notification" in window) {
+      Notification.requestPermission().then((permission) => {
+        if (permission === "granted") {
+          toast({ title: "Notifications enabled!" });
+        } else if (permission === "denied") {
           toast({
-            variant: 'destructive',
-            title: 'Notifications disabled',
-            description: 'You can enable them later in your browser settings.'
+            variant: "destructive",
+            title: "Notifications disabled",
+            description: "You can enable them later in your browser settings.",
           });
         }
       });
@@ -230,10 +296,9 @@ export default function PrayerDashboard() {
   const islamicDate = getHijriDate(new Date());
   const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
 
-
   return (
     <div className="relative min-h-screen">
-       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
+      <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
       {/* Header with Background Image */}
       <div className="relative h-60 w-full">
         <Image
@@ -274,10 +339,18 @@ export default function PrayerDashboard() {
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold">
-                  {nextPrayerInfo ? nextPrayerInfo.name : <Skeleton className="w-20 h-8" />}
+                  {nextPrayerInfo ? (
+                    nextPrayerInfo.name
+                  ) : (
+                    <Skeleton className="w-20 h-8" />
+                  )}
                 </div>
                 <div className="text-2xl font-bold">
-                  {nextPrayerInfo ? nextPrayerInfo.time : <Skeleton className="w-16 h-8" />}
+                  {nextPrayerInfo ? (
+                    nextPrayerInfo.time
+                  ) : (
+                    <Skeleton className="w-16 h-8" />
+                  )}
                 </div>
               </div>
             </div>
@@ -290,7 +363,7 @@ export default function PrayerDashboard() {
           <p className="text-sm text-foreground">
             {nextPrayerInfo?.name && nextPrayerInfo.countdown
               ? `${nextPrayerInfo.name} in ${nextPrayerInfo.countdown}, get ready to go to the mosque!`
-              : 'Loading next prayer...'}
+              : "Loading next prayer..."}
           </p>
         </div>
 
@@ -316,14 +389,14 @@ export default function PrayerDashboard() {
                 <span className="text-xs font-semibold text-primary">4%</span>
               </div>
             </div>
-             <Image
-                src="https://picsum.photos/seed/quran/100/100"
-                alt="Quran"
-                width={60}
-                height={60}
-                className="rounded-md"
-                data-ai-hint="holy quran"
-              />
+            <Image
+              src="https://picsum.photos/seed/quran/100/100"
+              alt="Quran"
+              width={60}
+              height={60}
+              className="rounded-md"
+              data-ai-hint="holy quran"
+            />
           </CardContent>
         </Card>
 
@@ -333,40 +406,32 @@ export default function PrayerDashboard() {
             <h3 className="text-lg font-bold">Your Features</h3>
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="sm" className="text-primary">
-                 <Edit className="h-4 w-4 mr-1"/>
+                <Edit className="h-4 w-4 mr-1" />
               </Button>
               <Link href="#" className="text-sm font-semibold text-primary">
                 View All
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-5 gap-2">
-             <FeatureButton
-              href="#"
-              label="Donate"
-              icon={<Image src="/donate-logo.png" alt="Donate" width={40} height={40} />}
-            />
-            <FeatureButton
-              href="/qibla"
-              label="Qibla"
-              icon={<Image src="/qibla-logo.png" alt="Qibla" width={40} height={40} />}
-            />
-            <FeatureButton
-              href="#"
-              label="Duas"
-              icon={<Image src="/dua-logo.png" alt="Duas" width={40} height={40} />}
-            />
-            <FeatureButton
-              href="#"
-              label="Tasbih"
-              icon={<Image src="/tasbih-logo.png" alt="Tasbih" width={40} height={40} />}
-            />
-            <FeatureButton
-              href="#"
-              label="Books"
-              icon={<Image src="/books-logo.png" alt="Books" width={40} height={40} />}
-            />
-          </div>
+          <Carousel
+            opts={{
+              align: "start",
+              dragFree: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {features.map((feature, index) => (
+                <CarouselItem key={index} className="basis-1/4">
+                  <FeatureButton
+                    href={feature.href}
+                    label={feature.label}
+                    icon={feature.icon}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
         </div>
 
         {/* Learning Access */}
@@ -380,16 +445,30 @@ export default function PrayerDashboard() {
           <div className="grid grid-cols-2 gap-4">
             <Card className="bg-yellow-100/50 border-yellow-200/80">
               <CardContent className="p-4 relative h-32">
-                 <h4 className="font-semibold">Material</h4>
-                 <p className="text-sm text-foreground/70">11/365</p>
-                 <Image src="https://picsum.photos/seed/books/100/100" alt="Material" width={70} height={70} className="absolute bottom-2 right-2" data-ai-hint="graduation cap books" />
+                <h4 className="font-semibold">Material</h4>
+                <p className="text-sm text-foreground/70">11/365</p>
+                <Image
+                  src="https://picsum.photos/seed/books/100/100"
+                  alt="Material"
+                  width={70}
+                  height={70}
+                  className="absolute bottom-2 right-2"
+                  data-ai-hint="graduation cap books"
+                />
               </CardContent>
             </Card>
             <Card className="bg-rose-100/50 border-rose-200/80">
               <CardContent className="p-4 relative h-32">
-                 <h4 className="font-semibold">Murajaah</h4>
-                 <p className="text-sm text-foreground/70">32/123</p>
-                 <Image src="https://picsum.photos/seed/mic/100/100" alt="Murajaah" width={60} height={60} className="absolute bottom-2 right-2" data-ai-hint="vintage microphone" />
+                <h4 className="font-semibold">Murajaah</h4>
+                <p className="text-sm text-foreground/70">32/123</p>
+                <Image
+                  src="https://picsum.photos/seed/mic/100/100"
+                  alt="Murajaah"
+                  width={60}
+                  height={60}
+                  className="absolute bottom-2 right-2"
+                  data-ai-hint="vintage microphone"
+                />
               </CardContent>
             </Card>
           </div>
@@ -436,7 +515,10 @@ export default function PrayerDashboard() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsLocationModalOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsLocationModalOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={handleManualLocationSubmit}>Save</Button>
