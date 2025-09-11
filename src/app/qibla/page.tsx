@@ -1,13 +1,22 @@
+import Link from 'next/link';
 import QiblaCompass from "@/components/qibla-compass";
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function QiblaPage() {
   return (
-    <div className="container mx-auto p-4">
-       <header className="text-center mb-6">
-        <h1 className="text-4xl font-headline font-bold text-primary">Qibla Compass</h1>
-        <p className="text-muted-foreground font-body">Find the direction to the Kaaba</p>
+    <div className="bg-background min-h-screen">
+       <header className="container mx-auto p-4 flex items-center gap-4">
+        <Link href="/" passHref>
+            <Button variant="ghost" size="icon">
+                <ArrowLeft />
+            </Button>
+        </Link>
+        <h1 className="text-xl font-bold text-foreground">Qibla direction</h1>
       </header>
-      <QiblaCompass />
+      <main className="container mx-auto p-4">
+        <QiblaCompass />
+      </main>
     </div>
   );
 }
