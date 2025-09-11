@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Compass, BookOpen, Settings, SunMoon } from 'lucide-react';
@@ -15,34 +14,10 @@ const navItems = [
 
 export default function MainNav() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-
-  useEffect(() => {
-    const controlNavbar = () => {
-      if (typeof window !== 'undefined') {
-        if (window.scrollY > lastScrollY && window.scrollY > 50) { // if scroll down hide the navbar
-          setVisible(false);
-        } else { // if scroll up show the navbar
-          setVisible(true);
-        }
-        setLastScrollY(window.scrollY);
-      }
-    };
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('scroll', controlNavbar);
-
-      return () => {
-        window.removeEventListener('scroll', controlNavbar);
-      };
-    }
-  }, [lastScrollY]);
 
   return (
     <nav className={cn(
-      "fixed bottom-0 left-0 right-0 h-20 bg-card border-t rounded-t-3xl shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:hidden transition-transform duration-300 ease-in-out",
-      visible ? 'translate-y-0' : 'translate-y-full'
+      "fixed bottom-0 left-0 right-0 h-20 bg-card border-t rounded-t-3xl shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:hidden"
     )}>
       <div className="flex justify-around items-center h-full max-w-md mx-auto">
         {navItems.map((item) => {
