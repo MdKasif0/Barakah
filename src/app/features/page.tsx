@@ -39,7 +39,7 @@ const allFeatures = [
         id: "meditation",
         href: "/meditation",
         label: "Meditation",
-        icon: <Image src="/meditation-logo.png" alt="Meditation" layout="fill" objectFit="cover" />,
+        icon: <Image src="/meditation-logo.jpg" alt="Meditation" layout="fill" objectFit="cover" />,
     },
     {
         id: "calendar",
