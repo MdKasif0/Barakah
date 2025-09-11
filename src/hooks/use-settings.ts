@@ -12,7 +12,8 @@ type PrayerNotificationSettings = {
 
 type Settings = {
   calculationMethod: string;
-  language: string;
+  language: 'en' | 'ar';
+  timeFormat: '12h' | '24h';
   location: { latitude: number; longitude: number; city: string } | null;
   notifications: PrayerNotificationSettings;
   adhanAudio: PrayerNotificationSettings;
@@ -21,6 +22,7 @@ type Settings = {
 const defaultSettings: Settings = {
   calculationMethod: 'ISNA',
   language: 'en',
+  timeFormat: '12h',
   location: null,
   notifications: {
     fajr: true,

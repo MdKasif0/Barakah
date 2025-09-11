@@ -1,6 +1,4 @@
-"use client";
-
-import HijriDate from 'hijri-date/lib/safe';
+import HijriDate from 'hijri-date';
 
 export function getHijriDate(date: Date): string {
   const hijri = new HijriDate(date);
@@ -15,7 +13,6 @@ export function getRamadanSchedule() {
     
     // Ramadan is the 9th month
     const ramadanStartDate = new HijriDate(hijriYear, 9, 1).toGregorian();
-    const ramadanEndDate = new HijriDate(hijriYear, 9, 29).toGregorian(); // Assuming 29 days, can be 30
 
     // Let's create a schedule for 30 days to be safe
     const schedule = [];

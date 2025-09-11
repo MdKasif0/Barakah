@@ -1,13 +1,22 @@
 import SettingsPanel from "@/components/settings-panel";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
   return (
-    <div className="container mx-auto p-4 pb-24">
-      <header className="text-center mb-6">
-        <h1 className="text-4xl font-headline font-bold text-primary">Settings</h1>
-        <p className="text-muted-foreground font-body">Customize your experience</p>
+    <div className="bg-background min-h-screen pb-24">
+      <header className="container mx-auto p-4 flex items-center gap-4">
+        <Link href="/" passHref>
+          <Button variant="ghost" size="icon">
+            <ArrowLeft />
+          </Button>
+        </Link>
+        <h1 className="text-xl font-bold text-foreground">Settings</h1>
       </header>
-      <SettingsPanel />
+      <main className="container mx-auto">
+        <SettingsPanel />
+      </main>
     </div>
   );
 }

@@ -13,7 +13,6 @@ import type { PrayerName } from "@/lib/types";
 
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded } = useSettings();
 
@@ -76,6 +75,30 @@ export default function SettingsPanel() {
 
   return (
     <div className="max-w-md mx-auto space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">General</CardTitle>
+          <CardDescription>Adjust general application settings.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="language">Language</Label>
+             <Select
+              value={settings.language}
+              onValueChange={(value) => updateSettings({ language: value as 'en' | 'ar' })}
+            >
+              <SelectTrigger id="language">
+                <SelectValue placeholder="Select a language" />
+              </SelectTrigger>
+              <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="ar">العربية (Coming Soon)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+      
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Prayer Times</CardTitle>
