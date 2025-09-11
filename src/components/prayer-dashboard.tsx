@@ -153,13 +153,13 @@ const FeatureButton = ({
   label: string;
   href: string;
 }) => (
-  <Link href={href} className="flex flex-col items-center gap-2 text-center">
+  <Link href={href} className="flex flex-col items-center gap-2 text-center w-20">
     <div
       className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden"
     >
       <div className="h-full w-full flex items-center justify-center">{icon}</div>
     </div>
-    <span className="text-sm font-medium text-foreground/80">{label}</span>
+    <span className="text-sm font-medium text-foreground/80 truncate w-full">{label}</span>
   </Link>
 );
 
@@ -467,8 +467,8 @@ export default function PrayerDashboard() {
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-4 grid-rows-2 gap-4">
-            {displayedFeatures.slice(0, 8).map((feature, index) => (
+          <div className="flex overflow-x-auto space-x-4 pb-2 -mx-4 px-4">
+            {displayedFeatures.map((feature, index) => (
               <FeatureButton
                 key={index}
                 href={feature.href}
