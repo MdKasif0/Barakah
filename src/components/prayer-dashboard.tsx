@@ -94,7 +94,7 @@ const allFeatures = [
     },
     {
     id: "recitation",
-    href: "#",
+    href: "/recitation",
     label: "Recitation",
     icon: <Image src="/recitation-logo.png" alt="Recitation" layout="fill" objectFit="cover" />,
     },
@@ -328,13 +328,13 @@ export default function PrayerDashboard() {
   };
 
   const islamicDate = getHijriDate(new Date());
-  const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
+  const gregorianDate = format(new Date(), "EEEE, MMMM d, yyyy");
 
   return (
     <div className="relative min-h-screen">
       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
       {/* Header with Background Image */}
-      <div className="relative h-60 w-full">
+      <div className="relative h-64 w-full">
         <Image
           src="/home-page-header-icon.png"
           alt="Mosque"
@@ -344,31 +344,23 @@ export default function PrayerDashboard() {
         />
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
-          <div className="flex items-center justify-center">
-            <h1 className="text-xl font-bold">Prayer time</h1>
-          </div>
-          <div className="flex items-center justify-center">
-            <Button
-              variant="secondary"
-              className="rounded-full bg-white/30 backdrop-blur-sm text-white"
-              onClick={() => setIsLocationModalOpen(true)}
-            >
-              <LocateFixed className="mr-2 h-4 w-4" />
-              <span>{location?.city || "Set Location"}</span>
-              <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
+          <div className="flex items-center justify-between">
+             <div className="flex items-center gap-2">
+                <LocateFixed className="mr-2 h-4 w-4" />
+                <span onClick={() => setIsLocationModalOpen(true)} className="cursor-pointer">{location?.city || "Set Location"}</span>
+             </div>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="relative z-20 -mt-16 transform rounded-t-3xl bg-background p-4 pb-24">
+      <div className="relative z-20 -mt-24 transform rounded-t-3xl bg-background p-4 pb-24">
         {/* Prayer Time Card */}
-        <Card className="overflow-hidden border-none shadow-lg -mt-8 bg-background/70 backdrop-blur-md">
-          <CardContent className="p-4">
+        <div className="overflow-hidden rounded-2xl border border-border/20 bg-white/30 shadow-lg backdrop-blur-md -mt-8">
+          <div className="p-4">
             <div className="flex items-center justify-between text-foreground">
               <div>
-                <p className="font-semibold">{islamicDate}</p>
+                <p className="font-semibold text-lg">{islamicDate}</p>
                 <p className="text-xs text-foreground/70">{gregorianDate}</p>
               </div>
               <div className="text-right">
@@ -388,13 +380,13 @@ export default function PrayerDashboard() {
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Next Prayer Banner */}
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-card p-3 shadow-sm">
-          <Clock className="h-5 w-5 text-primary" />
-          <p className="text-sm text-foreground">
+        <div className="mt-4 flex items-center gap-2 rounded-lg bg-gray-900 text-white p-3 shadow-sm">
+          <Clock className="h-5 w-5 text-white" />
+          <p className="text-sm">
             {nextPrayerInfo?.name && nextPrayerInfo.countdown
               ? `${nextPrayerInfo.name} in ${nextPrayerInfo.countdown}, get ready to go to the mosque!`
               : "Loading next prayer..."}
@@ -402,7 +394,7 @@ export default function PrayerDashboard() {
         </div>
 
         {/* Greeting */}
-        <Card className="mt-6 bg-background/70 backdrop-blur-md border-none shadow-lg">
+        <Card className="mt-6 bg-transparent backdrop-blur-md border-none shadow-lg">
           <CardContent className="p-4">
             <p className="text-foreground/80">Assalamualaikum,</p>
             <h2 className="text-2xl font-bold text-foreground">Abdul Qadir</h2>
@@ -551,4 +543,5 @@ export default function PrayerDashboard() {
       </Dialog>
     </div>
   );
-}
+
+    
