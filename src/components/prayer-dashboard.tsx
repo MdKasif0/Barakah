@@ -155,7 +155,7 @@ const FeatureButton = ({
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center w-20">
     <div
-      className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden"
+      className="relative flex h-20 w-20 items-center justify-center rounded-full bg-white/10 border border-white/10 backdrop-blur-sm overflow-hidden shadow-lg"
     >
       <div className="h-full w-full flex items-center justify-center">{icon}</div>
     </div>
