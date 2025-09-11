@@ -1,21 +1,14 @@
+
 "use client";
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useSettings } from '@/hooks/use-settings';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
 
 const allFeatures = [
     {
@@ -126,55 +119,95 @@ const FeatureButton = ({
   icon,
   label,
   href,
+  onClick,
+  isEditMode,
+  isSelected,
 }: {
   icon: React.ReactNode;
   label: string;
   href: string;
-}) => (
-  <Link href={href} className="flex flex-col items-center gap-2 text-center">
-    <div
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden`}
+  onClick: () => void;
+  isEditMode: boolean;
+  isSelected: boolean;
+}) => {
+  const content = (
+     <div
+      onClick={isEditMode ? onClick : undefined}
+      className={cn(
+        "flex flex-col items-center gap-2 text-center transition-opacity",
+        isEditMode && "cursor-pointer",
+        isEditMode && !isSelected && "opacity-50 hover:opacity-100"
+      )}
     >
-      <div className="h-full w-full flex items-center justify-center">{icon}</div>
+        <div
+        className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden"
+        >
+            {isEditMode && isSelected && (
+                <div className="absolute top-1 right-1 z-10 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                    <CheckCircle2 className="h-4 w-4" />
+                </div>
+            )}
+            <div className="h-full w-full flex items-center justify-center">{icon}</div>
+        </div>
+        <span className="text-sm font-medium text-foreground/80">{label}</span>
     </div>
-    <span className="text-sm font-medium text-foreground/80">{label}</span>
-  </Link>
-);
+  );
+
+  return isEditMode ? content : <Link href={href}>{content}</Link>;
+};
 
 
 export default function FeaturesPage() {
     const { settings, updateSettings } = useSettings();
-    const [isFeatureSelectModalOpen, setIsFeatureSelectModalOpen] = useState(false);
-    const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>([]);
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>(settings.selectedFeatures);
 
-    const handleFeatureSelectionSave = () => {
+    const handleSave = () => {
         updateSettings({ selectedFeatures: tempSelectedFeatures });
-        setIsFeatureSelectModalOpen(false);
+        setIsEditMode(false);
+    };
+    
+    const handleCancel = () => {
+        setTempSelectedFeatures(settings.selectedFeatures);
+        setIsEditMode(false);
     };
 
-    const openFeatureSelection = () => {
-        setTempSelectedFeatures(settings.selectedFeatures);
-        setIsFeatureSelectModalOpen(true);
-    }
+    const toggleFeature = (featureId: string) => {
+        setTempSelectedFeatures(prev => 
+            prev.includes(featureId) 
+            ? prev.filter(id => id !== featureId)
+            : [...prev, featureId]
+        );
+    };
 
-    const handleFeatureCheckedChange = (featureId: string, isChecked: boolean) => {
-        setTempSelectedFeatures(prev => isChecked ? [...prev, featureId] : prev.filter(id => id !== featureId));
-    }
+    const enterEditMode = () => {
+        setTempSelectedFeatures(settings.selectedFeatures);
+        setIsEditMode(true);
+    };
 
   return (
     <div className="bg-background min-h-screen pb-24">
-      <header className="container mx-auto p-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-            <Link href="/" passHref>
-            <Button variant="ghost" size="icon">
-                <ArrowLeft />
+       <header className="container mx-auto p-4 flex items-center justify-between">
+        {isEditMode ? (
+          <>
+            <Button variant="ghost" onClick={handleCancel}>Cancel</Button>
+            <Button onClick={handleSave}>Save</Button>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-4">
+              <Link href="/" passHref>
+                <Button variant="ghost" size="icon">
+                  <ArrowLeft />
+                </Button>
+              </Link>
+              <h1 className="text-xl font-bold text-foreground">All Features</h1>
+            </div>
+            <Button variant="ghost" size="icon" onClick={enterEditMode}>
+              <Pencil className="h-5 w-5 text-primary" />
             </Button>
-            </Link>
-            <h1 className="text-xl font-bold text-foreground">All Features</h1>
-        </div>
-        <Button variant="ghost" size="icon" onClick={openFeatureSelection}>
-            <Pencil className="h-5 w-5 text-primary" />
-        </Button>
+          </>
+        )}
       </header>
       <main className="container mx-auto">
         <div className="grid grid-cols-4 gap-4">
@@ -184,45 +217,13 @@ export default function FeaturesPage() {
                     href={feature.href}
                     label={feature.label}
                     icon={feature.icon}
+                    isEditMode={isEditMode}
+                    isSelected={tempSelectedFeatures.includes(feature.id)}
+                    onClick={() => toggleFeature(feature.id)}
                 />
             ))}
         </div>
       </main>
-      
-       {/* Feature Selection Modal */}
-       <Dialog open={isFeatureSelectModalOpen} onOpenChange={setIsFeatureSelectModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Customize Your Features</DialogTitle>
-            <DialogDescription>
-              Select the features you want to see on your dashboard.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-4">
-            {allFeatures.map(feature => (
-              <div key={feature.id} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`feature-${feature.id}`}
-                  checked={tempSelectedFeatures.includes(feature.id)}
-                  onCheckedChange={(checked) => handleFeatureCheckedChange(feature.id, Boolean(checked))}
-                />
-                <Label htmlFor={`feature-${feature.id}`} className="font-normal">
-                  {feature.label}
-                </Label>
-              </div>
-            ))}
-          </div>
-          <DialogFooter>
-             <Button
-              variant="outline"
-              onClick={() => setIsFeatureSelectModalOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleFeatureSelectionSave}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
