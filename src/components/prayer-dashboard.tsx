@@ -14,7 +14,6 @@ import {
   Clock,
   ChevronRight,
   LocateFixed,
-  Pencil,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -30,7 +29,6 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import { Label } from "./ui/label";
-import { Checkbox } from "./ui/checkbox";
 import { getHijriDate } from "@/lib/hijri-date";
 
 type Location = {
@@ -176,9 +174,7 @@ export default function PrayerDashboard() {
     time: string;
   } | null>(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
-  const [isFeatureSelectModalOpen, setIsFeatureSelectModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
-  const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>([]);
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
@@ -331,20 +327,6 @@ export default function PrayerDashboard() {
     setIsLocationModalOpen(false);
   };
 
-  const handleFeatureSelectionSave = () => {
-    updateSettings({ selectedFeatures: tempSelectedFeatures });
-    setIsFeatureSelectModalOpen(false);
-  };
-
-  const openFeatureSelection = () => {
-    setTempSelectedFeatures(settings.selectedFeatures);
-    setIsFeatureSelectModalOpen(true);
-  }
-
-  const handleFeatureCheckedChange = (featureId: string, isChecked: boolean) => {
-    setTempSelectedFeatures(prev => isChecked ? [...prev, featureId] : prev.filter(id => id !== featureId));
-  }
-
   const islamicDate = getHijriDate(new Date());
   const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
 
@@ -458,14 +440,9 @@ export default function PrayerDashboard() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold">Your Features</h3>
-            <div className="flex items-center">
-              <Button variant="ghost" size="icon" onClick={openFeatureSelection}>
-                <Pencil className="h-5 w-5 text-primary" />
-              </Button>
-              <Link href="/features" className="text-sm font-semibold text-primary">
-                <ChevronRight className="h-5 w-5" />
-              </Link>
-            </div>
+            <Link href="/features" className="text-sm font-semibold text-primary">
+              <ChevronRight className="h-5 w-5" />
+            </Link>
           </div>
           <div className="overflow-x-auto pb-2 -mx-4 px-4" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
             <div className="grid grid-flow-col grid-rows-2 gap-x-4 gap-y-6">
@@ -569,40 +546,6 @@ export default function PrayerDashboard() {
               Cancel
             </Button>
             <Button onClick={handleManualLocationSubmit}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-       {/* Feature Selection Modal */}
-       <Dialog open={isFeatureSelectModalOpen} onOpenChange={setIsFeatureSelectModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Customize Your Features</DialogTitle>
-            <DialogDescription>
-              Select the features you want to see on your dashboard.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-4">
-            {allFeatures.map(feature => (
-              <div key={feature.id} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`feature-${feature.id}`}
-                  checked={tempSelectedFeatures.includes(feature.id)}
-                  onCheckedChange={(checked) => handleFeatureCheckedChange(feature.id, Boolean(checked))}
-                />
-                <Label htmlFor={`feature-${feature.id}`} className="font-normal">
-                  {feature.label}
-                </Label>
-              </div>
-            ))}
-          </div>
-          <DialogFooter>
-             <Button
-              variant="outline"
-              onClick={() => setIsFeatureSelectModalOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleFeatureSelectionSave}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
