@@ -69,13 +69,13 @@ const allFeatures = [
         id: "daily-updates",
         href: "/daily-updates",
         label: "Daily Updates",
-        icon: <Image src="/daily-updates-logo.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
+        icon: <Image src="/daily-updates.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
     },
     {
         id: "sunnat",
         href: "/sunnat",
         label: "Sunnat",
-        icon: <Image src="/sunnat-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
+        icon: <Image src="/sunnah-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
     },
     {
         id: "history",
