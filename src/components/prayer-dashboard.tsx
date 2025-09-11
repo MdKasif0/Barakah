@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Image from "next/image";
@@ -342,18 +343,21 @@ export default function PrayerDashboard() {
           objectFit="cover"
           className="z-0"
         />
-        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute inset-0 bg-black/30" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
-          <div className="flex items-center justify-between">
-             <div className="flex items-center gap-2">
-                <LocateFixed className="mr-2 h-4 w-4" />
-                <span onClick={() => setIsLocationModalOpen(true)} className="cursor-pointer">{location?.city || "Set Location"}</span>
-             </div>
+           <div className="space-y-4">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <LocateFixed className="mr-2 h-4 w-4" />
+                    <span onClick={() => setIsLocationModalOpen(true)} className="cursor-pointer">{location?.city || "Set Location"}</span>
+                </div>
+            </div>
+            <div>
+              <p className="text-white/80">Assalamualaikum,</p>
+              <h2 className="text-2xl font-bold text-white">Md Kasif</h2>
+            </div>
           </div>
-          <div>
-            <p className="text-white/80">Assalamualaikum,</p>
-            <h2 className="text-2xl font-bold text-white">Md Kasif</h2>
-          </div>
+          <div>{/* This space can be used for other elements at the bottom if needed */}</div>
         </div>
       </div>
 
@@ -542,5 +546,7 @@ export default function PrayerDashboard() {
 
     
 
+
+    
 
     
