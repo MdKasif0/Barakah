@@ -395,19 +395,19 @@ export default function PrayerDashboard() {
 
 
         {/* Quran Completion */}
-        <Card className="mt-6 bg-background">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div className="w-2/3">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg backdrop-blur-md">
+          <div className="flex items-center justify-between">
+            <div className="w-2/3 text-white">
               <div className="flex items-center text-sm font-semibold">
                 <span>Quran completion</span>
                 <ChevronRight className="h-4 w-4" />
               </div>
-              <p className="text-xs text-foreground/60 mt-1">
+              <p className="text-xs text-white/60 mt-1">
                 Last read Al-Baqarah 117
               </p>
               <div className="flex items-center gap-2 mt-2">
-                <Progress value={4} className="h-2" />
-                <span className="text-xs font-semibold text-primary">4%</span>
+                <Progress value={4} className="h-2 bg-white/20" />
+                <span className="text-xs font-semibold text-white">4%</span>
               </div>
             </div>
             <Image
@@ -418,8 +418,8 @@ export default function PrayerDashboard() {
               className="rounded-md"
               data-ai-hint="holy quran"
             />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Features */}
         <div className="mt-6">
@@ -546,5 +546,7 @@ export default function PrayerDashboard() {
 
 
 
+
+    
 
     
