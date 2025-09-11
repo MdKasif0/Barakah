@@ -15,6 +15,7 @@ import {
   Clock,
   ChevronRight,
   LocateFixed,
+  MapPin,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -347,9 +348,12 @@ export default function PrayerDashboard() {
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
            <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2" onClick={() => setIsLocationModalOpen(true)}>
+                <div className="flex items-center gap-2">
                     <span className="cursor-pointer">{location?.city || "Set Location"}</span>
                 </div>
+                 <Button variant="ghost" size="icon" onClick={() => setIsLocationModalOpen(true)}>
+                    <MapPin className="h-5 w-5 text-white" />
+                </Button>
             </div>
             <div>
               <p className="text-white/80">Assalamualaikum,</p>
@@ -549,3 +553,4 @@ export default function PrayerDashboard() {
     
 
     
+
