@@ -1,17 +1,32 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useSettings } from "@/hooks/use-settings";
 import { getPrayerTimes } from "@/lib/prayer-times";
 import type { PrayerTimes } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import NextPrayer from "@/components/next-prayer";
-import PrayerTimesList from "@/components/prayer-times-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, Search } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Clock,
+  Edit,
+  Hand,
+  BookOpen,
+  Compass,
+  User,
+  Bell,
+  ChevronRight,
+} from "lucide-react";
+import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
+import { getNextPrayer } from "@/lib/prayer-times";
+import { formatDistanceToNowStrict } from "date-fns";
+import { Progress } from "./ui/progress";
+import Link from "next/link";
+import { PRAYER_NAMES } from "@/lib/constants";
 
 type Location = {
   latitude: number;
@@ -19,148 +34,275 @@ type Location = {
   city: string;
 };
 
+const FeatureButton = ({
+  icon,
+  label,
+  href,
+  bgColor = "bg-accent",
+  textColor = "text-accent-foreground",
+  isPremium = false,
+  isImage = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  href: string;
+  bgColor?: string;
+  textColor?: string;
+  isPremium?: boolean;
+  isImage?: boolean;
+}) => (
+  <Link href={href} className="flex flex-col items-center gap-2 text-center">
+    <div
+      className={`relative flex h-16 w-16 items-center justify-center rounded-full ${bgColor}`}
+    >
+      {isImage ? (
+        <div className="h-8 w-8">{icon}</div>
+      ) : (
+        <div className="h-8 w-8">{icon}</div>
+      )}
+      {isPremium && (
+        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-400 text-white">
+          <User className="h-3 w-3" />
+        </span>
+      )}
+    </div>
+    <span className="text-sm font-medium text-foreground/80">{label}</span>
+  </Link>
+);
+
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
   const [location, setLocation] = useState<Location | null>(settings.location);
-  const [manualCity, setManualCity] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const [nextPrayerInfo, setNextPrayerInfo] = useState<{
+    name: string;
+    countdown: string;
+    time: string;
+  } | null>(null);
 
   useEffect(() => {
     if (settingsLoaded) {
-      if (settings.location) {
-        setLocation(settings.location);
-        fetchPrayerTimes(settings.location);
-      } else {
-        setIsLoading(false);
-      }
+      const loc = settings.location || {
+        latitude: 34.0522,
+        longitude: -118.2437,
+        city: "Yogyakarta",
+      };
+      setLocation(loc);
+      fetchPrayerTimes(loc);
     }
   }, [settings.location, settingsLoaded]);
 
+  useEffect(() => {
+    if (!prayerTimes) return;
+
+    const updateCountdown = () => {
+      const prayer = getNextPrayer(prayerTimes);
+      const newCountdown = formatDistanceToNowStrict(prayer.time, {
+        addSuffix: true,
+      });
+      const formattedTime =
+        prayer.name in prayerTimes
+          ? prayerTimes[prayer.name as keyof PrayerTimes]
+          : "";
+      setNextPrayerInfo({
+        name: prayer.name,
+        countdown: newCountdown.replace("in ", ""),
+        time: formattedTime,
+      });
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [prayerTimes]);
+
   const fetchPrayerTimes = (loc: Location) => {
     setIsLoading(true);
-    // In a real app, you would fetch based on coordinates.
-    // For this mock, we just get the static times.
     const times = getPrayerTimes(new Date(), loc);
     setPrayerTimes(times);
+    updateSettings({ location: loc });
     setIsLoading(false);
   };
-
-  const handleGeoLocation = () => {
-    setIsLoading(true);
-    if (!navigator.geolocation) {
-      toast({
-        variant: "destructive",
-        title: "Geolocation not supported",
-        description: "Your browser does not support geolocation.",
-      });
-      setIsLoading(false);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // In a real app, you might use a reverse geocoding API.
-        const newLocation = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          city: "Current Location",
-        };
-        setLocation(newLocation);
-        updateSettings({ location: newLocation });
-        fetchPrayerTimes(newLocation);
-        toast({
-            title: "Location updated",
-            description: `Prayer times for your current location are now showing.`,
-          });
-      },
-      () => {
-        toast({
-          variant: "destructive",
-          title: "Geolocation failed",
-          description: "Could not get your location. Please enter it manually.",
-        });
-        setIsLoading(false);
-      }
-    );
-  };
-
-  const handleManualLocation = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!manualCity.trim()) return;
-    setIsLoading(true);
-    // This is a mock. A real app would geocode the city to get coordinates.
-    const newLocation = {
-      latitude: 40.7128,
-      longitude: -74.006,
-      city: manualCity,
-    };
-    setLocation(newLocation);
-    updateSettings({ location: newLocation });
-    fetchPrayerTimes(newLocation);
-    toast({
-        title: "Location updated",
-        description: `Prayer times for ${manualCity} are now showing.`,
-      });
-  };
+  
+  const islamicDate = "Dhu'l-Qi'dah 25";
+  const gregorianDate = "Sunday, June 2 2024";
 
   return (
-    <div className="container mx-auto p-4 space-y-6">
-      <header className="text-center">
-        <h1 className="text-4xl font-headline font-bold text-primary">Barakah</h1>
-        <p className="text-muted-foreground font-body">Prayer Times, Qibla, & Quran</p>
-      </header>
+    <div className="relative min-h-screen">
+      {/* Header with Background Image */}
+      <div className="relative h-60 w-full">
+        <Image
+          src="https://picsum.photos/seed/mosque/800/400"
+          alt="Mosque"
+          layout="fill"
+          objectFit="cover"
+          className="z-0"
+          data-ai-hint="mosque sunset"
+        />
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
+          <div className="flex items-center justify-between">
+            <Button variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
+              <ArrowLeft />
+            </Button>
+            <h1 className="text-xl font-bold">Prayer time</h1>
+            <Button variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
+              <Bell />
+            </Button>
+          </div>
+          <div className="flex items-center justify-center">
+            <Button
+              variant="secondary"
+              className="rounded-full bg-white/30 backdrop-blur-sm text-white"
+            >
+              <Compass className="mr-2 h-4 w-4" />
+              <span>{location?.city || "Yogyakarta"}</span>
+              <ChevronDown className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
 
-      {location && prayerTimes && !isLoading ? (
-        <>
-          <NextPrayer prayerTimes={prayerTimes} location={location.city} />
-          <PrayerTimesList prayerTimes={prayerTimes} />
-        </>
-      ) : (
-        <>
-        <Card>
-            <CardHeader><CardTitle>Next Prayer</CardTitle></CardHeader>
-            <CardContent className="flex flex-col items-center justify-center p-8">
-                <Skeleton className="h-8 w-32 mb-4"/>
-                <Skeleton className="h-16 w-56 mb-2"/>
-                <Skeleton className="h-6 w-40"/>
-            </CardContent>
+      {/* Main Content */}
+      <div className="relative z-20 -mt-16 transform rounded-t-3xl bg-background p-4 pb-24">
+        {/* Prayer Time Card */}
+        <Card className="overflow-hidden border-none shadow-lg -mt-8 bg-white/70 backdrop-blur-md">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between text-foreground">
+              <div>
+                <p className="font-semibold">{islamicDate}</p>
+                <p className="text-xs text-foreground/70">{gregorianDate}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-bold">
+                  {nextPrayerInfo?.name || <Skeleton className="w-20 h-8" />}
+                </p>
+                <p className="font-bold text-2xl">
+                  {nextPrayerInfo?.time || <Skeleton className="w-16 h-8" />}
+                </p>
+              </div>
+            </div>
+          </CardContent>
         </Card>
-        <Card>
-            <CardHeader><CardTitle>Today's Prayers</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-                {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
-            </CardContent>
-        </Card>
-        </>
-      )}
 
-      {!location && !isLoading && (
-         <Card className="bg-card/80">
-            <CardHeader>
-                <CardTitle className="font-headline">Set Your Location</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 <Button onClick={handleGeoLocation} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-                    <MapPin className="mr-2 h-4 w-4" /> Use My Current Location
-                </Button>
-                <div className="relative flex items-center justify-center text-sm text-muted-foreground">
-                    <div className="absolute left-0 w-full h-px bg-border"></div>
-                    <span className="relative bg-card px-2">OR</span>
-                </div>
-                 <form onSubmit={handleManualLocation} className="flex gap-2">
-                    <Input 
-                        value={manualCity}
-                        onChange={(e) => setManualCity(e.target.value)}
-                        placeholder="Enter your city..."
-                    />
-                    <Button type="submit" size="icon" variant="outline">
-                        <Search className="h-4 w-4" />
-                    </Button>
-                </form>
-            </CardContent>
+        {/* Next Prayer Banner */}
+        <div className="mt-4 flex items-center gap-2 rounded-lg bg-card p-3 shadow-sm">
+          <Clock className="h-5 w-5 text-primary" />
+          <p className="text-sm text-foreground">
+            {nextPrayerInfo?.name} in {nextPrayerInfo?.countdown}, get ready to
+            go to the mosque!
+          </p>
+        </div>
+
+        {/* Greeting */}
+        <div className="mt-6">
+          <p className="text-foreground/60">Assalamualaikum,</p>
+          <h2 className="text-2xl font-bold text-foreground">Abdul Qadir</h2>
+        </div>
+
+        {/* Quran Completion */}
+        <Card className="mt-6">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div className="w-2/3">
+              <div className="flex items-center text-sm font-semibold">
+                <span>Quran completion</span>
+                <ChevronRight className="h-4 w-4" />
+              </div>
+              <p className="text-xs text-foreground/60 mt-1">
+                Last read Al-Baqarah 117
+              </p>
+              <div className="flex items-center gap-2 mt-2">
+                <Progress value={4} className="h-2" />
+                <span className="text-xs font-semibold text-primary">4%</span>
+              </div>
+            </div>
+             <Image
+                src="https://picsum.photos/seed/quran/100/100"
+                alt="Quran"
+                width={60}
+                height={60}
+                className="rounded-md"
+                data-ai-hint="holy quran"
+              />
+          </CardContent>
         </Card>
-      )}
+
+        {/* Features */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold">Your Features</h3>
+            <div className="flex items-center gap-4">
+              <Button variant="ghost" size="sm" className="text-primary">
+                 <Edit className="h-4 w-4 mr-1"/>
+              </Button>
+              <Link href="#" className="text-sm font-semibold text-primary">
+                View All
+              </Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-5 gap-2">
+            <FeatureButton
+              href="#"
+              label="Go Premium"
+              icon={<User className="text-white" />}
+              bgColor="from-teal-500 to-green-400 bg-gradient-to-br"
+              textColor="text-white"
+              isPremium
+            />
+            <FeatureButton
+              href="/qibla"
+              label="Qibla"
+              icon={<Image src="/qibla-logo.png" alt="Qibla" width={32} height={32} />}
+              isImage
+            />
+            <FeatureButton
+              href="#"
+              label="Duas"
+              icon={<Hand className="text-accent-foreground -scale-x-100" />}
+            />
+            <FeatureButton
+              href="#"
+              label="Tasbih"
+              icon={<Image src="/tasbih-logo.png" alt="Tasbih" width={32} height={32} />}
+              isImage
+            />
+            <FeatureButton
+              href="#"
+              label="Journal"
+              icon={<BookOpen className="text-accent-foreground" />}
+            />
+          </div>
+        </div>
+
+        {/* Learning Access */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold">Learning access</h3>
+            <Link href="#" className="text-sm font-semibold text-primary">
+              <ChevronRight className="h-5 w-5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="bg-yellow-100/50 border-yellow-200/80">
+              <CardContent className="p-4 relative h-32">
+                 <h4 className="font-semibold">Material</h4>
+                 <p className="text-sm text-foreground/70">11/365</p>
+                 <Image src="https://picsum.photos/seed/books/100/100" alt="Material" width={70} height={70} className="absolute bottom-2 right-2" data-ai-hint="graduation cap books" />
+              </CardContent>
+            </Card>
+            <Card className="bg-rose-100/50 border-rose-200/80">
+              <CardContent className="p-4 relative h-32">
+                 <h4 className="font-semibold">Murajaah</h4>
+                 <p className="text-sm text-foreground/70">32/123</p>
+                 <Image src="https://picsum.photos/seed/mic/100/100" alt="Murajaah" width={60} height={60} className="absolute bottom-2 right-2" data-ai-hint="vintage microphone" />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
