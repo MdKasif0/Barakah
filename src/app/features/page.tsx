@@ -13,19 +13,19 @@ import { cn } from '@/lib/utils';
 const allFeatures = [
     {
         id: "donate",
-        href: "#",
+        href: "/donate",
         label: "Donate",
         icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
     },
     {
         id: "ai",
-        href: "#",
+        href: "/ai",
         label: "AI",
         icon: <Image src="/ai-logo.png" alt="AI" layout="fill" objectFit="cover" />,
     },
     {
         id: "tasbih",
-        href: "#",
+        href: "/tasbih",
         label: "Tasbih",
         icon: <Image src="/tasbih-logo.png" alt="Tasbih" layout="fill" objectFit="cover" />,
     },
@@ -37,7 +37,7 @@ const allFeatures = [
     },
     {
         id: "meditation",
-        href: "#",
+        href: "/meditation",
         label: "Meditation",
         icon: <Image src="/meditation-logo.png" alt="Meditation" layout="fill" objectFit="cover" />,
     },
@@ -49,49 +49,49 @@ const allFeatures = [
     },
     {
         id: "duas",
-        href: "#",
+        href: "/duas",
         label: "Duas",
         icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
     },
     {
         id: "books",
-        href: "#",
+        href: "/books",
         label: "Books",
         icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
     },
     {
         id: "zakat",
-        href: "#",
+        href: "/zakat",
         label: "Zakat",
         icon: <Image src="/zakat-logo.png" alt="Zakat" layout="fill" objectFit="cover" />,
     },
     {
         id: "daily-updates",
-        href: "#",
+        href: "/daily-updates",
         label: "Daily Updates",
         icon: <Image src="/daily-updates-logo.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
     },
     {
         id: "sunnat",
-        href: "#",
+        href: "/sunnat",
         label: "Sunnat",
         icon: <Image src="/sunnat-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
     },
     {
         id: "history",
-        href: "#",
+        href: "/history",
         label: "History",
         icon: <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />,
     },
     {
         id: "haram-things",
-        href: "#",
+        href: "/haram-things",
         label: "Haram things",
         icon: <Image src="/haram-things-logo.png" alt="Haram things" layout="fill" objectFit="cover" />,
     },
     {
         id: "teaching",
-        href: "#",
+        href: "/teaching",
         label: "Teaching",
         icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
     },
@@ -106,12 +106,6 @@ const allFeatures = [
         href: "/quran",
         label: "Quran",
         icon: <Image src="/quran-logo.png" alt="Quran" layout="fill" objectFit="cover" />,
-    },
-    {
-        id: "hijri",
-        href: "#",
-        label: "Hijri",
-        icon: <Image src="/hijri-logo.png" alt="Hijri" layout="fill" objectFit="cover" />,
     },
 ];
 
