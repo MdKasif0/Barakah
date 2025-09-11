@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Settings, Headphones } from 'lucide-react';
+import { Home, PersonStanding, Settings, Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -18,7 +18,7 @@ const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/ramadan', label: 'Prayer', icon: BookOpen },
+  { href: '/ramadan', label: 'Prayer', icon: PersonStanding },
   { href: '/quran', label: 'Quran', icon: QuranIcon },
   { href: '/recitation', label: 'Recitation', icon: Headphones },
   { href: '/settings', label: 'Settings', icon: Settings },
