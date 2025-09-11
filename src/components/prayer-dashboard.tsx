@@ -346,26 +346,23 @@ export default function PrayerDashboard() {
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
-           <div className="space-y-4">
-            <div className="flex items-center justify-end">
-                 <Button variant="ghost" size="icon" onClick={() => setIsLocationModalOpen(true)}>
-                    <MapPin className="h-5 w-5 text-white" />
-                </Button>
-            </div>
+           <div className="flex items-start justify-between">
             <div>
               <p className="text-white/80">Assalamualaikum,</p>
               <h2 className="text-2xl font-bold text-white">Md Kasif</h2>
             </div>
+             <Button variant="ghost" size="icon" onClick={() => setIsLocationModalOpen(true)}>
+                <MapPin className="h-5 w-5 text-white" />
+            </Button>
           </div>
           <div>{/* This space can be used for other elements at the bottom if needed */}</div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="relative z-20 -mt-32 transform rounded-t-3xl bg-transparent p-4 pb-24">
+      <div className="relative z-20 -mt-24 transform rounded-t-3xl bg-transparent p-4 pb-24">
         {/* Prayer Time Card */}
-        <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-lg">
-          <div className="p-4">
+         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg backdrop-blur-md">
             <div className="flex items-center justify-between text-white">
               <div>
                 <p className="font-semibold text-lg">{islamicDate}</p>
@@ -388,18 +385,14 @@ export default function PrayerDashboard() {
                 </div>
               </div>
             </div>
-          </div>
+            <div className="mt-4 flex items-center gap-2 text-white">
+                <Clock className="h-5 w-5" />
+                <p className="text-sm">
+                    {nextPrayerInfo?.countdown ? `in ${nextPrayerInfo.countdown}, get ready to go to the mosque!` : 'Loading...'}
+                </p>
+            </div>
         </div>
 
-        {/* Next Prayer Banner */}
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-black/50 text-white p-3 shadow-sm">
-          <Clock className="h-5 w-5 text-white" />
-          <p className="text-sm">
-            {nextPrayerInfo?.name && nextPrayerInfo.countdown
-              ? `${nextPrayerInfo.name} in ${nextPrayerInfo.countdown}, get ready to go to the mosque!`
-              : "Loading next prayer..."}
-          </p>
-        </div>
 
         {/* Quran Completion */}
         <Card className="mt-6 bg-background">
