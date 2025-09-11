@@ -381,7 +381,7 @@ export default function PrayerDashboard() {
             <FeatureButton
               href="#"
               label="Duas"
-              icon={<Image src="/duas-logo.png" alt="Duas" width={32} height={32} />}
+              icon={<Image src="/dua-icon.png" alt="Duas" width={32} height={32} />}
               isImage
             />
             <FeatureButton
