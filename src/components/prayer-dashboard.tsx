@@ -403,19 +403,19 @@ export default function PrayerDashboard() {
 
 
         {/* Quran Completion */}
-        <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/10 p-4 shadow-lg backdrop-blur-sm">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <div className="w-2/3 text-white">
+            <div className="w-2/3 text-foreground dark:text-white">
               <div className="flex items-center text-sm font-semibold">
                 <span>Quran completion</span>
                 <ChevronRight className="h-4 w-4" />
               </div>
-              <p className="text-xs text-white/60 mt-1">
+              <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
                 Last read Al-Baqarah 117
               </p>
               <div className="flex items-center gap-2 mt-2">
-                <Progress value={4} className="h-2 bg-white/20" />
-                <span className="text-xs font-semibold text-white">4%</span>
+                <Progress value={4} className="h-2 bg-primary/20 dark:bg-white/20" />
+                <span className="text-xs font-semibold text-foreground dark:text-white">4%</span>
               </div>
             </div>
             <Image
