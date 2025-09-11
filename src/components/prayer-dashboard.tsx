@@ -360,42 +360,42 @@ export default function PrayerDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-20 -mt-24 transform rounded-t-3xl bg-transparent p-4 pb-24">
+      <div className="relative z-20 -mt-32 transform rounded-t-3xl bg-transparent p-4 pb-24">
         {/* Prayer Time Card */}
-         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg backdrop-blur-md">
+         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/10 p-3 shadow-lg backdrop-blur-sm">
             <div className="flex items-center justify-between text-white">
               <div>
-                <p className="font-semibold text-lg">{islamicDate}</p>
+                <p className="font-semibold text-base">{islamicDate}</p>
                 <p className="text-xs text-white/70">{gregorianDate}</p>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold">
+                <div className="text-xl font-bold">
                   {nextPrayerInfo ? (
                     nextPrayerInfo.name
                   ) : (
-                    <Skeleton className="w-20 h-8 bg-white/20" />
+                    <Skeleton className="w-16 h-7 bg-white/20" />
                   )}
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-xl font-bold">
                   {nextPrayerInfo ? (
                     nextPrayerInfo.time
                   ) : (
-                    <Skeleton className="w-16 h-8 bg-white/20" />
+                    <Skeleton className="w-14 h-7 bg-white/20" />
                   )}
                 </div>
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-white">
-                <Clock className="h-5 w-5" />
-                <p className="text-sm">
-                    {nextPrayerInfo?.countdown ? `in ${nextPrayerInfo.countdown}, get ready to go to the mosque!` : 'Loading...'}
+            <div className="mt-2 flex items-center gap-2 text-white text-xs">
+                <Clock className="h-4 w-4" />
+                <p>
+                    {nextPrayerInfo?.countdown ? `in ${nextPrayerInfo.countdown}` : 'Loading...'}
                 </p>
             </div>
         </div>
 
 
         {/* Quran Completion */}
-        <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-lg backdrop-blur-md">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/10 p-4 shadow-lg backdrop-blur-sm">
           <div className="flex items-center justify-between">
             <div className="w-2/3 text-white">
               <div className="flex items-center text-sm font-semibold">
@@ -546,6 +546,8 @@ export default function PrayerDashboard() {
 
 
 
+
+    
 
     
 
