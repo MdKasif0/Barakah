@@ -54,9 +54,9 @@ const FeatureButton = ({
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center">
     <div
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm`}
+      className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden`}
     >
-      <div className="h-10 w-10">{icon}</div>
+      <div className="h-full w-full flex items-center justify-center">{icon}</div>
     </div>
     <span className="text-sm font-medium text-foreground/80">{label}</span>
   </Link>
@@ -66,27 +66,27 @@ const features = [
   {
     href: "#",
     label: "Donate",
-    icon: <Image src="/donate-logo.png" alt="Donate" width={40} height={40} />,
+    icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
   },
   {
     href: "/qibla",
     label: "Qibla",
-    icon: <Image src="/qibla-logo.png" alt="Qibla" width={40} height={40} />,
+    icon: <Image src="/qibla-logo.png" alt="Qibla" layout="fill" objectFit="cover" />,
   },
   {
     href: "#",
     label: "Duas",
-    icon: <Image src="/dua-logo.png" alt="Duas" width={40} height={40} />,
+    icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
   },
   {
     href: "#",
     label: "Tasbih",
-    icon: <Image src="/tasbih-logo.png" alt="Tasbih" width={40} height={40} />,
+    icon: <Image src="/tasbih-logo.png" alt="Tasbih" layout="fill" objectFit="cover" />,
   },
   {
     href: "#",
     label: "Books",
-    icon: <Image src="/books-logo.png" alt="Books" width={40} height={40} />,
+    icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
   },
   {
     href: "#",
@@ -95,21 +95,20 @@ const features = [
       <Image
         src="/recitation-logo.png"
         alt="Recitation"
-        width={40}
-        height={40}
+        layout="fill" objectFit="cover"
       />
     ),
   },
   {
     href: "#",
     label: "Hijri",
-    icon: <Image src="/hijri-logo.png" alt="Hijri" width={40} height={40} />,
+    icon: <Image src="/hijri-logo.png" alt="Hijri" layout="fill" objectFit="cover" />,
   },
   {
     href: "#",
     label: "History",
     icon: (
-      <Image src="/history-logo.png" alt="History" width={40} height={40} />
+      <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />
     ),
   },
 ];
