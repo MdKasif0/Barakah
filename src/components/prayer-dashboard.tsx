@@ -368,10 +368,12 @@ export default function PrayerDashboard() {
         </div>
 
         {/* Greeting */}
-        <div className="mt-6">
-          <p className="text-foreground/60">Assalamualaikum,</p>
-          <h2 className="text-2xl font-bold text-foreground">Abdul Qadir</h2>
-        </div>
+        <Card className="mt-6 bg-background/70 backdrop-blur-md border-none shadow-lg">
+          <CardContent className="p-4">
+            <p className="text-foreground/80">Assalamualaikum,</p>
+            <h2 className="text-2xl font-bold text-foreground">Abdul Qadir</h2>
+          </CardContent>
+        </Card>
 
         {/* Quran Completion */}
         <Card className="mt-6">
