@@ -10,15 +10,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  ArrowLeft,
   ChevronDown,
   Clock,
   Edit,
-  Hand,
-  BookOpen,
-  Compass,
-  User,
-  Bell,
   ChevronRight,
   LocateFixed,
 } from "lucide-react";
@@ -48,33 +42,16 @@ const FeatureButton = ({
   icon,
   label,
   href,
-  bgColor = "bg-accent",
-  textColor = "text-accent-foreground",
-  isPremium = false,
-  isImage = false,
 }: {
   icon: React.ReactNode;
   label: string;
   href: string;
-  bgColor?: string;
-  textColor?: string;
-  isPremium?: boolean;
-  isImage?: boolean;
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center">
     <div
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full ${bgColor}`}
+      className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-accent`}
     >
-      {isImage ? (
-        <div className="h-10 w-10">{icon}</div>
-      ) : (
-        <div className="h-10 w-10">{icon}</div>
-      )}
-      {isPremium && (
-        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-400 text-white">
-          <User className="h-3 w-3" />
-        </span>
-      )}
+      <div className="h-10 w-10">{icon}</div>
     </div>
     <span className="text-sm font-medium text-foreground/80">{label}</span>
   </Link>
@@ -288,7 +265,7 @@ export default function PrayerDashboard() {
       {/* Main Content */}
       <div className="relative z-20 -mt-16 transform rounded-t-3xl bg-background p-4 pb-24">
         {/* Prayer Time Card */}
-        <Card className="overflow-hidden border-none shadow-lg -mt-8 bg-white/70 backdrop-blur-md">
+        <Card className="overflow-hidden border-none shadow-lg -mt-8 bg-background/70 backdrop-blur-md">
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-foreground">
               <div>
@@ -368,33 +345,26 @@ export default function PrayerDashboard() {
               href="#"
               label="Donate"
               icon={<Image src="/donate-logo.png" alt="Donate" width={40} height={40} />}
-              isImage
-              bgColor="from-teal-500 to-green-400 bg-gradient-to-br"
-              textColor="text-white"
             />
             <FeatureButton
               href="/qibla"
               label="Qibla"
               icon={<Image src="/qibla-logo.png" alt="Qibla" width={40} height={40} />}
-              isImage
             />
             <FeatureButton
               href="#"
               label="Duas"
               icon={<Image src="/dua-logo.png" alt="Duas" width={40} height={40} />}
-              isImage
             />
             <FeatureButton
               href="#"
               label="Tasbih"
               icon={<Image src="/tasbih-logo.png" alt="Tasbih" width={40} height={40} />}
-              isImage
             />
             <FeatureButton
               href="#"
               label="Books"
               icon={<Image src="/books-logo.png" alt="Books" width={40} height={40} />}
-              isImage
             />
           </div>
         </div>
