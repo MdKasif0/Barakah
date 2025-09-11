@@ -20,8 +20,6 @@ import {
   Bell,
   ChevronRight,
   LocateFixed,
-  Volume2,
-  BellRing,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -261,12 +259,11 @@ export default function PrayerDashboard() {
       {/* Header with Background Image */}
       <div className="relative h-60 w-full">
         <Image
-          src="https://picsum.photos/seed/mosque/800/400"
+          src="/home-page-header-icon.png"
           alt="Mosque"
           fill
           objectFit="cover"
           className="z-0"
-          data-ai-hint="mosque sunset"
         />
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
@@ -276,7 +273,7 @@ export default function PrayerDashboard() {
             </Button>
             <h1 className="text-xl font-bold">Prayer time</h1>
              <Button onClick={handleRequestPermissions} variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
-              <Bell />
+              <Compass />
             </Button>
           </div>
           <div className="flex items-center justify-center">
@@ -285,7 +282,7 @@ export default function PrayerDashboard() {
               className="rounded-full bg-white/30 backdrop-blur-sm text-white"
               onClick={() => setIsLocationModalOpen(true)}
             >
-              <Compass className="mr-2 h-4 w-4" />
+              <LocateFixed className="mr-2 h-4 w-4" />
               <span>{location?.city || "Set Location"}</span>
               <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
@@ -389,7 +386,8 @@ export default function PrayerDashboard() {
             <FeatureButton
               href="#"
               label="Duas"
-              icon={<Hand className="text-accent-foreground -scale-x-100" />}
+              icon={<Image src="/duas-logo.png" alt="Duas" width={32} height={32} />}
+              isImage
             />
             <FeatureButton
               href="#"
@@ -399,8 +397,9 @@ export default function PrayerDashboard() {
             />
             <FeatureButton
               href="#"
-              label="Journal"
-              icon={<BookOpen className="text-accent-foreground" />}
+              label="Books"
+              icon={<Image src="/books-logo.png" alt="Books" width={32} height={32} />}
+              isImage
             />
           </div>
         </div>
@@ -482,3 +481,5 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
