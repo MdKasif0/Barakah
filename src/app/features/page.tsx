@@ -167,7 +167,8 @@ export default function FeaturesPage() {
 
     const sortedFeatures = useMemo(() => {
         if (!isEditMode) return allFeatures;
-        const selected = allFeatures.filter(f => tempSelectedFeatures.includes(f.id));
+        
+        const selected = tempSelectedFeatures.map(id => allFeatures.find(f => f.id === id)).filter((f): f is (typeof allFeatures)[0] => !!f);
         const unselected = allFeatures.filter(f => !tempSelectedFeatures.includes(f.id));
         return [...selected, ...unselected];
     }, [isEditMode, tempSelectedFeatures]);
