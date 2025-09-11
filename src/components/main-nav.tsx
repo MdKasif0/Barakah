@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, BookOpen, Settings, Moon } from 'lucide-react';
+import { Home, BookOpen, Settings, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/qibla', label: 'Qibla', icon: Compass },
+  { href: '/', label: 'Home', icon: LayoutGrid },
+  { href: '/qibla', label: 'Qibla', icon: BookOpen },
   { href: '/quran', label: 'Quran', icon: BookOpen },
-  { href: '/ramadan', label: 'Ramadan', icon: Moon },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
