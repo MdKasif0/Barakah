@@ -445,6 +445,16 @@ export default function PrayerDashboard() {
               <ChevronRight className="h-5 w-5" />
             </Link>
           </div>
+          <div className="grid grid-cols-4 grid-rows-2 gap-4 mb-4">
+            {features.slice(0, 8).map((feature, index) => (
+              <FeatureButton
+                key={index}
+                href={feature.href}
+                label={feature.label}
+                icon={feature.icon}
+              />
+            ))}
+          </div>
           <Carousel
             opts={{
               align: "start",
@@ -453,7 +463,7 @@ export default function PrayerDashboard() {
             className="w-full"
           >
             <CarouselContent>
-              {features.map((feature, index) => (
+              {features.slice(8).map((feature, index) => (
                 <CarouselItem key={index} className="basis-1/4">
                   <FeatureButton
                     href={feature.href}
