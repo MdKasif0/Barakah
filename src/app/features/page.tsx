@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Pencil, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useSettings } from '@/hooks/use-settings';
 import { cn } from '@/lib/utils';
 
@@ -62,12 +62,12 @@ const allFeatures = [
     {
     id: "teaching",
     href: "#",
-    label: "Teaching",
+label: "Teaching",
     icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
     },
     {
     id: "recitation",
-    href: "#",
+    href: "/recitation",
     label: "Recitation",
     icon: <Image src="/recitation-logo.png" alt="Recitation" layout="fill" objectFit="cover" />,
     },
@@ -162,6 +162,13 @@ export default function FeaturesPage() {
     const [isEditMode, setIsEditMode] = useState(false);
     const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>(settings.selectedFeatures);
 
+    const sortedFeatures = useMemo(() => {
+        const selected = allFeatures.filter(f => tempSelectedFeatures.includes(f.id));
+        const unselected = allFeatures.filter(f => !tempSelectedFeatures.includes(f.id));
+        return isEditMode ? [...selected, ...unselected] : allFeatures;
+    }, [isEditMode, tempSelectedFeatures]);
+
+
     const handleSave = () => {
         updateSettings({ selectedFeatures: tempSelectedFeatures });
         setIsEditMode(false);
@@ -211,7 +218,7 @@ export default function FeaturesPage() {
       </header>
       <main className="container mx-auto">
         <div className="grid grid-cols-4 gap-4">
-            {allFeatures.map((feature) => (
+            {sortedFeatures.map((feature) => (
                 <FeatureButton
                     key={feature.id}
                     href={feature.href}
