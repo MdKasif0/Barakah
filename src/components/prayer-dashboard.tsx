@@ -63,12 +63,12 @@ const FeatureButton = ({
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center">
     <div
-      className={`relative flex h-16 w-16 items-center justify-center rounded-full ${bgColor}`}
+      className={`relative flex h-20 w-20 items-center justify-center rounded-full ${bgColor}`}
     >
       {isImage ? (
-        <div className="h-8 w-8">{icon}</div>
+        <div className="h-10 w-10">{icon}</div>
       ) : (
-        <div className="h-8 w-8">{icon}</div>
+        <div className="h-10 w-10">{icon}</div>
       )}
       {isPremium && (
         <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-400 text-white">
@@ -82,18 +82,18 @@ const FeatureButton = ({
 
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
-  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
-  const [location, setLocation] = useState<Location | null>(settings.location);
+  const [prayerTimes, setPrayerTimes] = useState < PrayerTimes | null > (null);
+  const [location, setLocation] = useState < Location | null > (settings.location);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
-  const [nextPrayerInfo, setNextPrayerInfo] = useState<{
+  const [nextPrayerInfo, setNextPrayerInfo] = useState < {
     name: string;
     countdown: string;
     time: string;
-  } | null>(null);
+  } | null > (null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
-  const adhanAudioRef = useRef<HTMLAudioElement>(null);
+  const adhanAudioRef = useRef < HTMLAudioElement > (null);
 
   const fetchPrayerTimes = (loc: Location, method: string) => {
     setIsLoading(true);
@@ -367,7 +367,7 @@ export default function PrayerDashboard() {
              <FeatureButton
               href="#"
               label="Donate"
-              icon={<Image src="/donate-logo.png" alt="Donate" width={32} height={32} />}
+              icon={<Image src="/donate-logo.png" alt="Donate" width={40} height={40} />}
               isImage
               bgColor="from-teal-500 to-green-400 bg-gradient-to-br"
               textColor="text-white"
@@ -375,25 +375,25 @@ export default function PrayerDashboard() {
             <FeatureButton
               href="/qibla"
               label="Qibla"
-              icon={<Image src="/qibla-logo.png" alt="Qibla" width={32} height={32} />}
+              icon={<Image src="/qibla-logo.png" alt="Qibla" width={40} height={40} />}
               isImage
             />
             <FeatureButton
               href="#"
               label="Duas"
-              icon={<Image src="/dua-icon.png" alt="Duas" width={32} height={32} />}
+              icon={<Image src="/dua-logo.png" alt="Duas" width={40} height={40} />}
               isImage
             />
             <FeatureButton
               href="#"
               label="Tasbih"
-              icon={<Image src="/tasbih-logo.png" alt="Tasbih" width={32} height={32} />}
+              icon={<Image src="/tasbih-logo.png" alt="Tasbih" width={40} height={40} />}
               isImage
             />
             <FeatureButton
               href="#"
               label="Books"
-              icon={<Image src="/books-logo.png" alt="Books" width={32} height={32} />}
+              icon={<Image src="/books-logo.png" alt="Books" width={40} height={40} />}
               isImage
             />
           </div>
