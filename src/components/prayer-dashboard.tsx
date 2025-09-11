@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import {
   ChevronDown,
   Clock,
-  Edit,
   ChevronRight,
   LocateFixed,
 } from "lucide-react";
@@ -442,14 +441,9 @@ export default function PrayerDashboard() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold">Your Features</h3>
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm" className="text-primary">
-                <Edit className="h-4 w-4 mr-1" />
-              </Button>
-              <Link href="#" className="text-sm font-semibold text-primary">
-                View All
-              </Link>
-            </div>
+            <Link href="/features" className="text-sm font-semibold text-primary">
+              <ChevronRight className="h-5 w-5" />
+            </Link>
           </div>
           <Carousel
             opts={{
