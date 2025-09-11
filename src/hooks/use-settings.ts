@@ -40,7 +40,7 @@ const defaultSettings: Settings = {
     maghrib: true,
     isha: false,
   },
-  selectedFeatures: ['quran', 'qibla', 'ramadan', 'tasbih', 'duas', 'zakat', 'ai', 'history'],
+  selectedFeatures: ['donate', 'ai', 'tasbih', 'qibla', 'meditation', 'calendar', 'duas', 'books'],
 };
 
 
