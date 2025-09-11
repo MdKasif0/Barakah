@@ -336,7 +336,7 @@ export default function PrayerDashboard() {
     <div className="relative min-h-screen">
       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
       {/* Header with Background Image */}
-      <div className="relative h-64 w-full">
+      <div className="relative h-64 w-full overflow-hidden rounded-b-3xl">
         <Image
           src="/home-page-header-icon.png"
           alt="Mosque"
