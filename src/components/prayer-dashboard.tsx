@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -365,7 +366,7 @@ export default function PrayerDashboard() {
           <div className="grid grid-cols-5 gap-2">
              <FeatureButton
               href="#"
-              label="Donate Us"
+              label="Donate"
               icon={<Image src="/donate-logo.png" alt="Donate" width={32} height={32} />}
               isImage
               bgColor="from-teal-500 to-green-400 bg-gradient-to-br"
