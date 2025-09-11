@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Bookmark, User } from 'lucide-react';
+import { Home, BookOpen, BookMarked, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/ramadan', label: 'Prayer', icon: Search },
-  { href: '/quran', label: 'Quran', icon: Bookmark },
-  { href: '/settings', label: 'Settings', icon: User },
+  { href: '/ramadan', label: 'Prayer', icon: BookOpen },
+  { href: '/quran', label: 'Quran', icon: BookMarked },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function MainNav() {
