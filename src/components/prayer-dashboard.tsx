@@ -14,6 +14,7 @@ import {
   Clock,
   ChevronRight,
   LocateFixed,
+  Pencil,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -29,18 +30,119 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import { Label } from "./ui/label";
+import { Checkbox } from "./ui/checkbox";
 import { getHijriDate } from "@/lib/hijri-date";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
 
 type Location = {
   latitude: number;
   longitude: number;
   city: string;
 };
+
+const allFeatures = [
+    {
+    id: "zakat",
+    href: "#",
+    label: "Zakat",
+    icon: <Image src="/zakat-logo.png" alt="Zakat" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "ai",
+    href: "#",
+    label: "AI",
+    icon: <Image src="/ai-logo.png" alt="AI" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "daily-updates",
+    href: "#",
+    label: "Daily Updates",
+    icon: <Image src="/daily-updates-logo.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "meditation",
+    href: "#",
+    label: "Meditation",
+    icon: <Image src="/meditation-logo.png" alt="Meditation" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "calendar",
+    href: "/ramadan",
+    label: "Calendar",
+    icon: <Image src="/calendar-logo.png" alt="Calendar" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "sunnat",
+    href: "#",
+    label: "Sunnat",
+    icon: <Image src="/sunnat-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "history",
+    href: "#",
+    label: "History",
+    icon: <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "haram-things",
+    href: "#",
+    label: "Haram things",
+    icon: <Image src="/haram-things-logo.png" alt="Haram things" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "teaching",
+    href: "#",
+    label: "Teaching",
+    icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "recitation",
+    href: "#",
+    label: "Recitation",
+    icon: <Image src="/recitation-logo.png" alt="Recitation" layout="fill" objectFit="cover" />,
+    },
+    {
+    id: "quran",
+    href: "/quran",
+    label: "Quran",
+    icon: <Image src="/quran-logo.png" alt="Quran" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "donate",
+        href: "#",
+        label: "Donate",
+        icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "qibla",
+        href: "/qibla",
+        label: "Qibla",
+        icon: <Image src="/qibla-logo.png" alt="Qibla" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "duas",
+        href: "#",
+        label: "Duas",
+        icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "tasbih",
+        href: "#",
+        label: "Tasbih",
+        icon: <Image src="/tasbih-logo.png" alt="Tasbih" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "books",
+        href: "#",
+        label: "Books",
+        icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
+    },
+    {
+        id: "hijri",
+        href: "#",
+        label: "Hijri",
+        icon: <Image src="/hijri-logo.png" alt="Hijri" layout="fill" objectFit="cover" />,
+    },
+];
 
 const FeatureButton = ({
   icon,
@@ -53,7 +155,7 @@ const FeatureButton = ({
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center">
     <div
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden`}
+      className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden"
     >
       <div className="h-full w-full flex items-center justify-center">{icon}</div>
     </div>
@@ -61,93 +163,6 @@ const FeatureButton = ({
   </Link>
 );
 
-const features = [
-    {
-    href: "#",
-    label: "Zakat",
-    icon: <Image src="/zakat-logo.png" alt="Zakat" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "AI",
-    icon: <Image src="/ai-logo.png" alt="AI" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Daily Updates",
-    icon: <Image src="/daily-updates-logo.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Meditation",
-    icon: <Image src="/meditation-logo.png" alt="Meditation" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "/ramadan",
-    label: "Calendar",
-    icon: <Image src="/calendar-logo.png" alt="Calendar" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Sunnat",
-    icon: <Image src="/sunnat-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "History",
-    icon: <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Haram things",
-    icon: <Image src="/haram-things-logo.png" alt="Haram things" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Teaching",
-    icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "#",
-    label: "Recitation",
-    icon: <Image src="/recitation-logo.png" alt="Recitation" layout="fill" objectFit="cover" />,
-    },
-    {
-    href: "/quran",
-    label: "Quran",
-    icon: <Image src="/quran-logo.png" alt="Quran" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "#",
-        label: "Donate",
-        icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "/qibla",
-        label: "Qibla",
-        icon: <Image src="/qibla-logo.png" alt="Qibla" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "#",
-        label: "Duas",
-        icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "#",
-        label: "Tasbih",
-        icon: <Image src="/tasbih-logo.png" alt="Tasbih" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "#",
-        label: "Books",
-        icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
-    },
-    {
-        href: "#",
-        label: "Hijri",
-        icon: <Image src="/hijri-logo.png" alt="Hijri" layout="fill" objectFit="cover" />,
-    },
-];
 
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
@@ -161,8 +176,12 @@ export default function PrayerDashboard() {
     time: string;
   } | null>(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [isFeatureSelectModalOpen, setIsFeatureSelectModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
+  const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>([]);
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
+
+  const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
   const fetchPrayerTimes = (loc: Location, method: string) => {
     setIsLoading(true);
@@ -312,21 +331,19 @@ export default function PrayerDashboard() {
     setIsLocationModalOpen(false);
   };
 
-  const handleRequestPermissions = () => {
-    if ("Notification" in window) {
-      Notification.requestPermission().then((permission) => {
-        if (permission === "granted") {
-          toast({ title: "Notifications enabled!" });
-        } else if (permission === "denied") {
-          toast({
-            variant: "destructive",
-            title: "Notifications disabled",
-            description: "You can enable them later in your browser settings.",
-          });
-        }
-      });
-    }
+  const handleFeatureSelectionSave = () => {
+    updateSettings({ selectedFeatures: tempSelectedFeatures });
+    setIsFeatureSelectModalOpen(false);
   };
+
+  const openFeatureSelection = () => {
+    setTempSelectedFeatures(settings.selectedFeatures);
+    setIsFeatureSelectModalOpen(true);
+  }
+
+  const handleFeatureCheckedChange = (featureId: string, isChecked: boolean) => {
+    setTempSelectedFeatures(prev => isChecked ? [...prev, featureId] : prev.filter(id => id !== featureId));
+  }
 
   const islamicDate = getHijriDate(new Date());
   const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
@@ -441,12 +458,17 @@ export default function PrayerDashboard() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold">Your Features</h3>
-            <Link href="/features" className="text-sm font-semibold text-primary">
-              <ChevronRight className="h-5 w-5" />
-            </Link>
+            <div className="flex items-center">
+              <Button variant="ghost" size="icon" onClick={openFeatureSelection}>
+                <Pencil className="h-5 w-5 text-primary" />
+              </Button>
+              <Link href="/features" className="text-sm font-semibold text-primary">
+                <ChevronRight className="h-5 w-5" />
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-4 grid-rows-2 gap-4">
-            {features.slice(0, 8).map((feature, index) => (
+            {displayedFeatures.slice(0, 8).map((feature, index) => (
               <FeatureButton
                 key={index}
                 href={feature.href}
@@ -548,8 +570,40 @@ export default function PrayerDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+       {/* Feature Selection Modal */}
+       <Dialog open={isFeatureSelectModalOpen} onOpenChange={setIsFeatureSelectModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Customize Your Features</DialogTitle>
+            <DialogDescription>
+              Select the features you want to see on your dashboard.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4 py-4">
+            {allFeatures.map(feature => (
+              <div key={feature.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`feature-${feature.id}`}
+                  checked={tempSelectedFeatures.includes(feature.id)}
+                  onCheckedChange={(checked) => handleFeatureCheckedChange(feature.id, Boolean(checked))}
+                />
+                <Label htmlFor={`feature-${feature.id}`} className="font-normal">
+                  {feature.label}
+                </Label>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+             <Button
+              variant="outline"
+              onClick={() => setIsFeatureSelectModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleFeatureSelectionSave}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
-    

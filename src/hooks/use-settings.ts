@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -17,6 +18,7 @@ type Settings = {
   location: { latitude: number; longitude: number; city: string } | null;
   notifications: PrayerNotificationSettings;
   adhanAudio: PrayerNotificationSettings;
+  selectedFeatures: string[];
 };
 
 const defaultSettings: Settings = {
@@ -38,6 +40,7 @@ const defaultSettings: Settings = {
     maghrib: true,
     isha: false,
   },
+  selectedFeatures: ['quran', 'qibla', 'ramadan', 'tasbih', 'duas', 'zakat', 'ai', 'history'],
 };
 
 
