@@ -18,7 +18,7 @@ const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/ramadan', label: 'Prayer', icon: PersonStanding },
+  { href: '/prayer', label: 'Prayer', icon: PersonStanding },
   { href: '/quran', label: 'Quran', icon: QuranIcon },
   { href: '/recitation', label: 'Recitation', icon: Headphones },
   { href: '/settings', label: 'Settings', icon: Settings },
