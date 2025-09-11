@@ -134,7 +134,7 @@ const FeatureButton = ({
      <div
       onClick={isEditMode ? onClick : undefined}
       className={cn(
-        "flex flex-col items-center gap-2 text-center transition-opacity",
+        "flex flex-col items-center gap-2 text-center transition-all duration-300",
         isEditMode && "cursor-pointer",
         isEditMode && !isSelected && "opacity-50 hover:opacity-100"
       )}
@@ -142,8 +142,11 @@ const FeatureButton = ({
         <div
         className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent/50 backdrop-blur-sm overflow-hidden"
         >
-            {isEditMode && isSelected && (
-                <div className="absolute top-1 right-1 z-10 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+            {isEditMode && (
+                <div className={cn(
+                    "absolute top-1 right-1 z-10 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-all duration-300 transform",
+                    isSelected ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                )}>
                     <CheckCircle2 className="h-4 w-4" />
                 </div>
             )}
@@ -163,9 +166,10 @@ export default function FeaturesPage() {
     const [tempSelectedFeatures, setTempSelectedFeatures] = useState<string[]>(settings.selectedFeatures);
 
     const sortedFeatures = useMemo(() => {
+        if (!isEditMode) return allFeatures;
         const selected = allFeatures.filter(f => tempSelectedFeatures.includes(f.id));
         const unselected = allFeatures.filter(f => !tempSelectedFeatures.includes(f.id));
-        return isEditMode ? [...selected, ...unselected] : allFeatures;
+        return [...selected, ...unselected];
     }, [isEditMode, tempSelectedFeatures]);
 
 
