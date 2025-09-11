@@ -467,15 +467,17 @@ export default function PrayerDashboard() {
               </Link>
             </div>
           </div>
-          <div className="flex overflow-x-auto space-x-4 pb-2 -mx-4 px-4">
-            {displayedFeatures.map((feature, index) => (
-              <FeatureButton
-                key={index}
-                href={feature.href}
-                label={feature.label}
-                icon={feature.icon}
-              />
-            ))}
+          <div className="overflow-x-auto pb-2 -mx-4 px-4" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+            <div className="grid grid-flow-col grid-rows-2 gap-x-4 gap-y-6">
+                {displayedFeatures.map((feature, index) => (
+                <FeatureButton
+                    key={index}
+                    href={feature.href}
+                    label={feature.label}
+                    icon={feature.icon}
+                />
+                ))}
+            </div>
           </div>
         </div>
 
