@@ -347,9 +347,8 @@ export default function PrayerDashboard() {
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
            <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <LocateFixed className="mr-2 h-4 w-4" />
-                    <span onClick={() => setIsLocationModalOpen(true)} className="cursor-pointer">{location?.city || "Set Location"}</span>
+                <div className="flex items-center gap-2" onClick={() => setIsLocationModalOpen(true)}>
+                    <span className="cursor-pointer">{location?.city || "Set Location"}</span>
                 </div>
             </div>
             <div>
