@@ -76,3 +76,12 @@ This application is built to be frontend-first but can be easily extended with a
         - Fetch prayer times for users based on their saved locations.
         - Schedule subsequent, short-lived functions (or use a service like Cloud Tasks) to trigger a push notification at the precise prayer time.
         - Send a notification to the user's registered device token.
+
+## Resources
+
+- **Adhan (JavaScript)** — high-precision prayer-time library (use in-browser).
+- **PrayTimes.js** — lightweight alternate prayer-times implementation (small & fast).
+- **Qibla helper (npm qibla)** — small library to compute bearing from coordinates.
+- **Tanzil** — downloadable licensed Quran text (CC BY 3.0; include attribution).
+- **Firebase Studio** — cloud IDE/workspace you plan to use for development.
+- **Netlify docs** — how to deploy a static site / SPA.
