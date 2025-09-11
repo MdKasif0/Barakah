@@ -37,6 +37,7 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import { Label } from "./ui/label";
+import { getHijriDate } from "@/lib/hijri-date";
 
 type Location = {
   latitude: number;
@@ -250,8 +251,7 @@ export default function PrayerDashboard() {
     }
   };
 
-
-  const islamicDate = "Dhu'l-Qi'dah 25";
+  const islamicDate = getHijriDate(new Date());
   const gregorianDate = format(new Date(), "EEEE, MMMM d yyyy");
 
 
@@ -305,10 +305,10 @@ export default function PrayerDashboard() {
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold">
-                  {nextPrayerInfo?.name || <Skeleton className="w-20 h-8" />}
+                  {nextPrayerInfo ? nextPrayerInfo.name : <Skeleton className="w-20 h-8" />}
                 </div>
-                <div className="font-bold text-2xl">
-                  {nextPrayerInfo?.time || <Skeleton className="w-16 h-8" />}
+                <div className="text-2xl font-bold">
+                  {nextPrayerInfo ? nextPrayerInfo.time : <Skeleton className="w-16 h-8" />}
                 </div>
               </div>
             </div>
