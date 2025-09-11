@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import MainNav from '@/components/main-nav';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
   title: 'Barakah',
@@ -21,11 +22,18 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="antialiased">
-        <div className="flex flex-col min-h-screen">
-          <main className="flex-1 pb-24">{children}</main>
-          <MainNav />
-        </div>
-        <Toaster />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="flex flex-col min-h-screen">
+            <main className="flex-1 pb-24">{children}</main>
+            <MainNav />
+          </div>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

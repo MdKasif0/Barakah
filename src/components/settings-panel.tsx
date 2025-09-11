@@ -8,13 +8,17 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2 } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
+import { useTheme } from "next-themes";
+import { Button } from "./ui/button";
 
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded } = useSettings();
+  const { theme, setTheme } = useTheme();
+
 
   const handleNotificationChange = (prayer: string, checked: boolean) => {
     const prayerKey = prayer.toLowerCase();
@@ -47,6 +51,10 @@ export default function SettingsPanel() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-10 w-full" />
                     </div>
@@ -95,6 +103,17 @@ export default function SettingsPanel() {
                   <SelectItem value="ar">العربية (Coming Soon)</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Theme</Label>
+            <div className="flex gap-2">
+                <Button variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')} className="w-full">
+                    <Sun className="mr-2 h-4 w-4" /> Light
+                </Button>
+                <Button variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')} className="w-full">
+                    <Moon className="mr-2 h-4 w-4" /> Dark
+                </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
