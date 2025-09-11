@@ -19,6 +19,7 @@ import {
   User,
   Bell,
   ChevronRight,
+  LocateFixed,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -26,7 +27,15 @@ import { getNextPrayer } from "@/lib/prayer-times";
 import { formatDistanceToNowStrict } from "date-fns";
 import { Progress } from "./ui/progress";
 import Link from "next/link";
-import { PRAYER_NAMES } from "@/lib/constants";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "./ui/dialog";
+import { Label } from "./ui/label";
 
 type Location = {
   latitude: number;
@@ -81,18 +90,49 @@ export default function PrayerDashboard() {
     countdown: string;
     time: string;
   } | null>(null);
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
+
+  const fetchPrayerTimes = (loc: Location, method: string) => {
+    setIsLoading(true);
+    const times = getPrayerTimes(new Date(), loc, method);
+    setPrayerTimes(times);
+    updateSettings({ location: loc });
+    setIsLoading(false);
+  };
+
+  const handleGeolocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        // In a real app, you'd use a reverse geocoding service here
+        const newLocation = { latitude, longitude, city: "Current Location" };
+        setLocation(newLocation);
+        fetchPrayerTimes(newLocation, settings.calculationMethod);
+        toast({ title: "Location updated successfully!" });
+        setIsLocationModalOpen(false);
+      },
+      (error) => {
+        toast({
+          variant: "destructive",
+          title: "Geolocation Error",
+          description: error.message,
+        });
+        setIsLocationModalOpen(true);
+      }
+    );
+  };
 
   useEffect(() => {
     if (settingsLoaded) {
-      const loc = settings.location || {
-        latitude: 34.0522,
-        longitude: -118.2437,
-        city: "Yogyakarta",
-      };
-      setLocation(loc);
-      fetchPrayerTimes(loc);
+      if (settings.location) {
+        setLocation(settings.location);
+        fetchPrayerTimes(settings.location, settings.calculationMethod);
+      } else {
+        handleGeolocation();
+      }
     }
-  }, [settings.location, settingsLoaded]);
+  }, [settings.location, settings.calculationMethod, settingsLoaded]);
 
   useEffect(() => {
     if (!prayerTimes) return;
@@ -119,14 +159,26 @@ export default function PrayerDashboard() {
     return () => clearInterval(interval);
   }, [prayerTimes]);
 
-  const fetchPrayerTimes = (loc: Location) => {
-    setIsLoading(true);
-    const times = getPrayerTimes(new Date(), loc);
-    setPrayerTimes(times);
-    updateSettings({ location: loc });
-    setIsLoading(false);
+  const handleManualLocationSubmit = () => {
+    const lat = parseFloat(manualLocation.lat);
+    const lon = parseFloat(manualLocation.lon);
+
+    if (isNaN(lat) || isNaN(lon)) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Coordinates",
+        description: "Please enter valid latitude and longitude.",
+      });
+      return;
+    }
+
+    const newLocation = { latitude: lat, longitude: lon, city: "Manual Location" };
+    setLocation(newLocation);
+    fetchPrayerTimes(newLocation, settings.calculationMethod);
+    toast({ title: "Location updated successfully!" });
+    setIsLocationModalOpen(false);
   };
-  
+
   const islamicDate = "Dhu'l-Qi'dah 25";
   const gregorianDate = "Sunday, June 2 2024";
 
@@ -157,9 +209,10 @@ export default function PrayerDashboard() {
             <Button
               variant="secondary"
               className="rounded-full bg-white/30 backdrop-blur-sm text-white"
+              onClick={() => setIsLocationModalOpen(true)}
             >
               <Compass className="mr-2 h-4 w-4" />
-              <span>{location?.city || "Yogyakarta"}</span>
+              <span>{location?.city || "Set Location"}</span>
               <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </div>
@@ -192,8 +245,9 @@ export default function PrayerDashboard() {
         <div className="mt-4 flex items-center gap-2 rounded-lg bg-card p-3 shadow-sm">
           <Clock className="h-5 w-5 text-primary" />
           <p className="text-sm text-foreground">
-            {nextPrayerInfo?.name} in {nextPrayerInfo?.countdown}, get ready to
-            go to the mosque!
+            {nextPrayerInfo?.name && nextPrayerInfo.countdown
+              ? `${nextPrayerInfo.name} in ${nextPrayerInfo.countdown}, get ready to go to the mosque!`
+              : 'Loading next prayer...'}
           </p>
         </div>
 
@@ -303,6 +357,54 @@ export default function PrayerDashboard() {
           </div>
         </div>
       </div>
+
+      {/* Location Modal */}
+      <Dialog open={isLocationModalOpen} onOpenChange={setIsLocationModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Set Your Location</DialogTitle>
+            <DialogDescription>
+              Allow access to your location for accurate prayer times, or enter
+              your coordinates manually.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Button onClick={handleGeolocation} className="w-full">
+              <LocateFixed className="mr-2 h-4 w-4" />
+              Use My Current Location
+            </Button>
+            <div className="text-center text-sm text-muted-foreground">OR</div>
+            <div className="space-y-2">
+              <Label htmlFor="lat">Latitude</Label>
+              <Input
+                id="lat"
+                placeholder="e.g., 34.0522"
+                value={manualLocation.lat}
+                onChange={(e) =>
+                  setManualLocation({ ...manualLocation, lat: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lon">Longitude</Label>
+              <Input
+                id="lon"
+                placeholder="e.g., -118.2437"
+                value={manualLocation.lon}
+                onChange={(e) =>
+                  setManualLocation({ ...manualLocation, lon: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsLocationModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleManualLocationSubmit}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
