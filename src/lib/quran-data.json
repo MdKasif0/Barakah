@@ -6,33 +6,41 @@
     "englishName": "Al-Fatiha",
     "englishNameTranslation": "The Opening",
     "numberOfAyahs": 7,
+    "revelationType": "Meccan",
     "ayahs": [
       {
         "number": 1,
+        "numberInSurah": 1,
         "text": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
       },
       {
         "number": 2,
+        "numberInSurah": 2,
         "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"
       },
       {
         "number": 3,
+        "numberInSurah": 3,
         "text": "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
       },
       {
         "number": 4,
+        "numberInSurah": 4,
         "text": "مَٰلِكِ يَوْمِ ٱلدِّينِ"
       },
       {
         "number": 5,
+        "numberInSurah": 5,
         "text": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"
       },
       {
         "number": 6,
+        "numberInSurah": 6,
         "text": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ"
       },
       {
         "number": 7,
+        "numberInSurah": 7,
         "text": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"
       }
     ]
@@ -40,28 +48,34 @@
   {
     "number": 2,
     "name": "سُورَةُ ٱلْبَقَرَةِ",
-    "englishName": "Al-Baqara",
+    "englishName": "Al-Baqarah",
     "englishNameTranslation": "The Cow",
     "numberOfAyahs": 286,
+    "revelationType": "Medinan",
     "ayahs": [
       {
-        "number": 1,
+        "number": 8,
+        "numberInSurah": 1,
         "text": "الٓمٓ"
       },
       {
-        "number": 2,
+        "number": 9,
+        "numberInSurah": 2,
         "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ"
       },
       {
-        "number": 3,
+        "number": 10,
+        "numberInSurah": 3,
         "text": "ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ"
       },
       {
-        "number": 4,
+        "number": 11,
+        "numberInSurah": 4,
         "text": "وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْءَاخِرَةِ هُمْ يُوقِنُونَ"
       },
       {
-        "number": 5,
+        "number": 12,
+        "numberInSurah": 5,
         "text": "أُو۟لَٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ"
       }
     ]

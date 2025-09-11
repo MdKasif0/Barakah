@@ -6,6 +6,7 @@ export type PrayerTimes = {
 
 export interface Ayah {
   number: number;
+  numberInSurah: number;
   text: string;
 }
 
@@ -14,6 +15,7 @@ export interface Surah {
   name: string;
   englishName: string;
   englishNameTranslation: string;
+  revelationType: string;
   numberOfAyahs: number;
   ayahs: Ayah[];
 }
