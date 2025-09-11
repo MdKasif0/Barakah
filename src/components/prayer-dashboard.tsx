@@ -369,13 +369,13 @@ export default function PrayerDashboard() {
             </div>
           </div>
           <div className="grid grid-cols-5 gap-2">
-            <FeatureButton
+             <FeatureButton
               href="#"
-              label="Go Premium"
-              icon={<User className="text-white" />}
+              label="Donate Us"
+              icon={<Image src="/donate-logo.png" alt="Donate" width={32} height={32} />}
+              isImage
               bgColor="from-teal-500 to-green-400 bg-gradient-to-br"
               textColor="text-white"
-              isPremium
             />
             <FeatureButton
               href="/qibla"
@@ -481,5 +481,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
-    
