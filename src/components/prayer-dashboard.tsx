@@ -362,28 +362,28 @@ export default function PrayerDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-20 -mt-24 transform rounded-t-3xl bg-background p-4 pb-24">
+      <div className="relative z-20 -mt-32 transform rounded-t-3xl bg-transparent p-4 pb-24">
         {/* Prayer Time Card */}
-        <div className="overflow-hidden rounded-2xl border border-border/20 bg-white/30 shadow-lg backdrop-blur-md -mt-16">
+        <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-lg">
           <div className="p-4">
-            <div className="flex items-center justify-between text-foreground">
+            <div className="flex items-center justify-between text-white">
               <div>
                 <p className="font-semibold text-lg">{islamicDate}</p>
-                <p className="text-xs text-foreground/70">{gregorianDate}</p>
+                <p className="text-xs text-white/70">{gregorianDate}</p>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold">
                   {nextPrayerInfo ? (
                     nextPrayerInfo.name
                   ) : (
-                    <Skeleton className="w-20 h-8" />
+                    <Skeleton className="w-20 h-8 bg-white/20" />
                   )}
                 </div>
                 <div className="text-2xl font-bold">
                   {nextPrayerInfo ? (
                     nextPrayerInfo.time
                   ) : (
-                    <Skeleton className="w-16 h-8" />
+                    <Skeleton className="w-16 h-8 bg-white/20" />
                   )}
                 </div>
               </div>
@@ -392,7 +392,7 @@ export default function PrayerDashboard() {
         </div>
 
         {/* Next Prayer Banner */}
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-gray-900 text-white p-3 shadow-sm">
+        <div className="mt-4 flex items-center gap-2 rounded-lg bg-black/50 text-white p-3 shadow-sm">
           <Clock className="h-5 w-5 text-white" />
           <p className="text-sm">
             {nextPrayerInfo?.name && nextPrayerInfo.countdown
@@ -402,7 +402,7 @@ export default function PrayerDashboard() {
         </div>
 
         {/* Quran Completion */}
-        <Card className="mt-6">
+        <Card className="mt-6 bg-background">
           <CardContent className="p-4 flex items-center justify-between">
             <div className="w-2/3">
               <div className="flex items-center text-sm font-semibold">
@@ -552,3 +552,6 @@ export default function PrayerDashboard() {
     
 
 
+
+
+    
