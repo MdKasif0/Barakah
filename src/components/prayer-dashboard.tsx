@@ -267,14 +267,8 @@ export default function PrayerDashboard() {
         />
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
-          <div className="flex items-center justify-between">
-            <Button variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
-              <ArrowLeft />
-            </Button>
+          <div className="flex items-center justify-center">
             <h1 className="text-xl font-bold">Prayer time</h1>
-             <Button onClick={handleRequestPermissions} variant="ghost" size="icon" className="text-white bg-white/20 hover:bg-white/30">
-              <Compass />
-            </Button>
           </div>
           <div className="flex items-center justify-center">
             <Button
