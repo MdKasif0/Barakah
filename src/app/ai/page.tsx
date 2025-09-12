@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Send, CornerDownLeft } from 'lucide-react';
+import { ArrowLeft, Send, CornerDownLeft, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -17,12 +17,15 @@ type ExtendedChatMessage = ChatMessage & {
     suggestions?: string[];
 }
 
+const CHAT_TIMEOUT = 25000; // 25 seconds
+
 export default function AiPage() {
   const [messages, setMessages] = useState<ExtendedChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
 
 
   const scrollToBottom = () => {
@@ -36,21 +39,28 @@ export default function AiPage() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = async (text: string) => {
+  const handleSendMessage = async (text: string, isRetry: boolean = false) => {
     if (text.trim() === '' || isLoading) return;
+    setErrorState(null);
 
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: text,
-    };
+    const userMessage: ChatMessage = { role: 'user', content: text };
     
-    const newMessages: ExtendedChatMessage[] = [...messages, userMessage];
+    // If not retrying, add the user's message.
+    // On retry, the message is already in the state.
+    const newMessages: ExtendedChatMessage[] = isRetry ? messages : [...messages, userMessage];
     setMessages(newMessages);
     setInput('');
     setIsLoading(true);
 
     try {
-      const response: ChatOutput = await chat({ history: newMessages.slice(0, -1), message: text });
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('timeout')), CHAT_TIMEOUT)
+      );
+
+      const response: ChatOutput = await Promise.race([
+        chat({ history: newMessages.slice(0, -1), message: text }),
+        timeoutPromise
+      ]);
       
       const aiMessage: ExtendedChatMessage = {
         role: 'model',
@@ -59,15 +69,16 @@ export default function AiPage() {
       };
       setMessages([...newMessages, aiMessage]);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("AI chat error:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Sorry, unable to get a response right now. Please try again later.",
-      });
-      // Remove the user message if the API call fails
-      setMessages(messages);
+      let errorMessage = "Sorry, unable to get a response right now. Please try again later.";
+      if (error.message === 'timeout') {
+          errorMessage = "The request timed out. Please try again.";
+      }
+      
+      setErrorState({ message: errorMessage, retryable: true });
+      // Keep user's message on error for retry
+      // setMessages(messages); 
     } finally {
       setIsLoading(false);
     }
@@ -84,7 +95,7 @@ export default function AiPage() {
     <div className="flex flex-col h-screen bg-background">
       <header className="container mx-auto p-4 flex items-center gap-4 border-b">
         <Link href="/" passHref>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label="Go back to Home">
             <ArrowLeft />
           </Button>
         </Link>
@@ -103,6 +114,7 @@ export default function AiPage() {
       <main 
         ref={chatContainerRef} 
         className="flex-1 overflow-y-auto p-4 space-y-6"
+        aria-live="polite"
       >
         {messages.map((message, index) => (
           <div
@@ -111,6 +123,7 @@ export default function AiPage() {
               'flex items-end gap-3',
               message.role === 'user' ? 'justify-end animate-fade-in-up' : 'justify-start animate-fade-in-up'
             )}
+            role="log"
           >
             {message.role === 'model' && (
               <Avatar className="h-8 w-8">
@@ -141,7 +154,22 @@ export default function AiPage() {
                 </div>
             </div>
         )}
-        {messages.length === 0 && !isLoading && (
+         {errorState && (
+            <div className="flex flex-col items-center gap-2 text-center text-destructive animate-fade-in-up">
+                <p>{errorState.message}</p>
+                {errorState.retryable && lastMessage.role === 'user' && (
+                    <Button
+                        variant="outline"
+                        onClick={() => handleSendMessage(lastMessage.content, true)}
+                        disabled={isLoading}
+                    >
+                        <RefreshCcw className="mr-2 h-4 w-4" />
+                        Retry
+                    </Button>
+                )}
+            </div>
+        )}
+        {messages.length === 0 && !isLoading && !errorState && (
              <div className="text-center text-muted-foreground pt-16 animate-fade-in-up">
                 <Image src="/ai-logo.png" alt="Barakah AI" width={80} height={80} className="mx-auto mb-4 rounded-full" />
                 <p className="font-semibold">Welcome to BarakahAI</p>
@@ -162,6 +190,7 @@ export default function AiPage() {
                         className="shrink-0"
                         onClick={() => handleSendMessage(prompt)}
                         disabled={isLoading}
+                        aria-label={`Send suggestion: ${prompt}`}
                     >
                         {prompt}
                     </Button>
@@ -179,6 +208,7 @@ export default function AiPage() {
                         className="shrink-0"
                         onClick={() => handleSendMessage(prompt)}
                         disabled={isLoading}
+                        aria-label={`Send suggestion: ${prompt}`}
                     >
                         {prompt}
                     </Button>
@@ -198,11 +228,15 @@ export default function AiPage() {
                 }
               }}
               disabled={isLoading}
+              aria-label="Your message to BarakahAI"
             />
-            <Button type="submit" size="icon" disabled={!input.trim() || isLoading}>
+            <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label="Send message">
               <Send className="h-4 w-4" />
             </Button>
           </form>
+          <div className="text-center text-xs text-muted-foreground mt-3">
+            <p>Powered by BarakahAI. For scholarly or fatwa-level questions, please consult qualified scholars.</p>
+          </div>
         </div>
       </footer>
     </div>
