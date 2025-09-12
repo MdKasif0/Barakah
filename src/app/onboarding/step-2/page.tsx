@@ -14,18 +14,32 @@ export default function OnboardingStep2() {
   const { toast } = useToast();
 
   const handleEnableLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "Geolocation Not Supported",
+        description: "Your browser does not support geolocation.",
+      });
+      completeOnboarding();
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const newLocation = { latitude, longitude, city: "Current Location" };
         updateSettings({ location: newLocation });
+        toast({
+            title: "Location Saved",
+            description: "Your location has been saved successfully.",
+        });
         completeOnboarding();
       },
       (error) => {
         toast({
           variant: "destructive",
           title: "Geolocation Error",
-          description: "Could not get location. You can set it manually in settings later.",
+          description: "Could not get your location. You can set it manually in settings later.",
         });
         // Still complete onboarding even if location fails
         completeOnboarding();
@@ -34,7 +48,6 @@ export default function OnboardingStep2() {
   };
   
   const completeOnboarding = () => {
-    localStorage.setItem('onboardingComplete', 'true');
     router.replace('/home');
   }
 
