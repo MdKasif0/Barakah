@@ -30,7 +30,7 @@ export default function WelcomePage() {
                 Your daily companion for prayer, Quran, and spiritual growth. Let's get you set up.
             </p>
         </div>
-        <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-full">
+        <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md">
             Get Started <ArrowRight className="ml-2 h-5 w-5" />
         </Button>
     </div>
