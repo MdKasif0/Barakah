@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from 'react';
 
 type PrayerNotificationSettings = {
   fajr: boolean;
@@ -46,7 +46,16 @@ const defaultSettings: Settings = {
 
 const SETTINGS_KEY = 'barakah-settings';
 
-export function useSettings() {
+type SettingsContextType = {
+    settings: Settings;
+    updateSettings: (newSettings: Partial<Settings>) => void;
+    isLoaded: boolean;
+}
+
+const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
+
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -77,5 +86,18 @@ export function useSettings() {
     });
   }, []);
 
-  return { settings, updateSettings, isLoaded };
+  return (
+    <SettingsContext.Provider value={{ settings, updateSettings, isLoaded }}>
+      {children}
+    </SettingsContext.Provider>
+  );
+}
+
+
+export function useSettings() {
+  const context = useContext(SettingsContext);
+  if (context === undefined) {
+    throw new Error('useSettings must be used within a SettingsProvider');
+  }
+  return context;
 }

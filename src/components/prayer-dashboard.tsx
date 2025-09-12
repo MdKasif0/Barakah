@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import Image from "next/image";
@@ -11,9 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  ChevronDown,
-  Clock,
   ChevronRight,
+  Clock,
   LocateFixed,
   MapPin,
 } from "lucide-react";
@@ -173,6 +171,7 @@ export default function PrayerDashboard() {
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
   const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
+  const [userName, setUserName] = useState('');
 
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
@@ -224,6 +223,7 @@ export default function PrayerDashboard() {
 
   useEffect(() => {
     // This will only run on the client, after initial hydration
+    setUserName(localStorage.getItem('userName') || 'User');
     setCurrentDate({
         islamic: getHijriDate(new Date()),
         gregorian: format(new Date(), "EEEE, MMMM d, yyyy"),
@@ -234,7 +234,9 @@ export default function PrayerDashboard() {
         setLocation(settings.location);
         fetchPrayerTimes(settings.location, settings.calculationMethod);
       } else {
-        handleGeolocation();
+        // If no location, prompt them to set it.
+        // The modal is better than handleGeolocation() directly which might be blocked by browser.
+        setIsLocationModalOpen(true);
       }
       requestNotificationPermission();
     }
@@ -348,7 +350,7 @@ export default function PrayerDashboard() {
            <div className="flex items-start justify-between">
             <div>
               <p className="text-white/80">Assalamualaikum,</p>
-              <h2 className="text-2xl font-bold text-white">Md Kasif</h2>
+              <h2 className="text-2xl font-bold text-white">{userName}</h2>
             </div>
              <Button variant="ghost" size="icon" onClick={() => setIsLocationModalOpen(true)}>
                 <MapPin className="h-5 w-5 text-white" />

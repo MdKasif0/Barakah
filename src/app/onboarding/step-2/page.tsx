@@ -1,0 +1,75 @@
+
+"use client";
+
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { LocateFixed } from 'lucide-react';
+import { useSettings } from '@/hooks/use-settings';
+import { useToast } from '@/hooks/use-toast';
+
+export default function OnboardingStep2() {
+  const router = useRouter();
+  const { updateSettings } = useSettings();
+  const { toast } = useToast();
+
+  const handleEnableLocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { latitude, longitude, city: "Current Location" };
+        updateSettings({ location: newLocation });
+        completeOnboarding();
+      },
+      (error) => {
+        toast({
+          variant: "destructive",
+          title: "Geolocation Error",
+          description: "Could not get location. You can set it manually in settings later.",
+        });
+        // Still complete onboarding even if location fails
+        completeOnboarding();
+      }
+    );
+  };
+  
+  const completeOnboarding = () => {
+    localStorage.setItem('onboardingComplete', 'true');
+    router.replace('/home');
+  }
+
+  const handleSkip = () => {
+    completeOnboarding();
+  };
+
+  return (
+    <div className="flex h-screen flex-col items-center justify-between bg-background p-8 text-center">
+      <div className="w-full max-w-md flex-grow flex flex-col justify-center items-center">
+        <div className="relative w-48 h-48 mb-8">
+            <Image
+                src="https://picsum.photos/seed/map/300/300"
+                alt="Map"
+                fill
+                className="rounded-full object-cover"
+                data-ai-hint="world map illustration"
+            />
+            <div className="absolute inset-0 bg-primary/30 rounded-full flex items-center justify-center">
+                <LocateFixed className="h-16 w-16 text-white" />
+            </div>
+        </div>
+
+        <h1 className="text-3xl font-bold mb-2">Enable Location</h1>
+        <p className="text-muted-foreground mb-8">
+          We need your location to provide accurate prayer times and Qibla direction.
+        </p>
+
+        <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4">
+          <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
+        </Button>
+        <Button onClick={handleSkip} variant="ghost" className="w-full">
+          Skip for Now
+        </Button>
+      </div>
+    </div>
+  );
+}
