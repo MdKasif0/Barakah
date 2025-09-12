@@ -1,12 +1,12 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSettings } from '@/hooks/use-settings';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
-import { Compass, LocateFixed, MapPin, Navigation } from 'lucide-react';
+import { Compass, LocateFixed, MapPin, Navigation, CheckCircle, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -18,11 +18,13 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
+import { Switch } from './ui/switch';
 
 
 // Kaaba's coordinates
 const KAABA_LAT = 21.4225;
 const KAABA_LON = 39.8262;
+const ALIGNMENT_THRESHOLD = 5; // Degrees
 
 function toRadians(degrees: number) {
   return degrees * (Math.PI / 180);
@@ -63,9 +65,11 @@ export default function QiblaCompass() {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
   const [isPermissionGranted, setIsPermissionGranted] = useState<boolean | null>(null);
+  const [isAligned, setIsAligned] = useState(false);
+  const alignmentSoundRef = useRef<HTMLAudioElement>(null);
 
 
-  const calculateQibla = (lat: number, lon: number) => {
+  const calculateQibla = useCallback((lat: number, lon: number) => {
     // Direction
     const userLatRad = toRadians(lat);
     const kaabaLatRad = toRadians(KAABA_LAT);
@@ -82,7 +86,7 @@ export default function QiblaCompass() {
     // Distance
     const dist = getDistance(lat, lon, KAABA_LAT, KAABA_LON);
     setDistance(dist);
-  };
+  }, []);
   
   useEffect(() => {
     if (isLoaded && settings.location) {
@@ -90,15 +94,37 @@ export default function QiblaCompass() {
     } else if (isLoaded && !settings.location) {
         setIsLocationModalOpen(true);
     }
-  }, [settings.location, isLoaded]);
+  }, [settings.location, isLoaded, calculateQibla]);
+  
+  const wasAligned = useRef(false);
+
+  useEffect(() => {
+    if (heading === null) return;
+    
+    const difference = Math.abs(heading - qiblaDirection);
+    const aligned = difference < ALIGNMENT_THRESHOLD || difference > (360 - ALIGNMENT_THRESHOLD);
+    setIsAligned(aligned);
+
+    if (aligned && !wasAligned.current) {
+      // Play sound
+      if (settings.qiblaSound && alignmentSoundRef.current) {
+        alignmentSoundRef.current.play().catch(e => console.error("Could not play sound:", e));
+      }
+      // Haptic feedback
+      if ('vibrate' in navigator) {
+        navigator.vibrate(100);
+      }
+    }
+    wasAligned.current = aligned;
+
+  }, [heading, qiblaDirection, settings.qiblaSound]);
 
   const handleOrientation = (event: DeviceOrientationEvent) => {
-    // webkitCompassHeading is for iOS
     const compassHeading = (event as any).webkitCompassHeading || (event.alpha === null ? null : (360 - event.alpha));
     
     if (compassHeading !== null) {
       setHeading(compassHeading);
-      setError(null);
+      if(error) setError(null);
     } else if (!error) {
         setError("Your device isn't providing compass information. The Qibla direction is shown relative to North.");
         toast({
@@ -114,7 +140,7 @@ export default function QiblaCompass() {
       try {
         const permissionState = await (DeviceOrientationEvent as any).requestPermission();
         if (permissionState === 'granted') {
-          window.addEventListener('deviceorientation', handleOrientation, true);
+          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
           setIsPermissionGranted(true);
         } else {
           setError("Permission for device orientation was denied.");
@@ -126,16 +152,14 @@ export default function QiblaCompass() {
           setIsPermissionGranted(false);
       }
     } else {
-      // For non-iOS 13+ devices
-      window.addEventListener('deviceorientation', handleOrientation, true);
+      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       setIsPermissionGranted(true);
     }
   };
 
   useEffect(() => {
-    // Don't request permissions until user interacts, to avoid browser blocking
     return () => {
-      window.removeEventListener('deviceorientation', handleOrientation, true);
+      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
     };
   }, []);
 
@@ -144,19 +168,11 @@ export default function QiblaCompass() {
     const lon = parseFloat(manualLocation.lon);
 
     if (isNaN(lat) || isNaN(lon)) {
-      toast({
-        variant: "destructive",
-        title: "Invalid Coordinates",
-        description: "Please enter valid latitude and longitude.",
-      });
+      toast({ variant: "destructive", title: "Invalid Coordinates" });
       return;
     }
 
-    const newLocation = {
-      latitude: lat,
-      longitude: lon,
-      city: "Manual Location",
-    };
+    const newLocation = { latitude: lat, longitude: lon, city: "Manual Location" };
     updateSettings({ location: newLocation });
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
@@ -165,19 +181,12 @@ export default function QiblaCompass() {
   const handleGeolocation = () => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const { latitude, longitude } = position.coords;
-        const newLocation = { latitude, longitude, city: "Current Location" };
+        const newLocation = { latitude: position.coords.latitude, longitude: position.coords.longitude, city: "Current Location" };
         updateSettings({ location: newLocation });
         toast({ title: "Location updated successfully!" });
         setIsLocationModalOpen(false);
       },
-      (error) => {
-        toast({
-          variant: "destructive",
-          title: "Geolocation Error",
-          description: error.message,
-        });
-      }
+      (error) => toast({ variant: "destructive", title: "Geolocation Error", description: error.message })
     );
   };
 
@@ -205,41 +214,48 @@ export default function QiblaCompass() {
                     <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
                 </AlertDescription>
             </Alert>
-            <LocationDialog
-                isOpen={isLocationModalOpen}
-                onOpenChange={setIsLocationModalOpen}
-                handleGeolocation={handleGeolocation}
-                manualLocation={manualLocation}
-                setManualLocation={setManualLocation}
-                handleManualLocationSubmit={handleManualLocationSubmit}
-            />
+            <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}}/>
         </>
     )
   }
 
   if (isPermissionGranted === null) {
     return (
-        <div className="flex flex-col items-center justify-center text-center gap-4">
+        <div className="flex flex-col items-center justify-center text-center gap-4 p-4">
             <Compass className="h-16 w-16 text-primary" />
             <h2 className="text-xl font-bold">Qibla Compass</h2>
             <p className="text-muted-foreground max-w-xs">
                 To provide an accurate, live compass, we need access to your device's motion and orientation sensors.
             </p>
             <Button onClick={requestPermissions}>Allow Sensor Access</Button>
+            <Alert className="mt-4">
+                <Compass className="h-4 w-4" />
+                <AlertTitle>First time user?</AlertTitle>
+                <AlertDescription>Move your phone until the arrow aligns with the Qibla mark to find the correct direction.</AlertDescription>
+            </Alert>
         </div>
     )
   }
 
   return (
     <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8">
+        <audio ref={alignmentSoundRef} src="/sounds/qibla-aligned.mp3" preload="auto"></audio>
+
         <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-center gap-2 text-lg font-semibold text-foreground'>
                 <MapPin className="h-5 w-5 text-primary"/>
                 <p>{settings.location.city}</p>
             </div>
-            <p className="text-2xl font-bold text-muted-foreground">
-                {distance.toFixed(0)} KM to Ka'bah
-            </p>
+             {isAligned ? (
+                <div className="flex items-center justify-center gap-2 text-2xl font-bold text-green-500 animate-pulse">
+                    <CheckCircle />
+                    <p>Perfect Alignment!</p>
+                </div>
+            ) : (
+                <p className="text-2xl font-bold text-muted-foreground">
+                    {distance.toFixed(0)} KM to Ka'bah
+                </p>
+            )}
         </div>
 
         <div className="relative w-64 h-64 md:w-80 md:h-80">
@@ -247,18 +263,8 @@ export default function QiblaCompass() {
                 className='w-full h-full bg-muted/30 rounded-full transition-transform duration-200 ease-linear'
                 style={{ transform: `rotate(${-heading}deg)`}}
              >
-                {/* Compass markings */}
                 <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">
                     <span className="absolute -top-2">N</span>
-                </div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
-                     <span className="absolute -right-2">E</span>
-                </div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
-                     <span className="absolute -bottom-2">S</span>
-                </div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
-                     <span className="absolute -left-2">W</span>
                 </div>
              </div>
              
@@ -266,9 +272,14 @@ export default function QiblaCompass() {
                 className='absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-in-out'
                 style={{ transform: `rotate(${rotation}deg)`}}
             >
-                {/* Needle pointing to Qibla */}
-                <div className='relative w-full h-full flex justify-center'>
-                    <Navigation className="w-16 h-16 text-primary drop-shadow-lg" />
+                <div className={cn(
+                    'relative w-full h-full flex justify-center transition-all duration-300',
+                    isAligned && 'drop-shadow-[0_0_15px_hsl(var(--primary))]'
+                )}>
+                    <Navigation className={cn(
+                        "w-16 h-16 text-primary drop-shadow-lg transition-colors",
+                         isAligned && 'text-green-400'
+                    )} />
                 </div>
             </div>
         </div>
@@ -280,21 +291,26 @@ export default function QiblaCompass() {
                 <AlertDescription>{error} <Button variant="link" className="p-0 h-auto" onClick={requestPermissions}>Try again</Button></AlertDescription>
             </Alert>
         )}
-
-        <div className='flex flex-col gap-2 p-4 rounded-lg bg-accent/50'>
+        
+        <div className="flex flex-col gap-4 p-4 rounded-lg bg-accent/50 w-full">
             <p className="text-lg font-semibold">
                 Qibla is at <span className="font-bold text-primary">{qiblaDirection.toFixed(1)}°</span> from North
             </p>
+             <div className="flex items-center justify-between">
+                <Label htmlFor="sound-switch" className="flex items-center gap-2">
+                    {settings.qiblaSound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+                    Alignment Sound
+                </Label>
+                <Switch
+                    id="sound-switch"
+                    checked={settings.qiblaSound}
+                    onCheckedChange={(checked) => updateSettings({ qiblaSound: checked })}
+                    aria-label={settings.qiblaSound ? "Disable alignment sound" : "Enable alignment sound"}
+                />
+            </div>
         </div>
 
-         <LocationDialog
-            isOpen={isLocationModalOpen}
-            onOpenChange={setIsLocationModalOpen}
-            handleGeolocation={handleGeolocation}
-            manualLocation={manualLocation}
-            setManualLocation={setManualLocation}
-            handleManualLocationSubmit={handleManualLocationSubmit}
-        />
+         <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}} />
     </div>
   );
 }
@@ -361,5 +377,7 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
+
+    
 
     

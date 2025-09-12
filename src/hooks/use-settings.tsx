@@ -20,6 +20,7 @@ type Settings = {
   adhanAudio: PrayerNotificationSettings;
   selectedFeatures: string[];
   tasbihTheme: 'minimal' | 'wooden' | 'pearl';
+  qiblaSound: boolean;
 };
 
 const defaultSettings: Settings = {
@@ -43,6 +44,7 @@ const defaultSettings: Settings = {
   },
   selectedFeatures: ['donate', 'ai', 'tasbih', 'qibla', 'meditation', 'calendar', 'duas', 'books'],
   tasbihTheme: 'minimal',
+  qiblaSound: true,
 };
 
 
@@ -103,3 +105,5 @@ export function useSettings() {
   }
   return context;
 }
+
+    
