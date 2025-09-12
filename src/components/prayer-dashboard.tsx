@@ -438,23 +438,23 @@ export default function PrayerDashboard() {
           </div>
         ) : (
           <Link href="/quran">
-             <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
+             <div className="mt-6 block overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-4 shadow-lg backdrop-blur-sm transition-transform hover:scale-105 dark:border-white/10 dark:bg-white/10">
               <div className="flex items-center justify-between">
                 <div className="text-foreground dark:text-white">
-                  <div className="flex items-center text-sm font-semibold">
-                    <BookOpen className="mr-2 h-4 w-4" />
+                  <div className="flex items-center text-lg font-semibold">
+                    <BookOpen className="mr-3 h-5 w-5" />
                     <span>Start Reading Quran</span>
                   </div>
-                  <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
+                  <p className="mt-2 text-sm text-muted-foreground dark:text-white/70">
                     Begin your journey with the Holy Book.
                   </p>
                 </div>
                 <Image
                   src="https://picsum.photos/seed/start-quran/100/100"
                   alt="Quran"
-                  width={60}
-                  height={60}
-                  className="rounded-md"
+                  width={70}
+                  height={70}
+                  className="rounded-lg"
                   data-ai-hint="holy quran open"
                 />
               </div>
@@ -578,5 +578,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
-    
