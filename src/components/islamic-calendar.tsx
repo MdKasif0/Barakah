@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { getPrayerTimes } from '@/lib/prayer-times';
 import type { PrayerTimes } from '@/lib/types';
 import { useSettings } from '@/hooks/use-settings';
@@ -13,6 +13,8 @@ import { PRAYER_NAMES } from '@/lib/constants';
 import { Skeleton } from './ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { islamicEvents } from '@/lib/islamic-events';
+import { Badge } from './ui/badge';
 
 
 const prayerIcons: { [key: string]: string } = {
@@ -37,6 +39,34 @@ export default function IslamicCalendar() {
     return `${hijri.iDate()} ${hijri.format('iMMMM')} ${hijri.iYear()}`;
   }, [date]);
 
+  const selectedEvent = useMemo(() => {
+    if (!date) return null;
+    const selectedHijriMonth = parseInt(i18n(date).format('iM'));
+    const selectedHijriDay = parseInt(i18n(date).format('iD'));
+    return islamicEvents.find(event => event.month === selectedHijriMonth && event.day === selectedHijriDay) || null;
+  }, [date]);
+
+  const eventsByDay = useMemo(() => {
+    if(!date) return new Map();
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const eventsMap = new Map<number, { name: string }>();
+    
+    islamicEvents.forEach(event => {
+        // Convert hijri event date to gregorian for the current year
+        const gregorianDate = i18n(`${i18n(date).iYear()}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
+        if(gregorianDate.getMonth() === month) {
+            eventsMap.set(gregorianDate.getDate(), { name: event.name });
+        }
+        // Also check for events in the previous gregorian year that might fall in the current hijri year view
+        const gregorianDatePrevYear = i18n(`${i18n(date).iYear() - 1}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
+         if(gregorianDatePrevYear.getFullYear() === year && gregorianDatePrevYear.getMonth() === month) {
+            eventsMap.set(gregorianDatePrevYear.getDate(), { name: event.name });
+        }
+    });
+    return eventsMap;
+  }, [date]);
+
 
   useEffect(() => {
     if (settingsLoaded && settings.location && date) {
@@ -56,21 +86,23 @@ export default function IslamicCalendar() {
   const DayCellContent = ({ date }: { date: Date }) => {
     const gregorianDay = format(date, 'd');
     const hijriDay = i18n(date).format('iD');
+    const event = eventsByDay.get(date.getDate());
     
-    switch (settings.calendarView) {
-      case 'hijri':
-        return <span className="text-lg">{hijriDay}</span>;
-      case 'dual':
-        return (
+    return (
+      <div className="relative w-full h-full flex flex-col items-center justify-center">
+        {settings.calendarView === 'gregorian' ? (
+          <span className="text-lg">{gregorianDay}</span>
+        ) : settings.calendarView === 'hijri' ? (
+          <span className="text-lg">{hijriDay}</span>
+        ) : (
           <>
             <span>{gregorianDay}</span>
             <span className="absolute bottom-0 text-[10px] text-muted-foreground">{hijriDay}</span>
           </>
-        );
-      case 'gregorian':
-      default:
-        return <span>{gregorianDay}</span>;
-    }
+        )}
+        {event && <div className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />}
+      </div>
+    );
   };
 
   const DayWithHijri = ({ date, ...props }: { date: Date } & any) => {
@@ -114,6 +146,9 @@ export default function IslamicCalendar() {
                 components={{
                     Day: (props) => <DayWithHijri {...props} />,
                 }}
+                captionLayout="dropdown-buttons"
+                fromYear={new Date().getFullYear() - 10}
+                toYear={new Date().getFullYear() + 10}
                 />
             </CardContent>
             </Card>
@@ -122,11 +157,17 @@ export default function IslamicCalendar() {
             <Card>
             <CardHeader>
                 <CardTitle className="text-lg">
-                Prayer Times for {date ? format(date, 'MMMM d, yyyy') : ''}
+                 {date ? format(date, 'MMMM d, yyyy') : ''}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">{hijriDate}</p>
+                <CardDescription>{hijriDate}</CardDescription>
+                 {selectedEvent && (
+                    <div className="pt-2">
+                        <Badge variant="default" className="text-sm">{selectedEvent.name}</Badge>
+                    </div>
+                )}
             </CardHeader>
             <CardContent>
+                <CardTitle className="text-lg mb-4">Prayer Times</CardTitle>
                 {isLoadingPrayerTimes ? (
                     <ul className="space-y-2">
                         {PRAYER_NAMES.map((prayer) => (
