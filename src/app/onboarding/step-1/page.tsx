@@ -64,7 +64,7 @@ export default function OnboardingStep1() {
                 />
                 </div>
             </div>
-            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg">
+            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30">
                 Next <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>

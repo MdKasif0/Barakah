@@ -84,7 +84,7 @@ export default function OnboardingStep2() {
             We need your location to provide accurate prayer times and Qibla direction.
           </p>
 
-          <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg">
+          <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30">
             <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
           </Button>
           <Button onClick={handleSkip} variant="ghost" className="w-full text-white/80 hover:text-white rounded-lg">
