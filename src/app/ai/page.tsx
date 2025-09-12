@@ -10,16 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { chat, ChatMessage } from '@/ai/flows/chat-flow';
+import { chat, ChatMessage, ChatOutput } from '@/ai/flows/chat-flow';
 
-const suggestionPrompts = [
-  "Dua for parents",
-  "What is Ramadan?",
-  "How to pray Salah?",
-];
+type ExtendedChatMessage = ChatMessage & {
+    suggestions?: string[];
+}
 
 export default function AiPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ExtendedChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -51,11 +49,12 @@ export default function AiPage() {
     setIsLoading(true);
 
     try {
-      const response = await chat({ history: newMessages.slice(0, -1), message: text });
+      const response: ChatOutput = await chat({ history: newMessages.slice(0, -1), message: text });
       
-      const aiMessage: ChatMessage = {
+      const aiMessage: ExtendedChatMessage = {
         role: 'model',
-        content: response,
+        content: response.content,
+        suggestions: response.suggestions,
       };
       setMessages([...newMessages, aiMessage]);
 
@@ -77,6 +76,8 @@ export default function AiPage() {
     e.preventDefault();
     handleSendMessage(input);
   }
+  
+  const lastMessage = messages[messages.length - 1];
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -150,20 +151,39 @@ export default function AiPage() {
 
       <footer className="bg-background border-t p-4">
         <div className="container mx-auto max-w-2xl">
-          <div className="flex gap-2 mb-3 overflow-x-auto pb-2 -mx-2 px-2" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
-            {suggestionPrompts.map((prompt) => (
-              <Button
-                key={prompt}
-                variant="outline"
-                size="sm"
-                className="shrink-0"
-                onClick={() => handleSendMessage(prompt)}
-                disabled={isLoading}
-              >
-                {prompt}
-              </Button>
-            ))}
-          </div>
+            {lastMessage?.role === 'model' && lastMessage.suggestions && lastMessage.suggestions.length > 0 && !isLoading && (
+                 <div className="flex gap-2 mb-3 overflow-x-auto pb-2 -mx-2 px-2" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+                    {lastMessage.suggestions.map((prompt) => (
+                    <Button
+                        key={prompt}
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => handleSendMessage(prompt)}
+                        disabled={isLoading}
+                    >
+                        {prompt}
+                    </Button>
+                    ))}
+                </div>
+            )}
+
+            {messages.length === 0 && !isLoading && (
+                 <div className="flex gap-2 mb-3 overflow-x-auto pb-2 -mx-2 px-2" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+                    {['Dua for parents', 'What is Ramadan?', 'How to pray Salah?'].map((prompt) => (
+                    <Button
+                        key={prompt}
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => handleSendMessage(prompt)}
+                        disabled={isLoading}
+                    >
+                        {prompt}
+                    </Button>
+                    ))}
+                </div>
+            )}
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <Textarea
               value={input}
