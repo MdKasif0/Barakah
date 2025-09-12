@@ -1,4 +1,3 @@
-
 # Firebase Studio
 
 This is a NextJS starter in Firebase Studio.
@@ -20,6 +19,24 @@ The Duas feature relies on content stored in `public/data/duas.json`. Ensuring t
 1.  **Quranic Verses**: Duas taken directly from the Quran are preferred. The `source` field must include the Surah name and verse number (e.g., "Quran 2:201").
 2.  **Authentic Hadith**: Duas from the Hadith should be from recognized collections (e.g., Sahih al-Bukhari, Sahih Muslim, Jami` at-Tirmidhi). The `source` field must include the book and hadith number.
 3.  **Scholarly Sources**: Duas attributed to recognized Islamic scholars are also permissible, provided the source is cited.
+
+### Example `duas.json` entry
+Here is an example of what a complete entry in `duas.json` should look like:
+```json
+{
+  "id": "dua-travel-001",
+  "title": "Dua for Travel",
+  "arabic": "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ",
+  "transliteration": "Subhanalladhi sakh-khara lana hadha wa ma kunna lahu muqrinin. Wa inna ila Rabbina lamunqalibun.",
+  "translation": "Glory to Him who has subjected this to us, and we could never have it (by our own efforts). And verily, to Our Lord we are to return.",
+  "source": "Quran 43:13-14",
+  "categories": ["travel", "protection"],
+  "tags": ["journey", "safety"],
+  "audioUrl": "/sounds/duas/dua-travel-001.mp3",
+  "license": "public-domain",
+  "authenticity": "sahih"
+}
+```
 
 ### Content Fields in `duas.json`
 
