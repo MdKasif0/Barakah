@@ -62,7 +62,7 @@ export default function OnboardingStep1() {
                 />
                 </div>
             </div>
-            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up" style={{animationDelay: '0.5s'}}>
+            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up text-white" style={{animationDelay: '0.5s'}}>
                 Next <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>
