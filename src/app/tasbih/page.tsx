@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, RotateCcw, Target, X } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Target, X, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -41,15 +41,22 @@ export default function TasbihPage() {
   const { toast } = useToast();
   const [animate, setAnimate] = useState(false);
   const [beadRotation, setBeadRotation] = useState(0);
+  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const savedCount = localStorage.getItem('tasbihCount');
     const savedTarget = localStorage.getItem('tasbihTarget');
+    const savedSoundSetting = localStorage.getItem('tasbihSoundEnabled');
+
     if (savedCount) {
       setCount(parseInt(savedCount, 10));
     }
     if (savedTarget) {
       setTarget(parseInt(savedTarget, 10));
+    }
+    if (savedSoundSetting) {
+      setIsSoundEnabled(JSON.parse(savedSoundSetting));
     }
   }, []);
 
@@ -71,10 +78,21 @@ export default function TasbihPage() {
     }
   }, [target]);
 
+    useEffect(() => {
+    localStorage.setItem('tasbihSoundEnabled', JSON.stringify(isSoundEnabled));
+  }, [isSoundEnabled]);
+
   const increment = () => {
     setCount(prevCount => prevCount + 1);
     setAnimate(true);
-    setBeadRotation(prev => prev + (360 / 33)); 
+    setBeadRotation(prev => prev + (360 / 33));
+
+    if (isSoundEnabled && audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(e => console.error("Error playing sound:", e));
+    } else if ('vibrate' in navigator) {
+        navigator.vibrate(50); // Vibrate for 50ms
+    }
   };
 
   const handleAnimationEnd = () => {
@@ -110,6 +128,7 @@ export default function TasbihPage() {
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden">
+      <audio ref={audioRef} src="/sounds/tasbih-click.mp3" preload="auto"></audio>
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon">
@@ -117,7 +136,9 @@ export default function TasbihPage() {
           </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Tasbih</h1>
-        <div className="w-10"></div>
+        <Button variant="ghost" size="icon" onClick={() => setIsSoundEnabled(!isSoundEnabled)}>
+            {isSoundEnabled ? <Volume2 /> : <VolumeX />}
+        </Button>
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center p-4">
