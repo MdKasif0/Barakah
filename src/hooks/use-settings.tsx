@@ -22,6 +22,7 @@ type Settings = {
   tasbihTheme: 'minimal' | 'wooden' | 'pearl';
   qiblaSound: boolean;
   calendarView: 'gregorian' | 'hijri' | 'dual';
+  firstDayOfWeek: 0 | 1; // 0 for Sunday, 1 for Monday
 };
 
 const defaultSettings: Settings = {
@@ -47,6 +48,7 @@ const defaultSettings: Settings = {
   tasbihTheme: 'minimal',
   qiblaSound: true,
   calendarView: 'dual',
+  firstDayOfWeek: 1, // Default to Monday
 };
 
 

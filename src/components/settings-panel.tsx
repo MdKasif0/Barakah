@@ -9,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -101,7 +101,7 @@ export default function SettingsPanel() {
               </SelectTrigger>
               <SelectContent>
                   <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="ar">العربية (Coming Soon)</SelectItem>
+                  <SelectItem value="ar" disabled>العربية (Coming Soon)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -140,6 +140,33 @@ export default function SettingsPanel() {
                     {method.label}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <CalendarDays className="h-5 w-5" />
+            Calendar
+          </CardTitle>
+          <CardDescription>Customize your calendar experience.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="first-day">First Day of the Week</Label>
+            <Select
+              value={String(settings.firstDayOfWeek)}
+              onValueChange={(value) => updateSettings({ firstDayOfWeek: parseInt(value) as 0 | 1 })}
+            >
+              <SelectTrigger id="first-day">
+                <SelectValue placeholder="Select a day" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">Sunday</SelectItem>
+                <SelectItem value="1">Monday</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -202,7 +229,7 @@ export default function SettingsPanel() {
             <Label htmlFor="tasbih-theme">Bead Style</Label>
             <Select
               value={settings.tasbihTheme}
-              onValueChange={(value) => updateSettings({ tasbihTheme: value })}
+              onValueChange={(value) => updateSettings({ tasbihTheme: value as 'minimal' | 'wooden' | 'pearl' })}
             >
               <SelectTrigger id="tasbih-theme">
                 <SelectValue placeholder="Select a style" />
