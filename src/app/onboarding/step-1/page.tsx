@@ -50,7 +50,7 @@ export default function OnboardingStep1() {
                 />
                 <h1 className="text-3xl font-bold text-center mb-2">What should we call you?</h1>
                 <p className="text-white/80 text-center mb-8">
-                Personalize your experience.
+                To personalize your journey, please tell us your name.
                 </p>
                 <div className="space-y-2">
                 <Label htmlFor="name" className="text-white/90">Your Name</Label>

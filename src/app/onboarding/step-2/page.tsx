@@ -81,7 +81,7 @@ export default function OnboardingStep2() {
 
           <h1 className="text-3xl font-bold mb-2">Enable Location</h1>
           <p className="text-white/80 mb-8">
-            We need your location to provide accurate prayer times and Qibla direction.
+            To provide accurate prayer times and Qibla direction, we need your location. Your data is safe and will only be used for this purpose.
           </p>
 
           <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30">
