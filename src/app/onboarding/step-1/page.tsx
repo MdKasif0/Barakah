@@ -20,7 +20,7 @@ export default function OnboardingStep1() {
       toast({
         variant: "destructive",
         title: "Invalid Name",
-        description: "Please enter a valid name.",
+        description: "Please enter a name with at least two characters.",
       });
       return;
     }
