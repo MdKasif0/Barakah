@@ -32,7 +32,7 @@ export default function WelcomePage() {
                     className="mb-8 rounded-full border-4 border-white/50 animate-fade-in-up"
                 />
                 <h1 className="text-4xl font-bold text-white mb-4 animate-fade-in-up" style={{animationDelay: '0.2s'}}>Welcome to Barakah</h1>
-                <p className="max-w-md text-white/80 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
+                <p className="max-w-md text-white/90 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
                     Your daily companion for prayer, Quran, and spiritual growth. Let's begin your journey.
                 </p>
             </div>

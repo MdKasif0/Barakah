@@ -76,14 +76,14 @@ export default function OnboardingStep2() {
           </div>
 
           <h1 className="text-3xl font-bold mb-2 animate-fade-in-up" style={{animationDelay: '0.2s'}}>Enable Location</h1>
-          <p className="text-white/80 mb-8 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
+          <p className="text-white/90 mb-8 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
             To provide accurate prayer times and Qibla direction, we need your location. Your data is safe and will only be used for this purpose.
           </p>
 
           <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
             <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
           </Button>
-          <Button onClick={handleSkip} variant="ghost" className="w-full text-white/80 hover:text-white rounded-lg animate-fade-in-up" style={{animationDelay: '0.5s'}}>
+          <Button onClick={handleSkip} variant="ghost" className="w-full text-white/90 hover:text-white rounded-lg animate-fade-in-up" style={{animationDelay: '0.5s'}}>
             Skip for Now
           </Button>
         </div>

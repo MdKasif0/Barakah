@@ -47,7 +47,7 @@ export default function OnboardingStep1() {
                     className="mb-8 rounded-full self-center border-4 border-white/50 animate-fade-in-up"
                 />
                 <h1 className="text-3xl font-bold text-center mb-2 animate-fade-in-up" style={{animationDelay: '0.2s'}}>What should we call you?</h1>
-                <p className="text-white/80 text-center mb-8 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
+                <p className="text-white/90 text-center mb-8 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
                 To personalize your journey, please tell us your name.
                 </p>
                 <div className="space-y-2 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
