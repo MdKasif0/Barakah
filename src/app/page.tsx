@@ -9,9 +9,22 @@ import { ArrowRight, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VideoSplash from '@/components/video-splash';
 
+const getInitialStatus = (): 'loading' | 'onboarding' | 'home' => {
+  try {
+    if (typeof window !== 'undefined' && sessionStorage.getItem('splashPlayed') === 'true') {
+      const onboardingComplete = localStorage.getItem('onboardingComplete');
+      return onboardingComplete === 'true' ? 'home' : 'onboarding';
+    }
+  } catch (e) {
+    // If sessionStorage is not available, default to showing the video.
+    return 'loading';
+  }
+  return 'loading';
+};
+
 export default function WelcomePage() {
   const router = useRouter();
-  const [status, setStatus] = useState<'loading' | 'onboarding' | 'home'>('loading');
+  const [status, setStatus] = useState(getInitialStatus);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
 
@@ -46,17 +59,9 @@ export default function WelcomePage() {
     };
     window.addEventListener('beforeinstallprompt', handleInstallPrompt);
 
-    // Check if splash video has already been played in this session
-    try {
-      if (sessionStorage.getItem('splashPlayed') === 'true') {
-        checkOnboardingStatus();
-      } else {
-        // Let the video play. onVideoEnd will call checkOnboardingStatus.
-        setStatus('loading');
-      }
-    } catch (e) {
-      // If sessionStorage is not available, default to showing the video.
-      setStatus('loading');
+    // If initial status was already determined to be home, just redirect.
+    if (status === 'home') {
+        router.replace('/home');
     }
 
     return () => {
