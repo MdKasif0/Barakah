@@ -80,7 +80,7 @@ export default function OnboardingStep2() {
             To provide accurate prayer times and Qibla direction, we need your location. Your data is safe and will only be used for this purpose.
           </p>
 
-          <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
+          <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up" style={{animationDelay: '0.4s'}}>
             <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
           </Button>
           <Button onClick={handleSkip} variant="ghost" className="w-full text-white/90 hover:text-white rounded-lg animate-fade-in-up" style={{animationDelay: '0.5s'}}>

@@ -36,7 +36,7 @@ export default function WelcomePage() {
                     Your daily companion for prayer, Quran, and spiritual growth. Let's begin your journey.
                 </p>
             </div>
-            <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
+            <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up" style={{animationDelay: '0.4s'}}>
                 Get Started <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>
