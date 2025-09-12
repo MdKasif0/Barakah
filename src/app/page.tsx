@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRouter } from 'next/navigation';
@@ -26,12 +25,11 @@ export default function WelcomePage() {
         <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-white">
             <div className="flex-grow flex flex-col items-center justify-center">
                 <Image
-                    src="https://picsum.photos/seed/welcome/200/200"
+                    src="/barakah-logo.png"
                     alt="Barakah App Logo"
                     width={150}
                     height={150}
                     className="mb-8 rounded-full border-4 border-white/50"
-                    data-ai-hint="islamic geometric pattern"
                 />
                 <h1 className="text-4xl font-bold text-white mb-4">Welcome to Barakah</h1>
                 <p className="max-w-md text-white/80">
