@@ -45,7 +45,8 @@ export default function IslamicCalendar() {
   }, [date]);
 
   const hijriMonthName = useMemo(() => {
-      return i18n(month).format('iMMMM');
+      const hijri = i18n(month);
+      return `${hijri.format('iMMMM')} ${hijri.iYear()}`;
   }, [month]);
 
   const selectedEvent = useMemo(() => {
@@ -64,10 +65,13 @@ export default function IslamicCalendar() {
         // We check a wide range of Hijri years to cover edge cases for the current Gregorian month
         for (let i = -1; i <= 1; i++) {
             const hijriYear = i18n(month).iYear() + i;
-            const gregorianDate = i18n(`${hijriYear}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
-            
-            if(gregorianDate.getMonth() === currentDisplayMonth && gregorianDate.getFullYear() === currentDisplayYear) {
-                eventsMap.set(gregorianDate.getDate(), { name: event.name });
+            try {
+                const gregorianDate = i18n(`${hijriYear}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
+                if(gregorianDate.getMonth() === currentDisplayMonth && gregorianDate.getFullYear() === currentDisplayYear) {
+                    eventsMap.set(gregorianDate.getDate(), { name: event.name });
+                }
+            } catch (e) {
+                // moment-hijri can throw an error for invalid dates
             }
         }
     });
@@ -109,10 +113,10 @@ export default function IslamicCalendar() {
         ) : settings.calendarView === 'hijri' ? (
           <span className="text-lg">{hijriDay}</span>
         ) : (
-          <>
-            <span className="font-semibold">{gregorianDay}</span>
-            <span className="absolute bottom-1 text-[10px] text-muted-foreground">{hijriDay}</span>
-          </>
+           <div className="flex flex-col items-center justify-center h-full">
+            <span className="text-base font-semibold">{gregorianDay}</span>
+            <span className="text-[10px] text-muted-foreground">{hijriDay}</span>
+          </div>
         )}
         {event && <div className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />}
       </div>
