@@ -7,13 +7,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import VideoSplash from '@/components/video-splash';
 
 export default function WelcomePage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'onboarding' | 'home'>('loading');
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
-
 
   useEffect(() => {
     const handleInstallPrompt = (e: Event) => {
@@ -28,24 +28,30 @@ export default function WelcomePage() {
     };
   }, []);
 
-  useEffect(() => {
-    try {
+  const checkOnboarding = () => {
+     try {
         const onboardingComplete = localStorage.getItem('onboardingComplete');
         if (onboardingComplete === 'true') {
             router.replace('/home');
-            // We don't setLoading(false) here because the redirect is happening.
-            return;
+        } else {
+            setStatus('onboarding');
         }
     } catch (e) {
         // If localStorage is not available, proceed to show the welcome page.
+        setStatus('onboarding');
     }
-    
-    setLoading(false); // Onboarding is not complete, show the page.
-
-  }, [router]);
+  }
 
   useEffect(() => {
-    if (!loading && installPrompt) {
+    // We start the check only after the video splash has had a moment to appear
+    const timer = setTimeout(checkOnboarding, 500); // Small delay to allow video to load
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
+
+
+  useEffect(() => {
+    if (status === 'onboarding' && installPrompt) {
          toast({
             title: "Install Barakah App",
             description: "Add Barakah to your home screen for a better experience.",
@@ -57,7 +63,8 @@ export default function WelcomePage() {
             duration: 15000,
         });
     }
-  }, [installPrompt, loading, toast]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [installPrompt, status]);
 
 
   const handleGetStarted = () => {
@@ -77,8 +84,8 @@ export default function WelcomePage() {
     });
   };
 
-  if (loading) {
-    return null; // Render nothing while checking for onboarding status
+  if (status === 'loading') {
+    return <VideoSplash onVideoEnd={checkOnboarding} />;
   }
 
   return (

@@ -1,0 +1,2 @@
+Please add your splash screen video here and name it 'splash.mp4'.
+This file is just a placeholder.
