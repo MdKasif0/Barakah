@@ -17,6 +17,7 @@ import Highlighter from "react-highlight-words";
 
 function DuaCategoryPageContent() {
   const [allDuas, setAllDuas] = useState<Dua[]>([]);
+  const [categoryDuas, setCategoryDuas] = useState<Dua[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDua, setSelectedDua] = useState<Dua | null>(null);
@@ -26,29 +27,42 @@ function DuaCategoryPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const params = useParams();
-  const category = (params.category as string).toLowerCase();
-
+  const category = decodeURIComponent(params.category as string).toLowerCase();
 
   useEffect(() => {
     async function fetchDuas() {
+      setIsLoading(true);
       try {
-        const response = await fetch('/data/duas.json');
-        if (!response.ok) {
-          throw new Error('Failed to fetch duas data');
+        let data: Dua[];
+        if (category === 'favorites') {
+          // Fetch all duas to filter by favorites
+          const response = await fetch('/data/duas/_duas.json');
+          if (!response.ok) throw new Error('Failed to fetch master duas list for favorites');
+          data = await response.json();
+          setAllDuas(data);
+        } else {
+          // Fetch duas for a specific category
+          const response = await fetch(`/data/duas/${category}.json`);
+           if (!response.ok) {
+             console.error(`Dua list for category "${category}" not found. Falling back to all duas.`);
+             const fallbackResponse = await fetch('/data/duas/_duas.json');
+             if(!fallbackResponse.ok) throw new Error('Failed to fetch master duas list as fallback');
+             data = (await fallbackResponse.json()).filter((d:Dua) => d.categories.includes(category));
+           } else {
+             data = await response.json();
+           }
+          setAllDuas(data);
         }
-        const data: Dua[] = await response.json();
-        setAllDuas(data);
         
         const duaId = searchParams.get('id');
         if (duaId) {
             const duaToOpen = data.find((d: Dua) => d.id === duaId);
-            if (duaToOpen) {
-                setSelectedDua(duaToOpen);
-            }
+            if (duaToOpen) setSelectedDua(duaToOpen);
         }
 
       } catch (error) {
         console.error(error);
+        setAllDuas([]); // Set to empty array on error
       } finally {
         setIsLoading(false);
       }
@@ -59,20 +73,29 @@ function DuaCategoryPageContent() {
     if (storedFavorites) {
       setFavorites(JSON.parse(storedFavorites));
     }
-  }, [searchParams]);
+  }, [category, searchParams]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (category === 'favorites') {
+        setCategoryDuas(allDuas.filter(dua => favorites.includes(dua.id)));
+    } else {
+        setCategoryDuas(allDuas);
+    }
+  }, [allDuas, category, favorites, isLoading]);
 
   const handleSelectDua = (dua: Dua) => {
     setSelectedDua(dua);
     const params = new URLSearchParams(searchParams.toString());
     params.set('id', dua.id);
-    router.replace(`/duas/${category}?${params.toString()}`);
+    router.replace(`/duas/${category}?${params.toString()}`, { scroll: false });
   }
 
   const handleCloseModal = () => {
     setSelectedDua(null);
     const params = new URLSearchParams(searchParams.toString());
     params.delete('id');
-    router.replace(`/duas/${category}?${params.toString()}`);
+    router.replace(`/duas/${category}?${params.toString()}`, { scroll: false });
   }
 
   const handleToggleFavorite = (duaId: string) => {
@@ -84,14 +107,6 @@ function DuaCategoryPageContent() {
       return newFavorites;
     });
   };
-
-  const categoryDuas = useMemo(() => {
-    if (isLoading) return [];
-    if (category === 'favorites') {
-        return allDuas.filter(dua => favorites.includes(dua.id));
-    }
-    return allDuas.filter(dua => dua.categories.includes(category));
-  }, [allDuas, category, favorites, isLoading]);
 
   const fuse = useMemo(() => {
     if (!categoryDuas.length) return null;
@@ -227,4 +242,3 @@ export default function DuaCategoryPage() {
         </Suspense>
     );
 }
-

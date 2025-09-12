@@ -1,0 +1,16 @@
+
+[
+  {
+    "id": "dua-sleep-001",
+    "title": "Dua Before Sleeping",
+    "arabic": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+    "transliteration": "Bismika Allahumma amutu wa ahya",
+    "translation": "In Your name O Allah, I die and I live.",
+    "source": "Sahih al-Bukhari",
+    "categories": ["sleep"],
+    "tags": ["night"],
+    "audioUrl": null,
+    "license": "public-domain",
+    "authenticity": "sahih"
+  }
+]

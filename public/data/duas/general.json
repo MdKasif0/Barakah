@@ -1,0 +1,29 @@
+
+[
+  {
+    "id": "dua-knowledge-001",
+    "title": "Dua for Knowledge",
+    "arabic": "رَّبِّ زِدْنِى عِلْمًا",
+    "transliteration": "Rabbi zidni ilma",
+    "translation": "O my Lord! Increase me in knowledge.",
+    "source": "Quran 20:114",
+    "categories": ["knowledge", "general"],
+    "tags": ["study", "learning"],
+    "audioUrl": null,
+    "license": "public-domain",
+    "authenticity": "sahih"
+  },
+  {
+    "id": "dua-gratitude-001",
+    "title": "Dua for Gratitude",
+    "arabic": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ",
+    "transliteration": "Alhamdu lillahil-ladhi at'amana wa saqana wa ja'alana muslimin",
+    "translation": "Praise be to Allah Who has fed us and given us drink, and made us Muslims.",
+    "source": "Abu Dawood, At-Tirmidhi",
+    "categories": ["gratitude", "general"],
+    "tags": ["food", "thanks"],
+    "audioUrl": null,
+    "license": "public-domain",
+    "authenticity": "hasan"
+  }
+]

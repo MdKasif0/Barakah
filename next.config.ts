@@ -22,7 +22,7 @@ const withPWA = require('next-pwa')({
       options: {
         cacheName: 'static-data-assets',
         expiration: {
-          maxEntries: 10,
+          maxEntries: 20,
           maxAgeSeconds: 24 * 60 * 60, // 1 day
         },
       },
@@ -41,7 +41,7 @@ const withPWA = require('next-pwa')({
     },
   ],
   precacheManifest: [
-    { url: '/data/duas.json', revision: `duas-v1-${new Date().getTime()}` },
+    { url: '/data/duas/_duas.json', revision: `duas-v1-${new Date().getTime()}` },
   ],
 });
 

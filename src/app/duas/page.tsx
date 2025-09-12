@@ -3,15 +3,26 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, X, Heart, Star } from 'lucide-react';
+import { ArrowLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Dua } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import DuaCategoryCard from '@/components/duas/dua-category-card';
 
-const commonCategories = ["morning", "evening", "sleep", "sickness", "protection", "family", "gratitude", "forgiveness"];
-
+const categoryIcons: { [key: string]: React.ReactNode } = {
+    "morning": <Sun className="h-6 w-6"/>,
+    "evening": <Moon className="h-6 w-6"/>,
+    "sleep": <Bed className="h-6 w-6"/>,
+    "sickness": <Shield className="h-6 w-6"/>,
+    "protection": <Shield className="h-6 w-6"/>,
+    "family": <Home className="h-6 w-6"/>,
+    "gratitude": <Coffee className="h-6 w-6"/>,
+    "forgiveness": <Shield className="h-6 w-6"/>,
+    "knowledge": <Star className="h-6 w-6"/>,
+    "travel": <Star className="h-6 w-6"/>,
+    "general": <Star className="h-6 w-6"/>,
+};
 
 function DuasPageContent() {
   const [duas, setDuas] = useState<Dua[]>([]);
@@ -23,9 +34,10 @@ function DuasPageContent() {
   useEffect(() => {
     async function fetchDuas() {
       try {
-        const response = await fetch('/data/duas.json');
+        // Fetch the master list of all duas
+        const response = await fetch('/data/duas/_duas.json');
         if (!response.ok) {
-          throw new Error('Failed to fetch duas data');
+          throw new Error('Failed to fetch master duas list');
         }
         const data = await response.json();
         setDuas(data);
@@ -50,16 +62,7 @@ function DuasPageContent() {
       dua.categories.forEach(cat => categories.add(cat));
     });
     
-    // Sort common categories first, then the rest alphabetically
-    const sorted = Array.from(categories).sort((a, b) => {
-        const aIsCommon = commonCategories.includes(a);
-        const bIsCommon = commonCategories.includes(b);
-        if(aIsCommon && !bIsCommon) return -1;
-        if(!aIsCommon && bIsCommon) return 1;
-        return a.localeCompare(b);
-    });
-
-    return sorted;
+    return Array.from(categories).sort((a, b) => a.localeCompare(b));
   }, [duas, isLoading]);
 
 
@@ -110,7 +113,7 @@ function DuasPageContent() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(!debouncedSearchQuery || "favorites".toLowerCase().includes(debouncedSearchQuery.toLowerCase())) && favoriteDuasCount > 0 && (
+          {(!debouncedSearchQuery || "favorites".includes(debouncedSearchQuery.toLowerCase())) && favoriteDuasCount > 0 && (
              <DuaCategoryCard
                 category="Favorites"
                 icon={<Heart className="h-6 w-6"/>}
@@ -123,13 +126,13 @@ function DuasPageContent() {
             <DuaCategoryCard
                 key={category}
                 category={category}
-                icon={<Star className="h-6 w-6"/>}
+                icon={categoryIcons[category] || <Star className="h-6 w-6"/>}
                 duaCount={duas.filter(d => d.categories.includes(category)).length}
             />
           ))}
         </div>
 
-        {filteredCategories.length === 0 && (debouncedSearchQuery && !("favorites".toLowerCase().includes(debouncedSearchQuery.toLowerCase())) || favoriteDuasCount === 0) && (
+        {filteredCategories.length === 0 && (!debouncedSearchQuery || (!"favorites".includes(debouncedSearchQuery.toLowerCase()) || favoriteDuasCount === 0)) && (
             <div className="text-center text-muted-foreground py-16 col-span-full">
                 <p className="text-lg">No categories found for "{searchQuery}".</p>
             </div>
@@ -148,4 +151,3 @@ export default function DuasPage() {
         </Suspense>
     );
 }
-
