@@ -182,6 +182,10 @@ export default function IslamicCalendar() {
                 />
             </CardContent>
             </Card>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-4 px-2">
+                <div className="h-2 w-2 rounded-full bg-primary" />
+                <span>Indicates an important Islamic holiday.</span>
+            </div>
         </div>
         <div className="flex-1">
             <Card>
