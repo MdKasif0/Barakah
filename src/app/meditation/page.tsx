@@ -130,6 +130,7 @@ export default function MeditationPage() {
     setTimeLeft(duration);
     if (ambientSoundRef.current) {
       ambientSoundRef.current.pause();
+      ambientSoundRef.current.currentTime = 0;
     }
   }, [duration]);
   
@@ -177,7 +178,7 @@ export default function MeditationPage() {
         clearInterval(intervalRef.current);
       }
     };
-  }, [isActive, timeLeft, duration, toast, isSoundEnabled]);
+  }, [isActive, timeLeft, duration, toast, isSoundEnabled, resetTimer]);
 
   const toggleTimer = () => {
     if (!isActive && isSoundEnabled && startSoundRef.current) {
@@ -195,7 +196,7 @@ export default function MeditationPage() {
   const progress = (timeLeft / duration) * 100;
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden pb-24">
+    <div className="flex h-screen flex-col bg-background overflow-y-auto pb-24">
        <audio ref={startSoundRef} src="/sounds/meditation-start.mp3" preload="auto" />
       <audio ref={endSoundRef} src="/sounds/meditation-end.mp3" preload="auto" />
       <audio ref={ambientSoundRef} src="/sounds/meditation-ambient.mp3" loop preload="auto" />
@@ -221,6 +222,7 @@ export default function MeditationPage() {
                     onClick={() => handleSetDuration(preset)}
                     disabled={isActive}
                     className="w-20"
+                    aria-label={`Set meditation duration to ${preset} minutes`}
                 >
                     {preset} min
                 </Button>
@@ -231,7 +233,7 @@ export default function MeditationPage() {
             "relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80 transition-all duration-1000",
             isActive && "animate-pulse"
         )}>
-          <svg className="absolute w-full h-full" viewBox="0 0 100 100">
+          <svg className="absolute w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
             <circle
               className="text-muted/20"
               stroke="currentColor"
@@ -256,7 +258,7 @@ export default function MeditationPage() {
               style={{ transition: 'stroke-dashoffset 1s linear' }}
             />
           </svg>
-          <div className="z-10 text-center">
+          <div className="z-10 text-center" role="timer" aria-live="polite">
             <p className="text-6xl md:text-7xl font-mono font-bold text-primary tabular-nums">
               {formatTime(timeLeft)}
             </p>
@@ -308,6 +310,7 @@ export default function MeditationPage() {
                         value={customMinutes}
                         onChange={(e) => setCustomMinutes(e.target.value)}
                         placeholder="10"
+                        aria-label="Set custom minutes for meditation duration"
                         />
                     </div>
                     <div className="space-y-2">
@@ -318,6 +321,7 @@ export default function MeditationPage() {
                         value={customSeconds}
                         onChange={(e) => setCustomSeconds(e.target.value.padStart(2, '0'))}
                         placeholder="00"
+                        aria-label="Set custom seconds for meditation duration"
                         />
                     </div>
                 </div>
@@ -338,6 +342,7 @@ export default function MeditationPage() {
                                 setIsSoundEnabled(checked);
                                 saveSettings({ isSoundEnabled: checked });
                             }}
+                             aria-label={isSoundEnabled ? "Disable start and end sounds" : "Enable start and end sounds"}
                         />
                     </div>
                     <div className="flex items-center justify-between">
@@ -352,6 +357,7 @@ export default function MeditationPage() {
                                 setIsAmbientSoundEnabled(checked);
                                 saveSettings({ isAmbientSoundEnabled: checked });
                             }}
+                             aria-label={isAmbientSoundEnabled ? "Disable ambient background sound" : "Enable ambient background sound"}
                         />
                     </div>
                     {isAmbientSoundEnabled && (
@@ -367,11 +373,15 @@ export default function MeditationPage() {
                                     setVolume(value[0]);
                                     saveSettings({ volume: value[0] });
                                 }}
+                                aria-label="Adjust ambient sound volume"
                             />
                         </div>
                     )}
                 </div>
             </div>
+             <p className="text-xs text-muted-foreground pt-4 text-center">
+                Meditation settings are stored locally on your device and no data is sent to our servers.
+            </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsSettingsModalOpen(false)}>Cancel</Button>
