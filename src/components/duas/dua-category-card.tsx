@@ -39,4 +39,3 @@ export default function DuaCategoryCard({ category, icon, duaCount, isFavoriteCa
         </Link>
     );
 }
-

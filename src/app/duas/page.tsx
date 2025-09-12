@@ -110,10 +110,10 @@ function DuasPageContent() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(!debouncedSearchQuery || "favorites".includes(debouncedSearchQuery)) && favoriteDuasCount > 0 && (
+          {(!debouncedSearchQuery || "favorites".toLowerCase().includes(debouncedSearchQuery.toLowerCase())) && favoriteDuasCount > 0 && (
              <DuaCategoryCard
                 category="Favorites"
-                icon={<Heart />}
+                icon={<Heart className="h-6 w-6"/>}
                 duaCount={favoriteDuasCount}
                 isFavoriteCard
             />
@@ -123,13 +123,13 @@ function DuasPageContent() {
             <DuaCategoryCard
                 key={category}
                 category={category}
-                icon={<Star/>}
+                icon={<Star className="h-6 w-6"/>}
                 duaCount={duas.filter(d => d.categories.includes(category)).length}
             />
           ))}
         </div>
 
-        {filteredCategories.length === 0 && favoriteDuasCount === 0 && (
+        {filteredCategories.length === 0 && (debouncedSearchQuery && !("favorites".toLowerCase().includes(debouncedSearchQuery.toLowerCase())) || favoriteDuasCount === 0) && (
             <div className="text-center text-muted-foreground py-16 col-span-full">
                 <p className="text-lg">No categories found for "{searchQuery}".</p>
             </div>

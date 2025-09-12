@@ -26,7 +26,7 @@ function DuaCategoryPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const params = useParams();
-  const category = params.category as string;
+  const category = (params.category as string).toLowerCase();
 
 
   useEffect(() => {
@@ -86,11 +86,12 @@ function DuaCategoryPageContent() {
   };
 
   const categoryDuas = useMemo(() => {
+    if (isLoading) return [];
     if (category === 'favorites') {
         return allDuas.filter(dua => favorites.includes(dua.id));
     }
     return allDuas.filter(dua => dua.categories.includes(category));
-  }, [allDuas, category, favorites]);
+  }, [allDuas, category, favorites, isLoading]);
 
   const fuse = useMemo(() => {
     if (!categoryDuas.length) return null;
@@ -187,6 +188,11 @@ function DuaCategoryPageContent() {
                     <>
                         <p className="text-lg">No duas found for "{searchQuery}".</p>
                         <p>Try searching for something else in this category.</p>
+                    </>
+                 ) : category === 'favorites' ? (
+                     <>
+                        <p className="text-lg">You haven't favorited any duas yet.</p>
+                        <p>Tap the heart icon on any dua to save it here.</p>
                     </>
                  ) : (
                     <>
