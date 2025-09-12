@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home } from 'lucide-react';
+import { ArrowLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Dua } from '@/lib/types';
@@ -19,8 +19,9 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
     "family": <Home className="h-6 w-6"/>,
     "gratitude": <Coffee className="h-6 w-6"/>,
     "forgiveness": <Shield className="h-6 w-6"/>,
-    "knowledge": <Star className="h-6 w-6"/>,
-    "travel": <Star className="h-6 w-6"/>,
+    "knowledge": <BookOpen className="h-6 w-6"/>,
+    "travel": <Plane className="h-6 w-6"/>,
+    "food": <Utensils className="h-6 w-6" />,
     "general": <Star className="h-6 w-6"/>,
 };
 
@@ -62,7 +63,17 @@ function DuasPageContent() {
       dua.categories.forEach(cat => categories.add(cat));
     });
     
-    return Array.from(categories).sort((a, b) => a.localeCompare(b));
+    // Define a preferred order
+    const preferredOrder = ['morning', 'evening', 'family', 'knowledge', 'protection', 'travel', 'food', 'sleep', 'sickness', 'gratitude', 'forgiveness', 'general'];
+    
+    return Array.from(categories).sort((a, b) => {
+        const indexA = preferredOrder.indexOf(a);
+        const indexB = preferredOrder.indexOf(b);
+        if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+        if (indexA !== -1) return -1;
+        if (indexB !== -1) return 1;
+        return a.localeCompare(b);
+    });
   }, [duas, isLoading]);
 
 
@@ -113,7 +124,7 @@ function DuasPageContent() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(!debouncedSearchQuery || "favorites".includes(debouncedSearchQuery.toLowerCase())) && favoriteDuasCount > 0 && (
+          {(!debouncedSearchQuery || "favorites".toLowerCase().includes(debouncedSearchQuery.toLowerCase())) && favoriteDuasCount > 0 && (
              <DuaCategoryCard
                 category="Favorites"
                 icon={<Heart className="h-6 w-6"/>}
