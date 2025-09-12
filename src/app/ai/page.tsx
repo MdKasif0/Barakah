@@ -74,6 +74,8 @@ export default function AiPage() {
       let errorMessage = "Sorry, unable to get a response right now. Please try again later.";
       if (error.message === 'timeout') {
           errorMessage = "The request timed out. Please try again.";
+      } else if (error.message && (error.message.includes('429') || error.message.includes('Quota exceeded'))) {
+          errorMessage = "We're experiencing high demand right now. Please wait a moment before trying again.";
       }
       
       setErrorState({ message: errorMessage, retryable: true });
