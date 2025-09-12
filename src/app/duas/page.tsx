@@ -90,7 +90,7 @@ function DuasPageContent() {
   }
 
   return (
-    <div className="bg-background min-h-screen pb-24">
+    <div className="bg-background min-h-screen pb-24 animate-fade-in">
       <header className="container mx-auto p-4 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-10">
         <div className="flex items-center gap-4">
           <Link href="/" passHref>

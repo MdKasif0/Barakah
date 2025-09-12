@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
   return (
-    <div className="bg-background min-h-screen pb-24">
+    <div className="bg-background min-h-screen pb-24 animate-fade-in">
       <header className="container mx-auto p-4 flex items-center gap-4">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon">

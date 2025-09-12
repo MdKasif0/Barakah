@@ -94,7 +94,7 @@ export default function AiPage() {
   const lastMessage = messages[messages.length - 1];
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-background animate-fade-in">
       <header className="container mx-auto p-4 flex items-center gap-4 border-b">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon" aria-label="Go back to Home">

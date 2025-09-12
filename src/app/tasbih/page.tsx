@@ -149,7 +149,7 @@ export default function TasbihPage() {
   const isTargetReached = target !== null && count >= target;
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden pb-24">
+    <div className="flex h-screen flex-col bg-background overflow-hidden pb-24 animate-fade-in">
       <audio ref={audioRef} src="/sounds/tasbih-click.mp3" preload="auto"></audio>
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>

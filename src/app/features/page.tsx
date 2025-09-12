@@ -192,7 +192,7 @@ export default function FeaturesPage() {
     };
 
   return (
-    <div className="bg-background min-h-screen pb-24">
+    <div className="bg-background min-h-screen pb-24 animate-fade-in">
        <header className="container mx-auto p-4 flex items-center justify-between">
         {isEditMode ? (
           <>

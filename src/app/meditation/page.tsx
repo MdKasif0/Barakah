@@ -196,7 +196,7 @@ export default function MeditationPage() {
   const progress = (timeLeft / duration) * 100;
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-y-auto pb-24">
+    <div className="flex h-screen flex-col bg-background overflow-y-auto pb-24 animate-fade-in">
        <audio ref={startSoundRef} src="/sounds/meditation-start.mp3" preload="auto" />
       <audio ref={endSoundRef} src="/sounds/meditation-end.mp3" preload="auto" />
       <audio ref={ambientSoundRef} src="/sounds/meditation-ambient.mp3" loop preload="auto" />
