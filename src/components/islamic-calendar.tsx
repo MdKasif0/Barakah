@@ -17,6 +17,8 @@ import { islamicEvents } from '@/lib/islamic-events';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
+// Set moment-hijri to use English locale to ensure numbers are not in Arabic script
+i18n.locale('en');
 
 const prayerIcons: { [key: string]: string } = {
   Fajr: '🌅',
