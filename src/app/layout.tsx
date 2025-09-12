@@ -8,6 +8,12 @@ import { SettingsProvider } from '@/hooks/use-settings';
 export const metadata: Metadata = {
   title: 'Barakah',
   description: 'An app for prayer times, Qibla, and Quran.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Barakah',
+  },
 };
 
 export default function RootLayout({
@@ -21,6 +27,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet" />
+        <meta name="theme-color" content="#125C50" />
       </head>
       <body className="antialiased">
         <SettingsProvider>
