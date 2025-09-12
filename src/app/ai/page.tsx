@@ -107,7 +107,7 @@ export default function AiPage() {
             key={index}
             className={cn(
               'flex items-end gap-3',
-              message.role === 'user' ? 'justify-end' : 'justify-start'
+              message.role === 'user' ? 'justify-end animate-fade-in-up' : 'justify-start animate-fade-in-up'
             )}
           >
             {message.role === 'model' && (
@@ -129,7 +129,7 @@ export default function AiPage() {
           </div>
         ))}
          {isLoading && (
-            <div className="flex items-end gap-3 justify-start">
+            <div className="flex items-end gap-3 justify-start animate-fade-in-up">
                 <Avatar className="h-8 w-8">
                     <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                     <AvatarFallback>AI</AvatarFallback>
@@ -140,7 +140,7 @@ export default function AiPage() {
             </div>
         )}
         {messages.length === 0 && !isLoading && (
-             <div className="text-center text-muted-foreground pt-16">
+             <div className="text-center text-muted-foreground pt-16 animate-fade-in-up">
                 <Image src="/ai-logo.png" alt="Barakah AI" width={80} height={80} className="mx-auto mb-4 rounded-full" />
                 <p className="font-semibold">Welcome to BarakahAI</p>
                 <p className="text-sm">Start by asking a question or selecting a prompt below.</p>
