@@ -103,16 +103,20 @@ function DuaCategoryPageContent() {
     });
   }, [categoryDuas]);
 
-  const { items: searchResults, highlights } = useMemo(() => {
-    if (!fuse) return { items: categoryDuas, highlights: new Map() };
-
+  const searchResults = useMemo(() => {
     if (!debouncedSearchQuery) {
-      return { items: categoryDuas, highlights: new Map() };
+      return categoryDuas;
     }
+    if (!fuse) return [];
+    return fuse.search(debouncedSearchQuery).map(result => result.item);
+  }, [debouncedSearchQuery, fuse, categoryDuas]);
+  
+  const highlightWords = useMemo(() => {
+      if (!debouncedSearchQuery || !fuse) return new Map();
 
-    const results = fuse.search(debouncedSearchQuery);
-    const highlights = new Map<string, string[]>();
-    results.forEach(result => {
+      const highlights = new Map<string, string[]>();
+      const results = fuse.search(debouncedSearchQuery);
+      results.forEach(result => {
         const matchedWords = new Set<string>();
         result.matches?.forEach(match => {
             if (match.value) {
@@ -123,9 +127,9 @@ function DuaCategoryPageContent() {
         });
         highlights.set(result.item.id, Array.from(matchedWords));
     });
+    return highlights;
 
-    return { items: results.map(r => r.item), highlights };
-  }, [debouncedSearchQuery, fuse, categoryDuas]);
+  }, [debouncedSearchQuery, fuse]);
 
 
   return (
@@ -174,7 +178,7 @@ function DuaCategoryPageContent() {
                     onSelect={() => handleSelectDua(dua)}
                     isFavorite={favorites.includes(dua.id)}
                     onToggleFavorite={() => handleToggleFavorite(dua.id)}
-                    highlightWords={highlights.get(dua.id) || []}
+                    highlightWords={highlightWords.get(dua.id) || []}
                   />
                 ))
             ) : (
