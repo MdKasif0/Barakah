@@ -65,7 +65,7 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
           </Button>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col justify-between pt-2">
-          <p className="text-sm text-muted-foreground line-clamp-3">
+          <p className="text-sm text-muted-foreground line-clamp-2">
              <Highlighter
                 highlightClassName="bg-yellow-200 dark:bg-yellow-700 rounded"
                 searchWords={highlightWords}
@@ -74,7 +74,7 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
               />
           </p>
           <div className="text-right mt-4" dir="rtl">
-              <p className="font-arabic text-xl text-primary truncate">
+              <p className="font-arabic text-lg text-primary truncate">
                   {dua.arabic}
               </p>
           </div>
@@ -83,3 +83,4 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
     </div>
   );
 }
+
