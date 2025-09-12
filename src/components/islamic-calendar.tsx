@@ -44,6 +44,10 @@ export default function IslamicCalendar() {
     return `${hijri.iDate()} ${hijri.format('iMMMM')} ${hijri.iYear()}`;
   }, [date]);
 
+  const hijriMonthName = useMemo(() => {
+      return i18n(month).format('iMMMM');
+  }, [month]);
+
   const selectedEvent = useMemo(() => {
     if (!date) return null;
     const selectedHijriMonth = parseInt(i18n(date).format('iM'));
@@ -164,6 +168,13 @@ export default function IslamicCalendar() {
                 captionLayout="dropdown-buttons"
                 fromYear={new Date().getFullYear() - 50}
                 toYear={new Date().getFullYear() + 50}
+                footer={
+                    (settings.calendarView === 'hijri' || settings.calendarView === 'dual') && (
+                        <div className="text-center text-sm font-semibold text-primary pt-2 border-t mt-2">
+                            {hijriMonthName}
+                        </div>
+                    )
+                }
                 />
             </CardContent>
             </Card>
