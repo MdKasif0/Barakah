@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 function Loader() {
     return (
@@ -26,6 +27,22 @@ function Loader() {
 export default function WelcomePage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const { toast } = useToast();
+
+
+  useEffect(() => {
+    const handleInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -40,9 +57,38 @@ export default function WelcomePage() {
         setIsLoading(false);
     }
   }, [router]);
+  
+  useEffect(() => {
+    if (!isLoading && installPrompt) {
+        toast({
+            title: "Install Barakah App",
+            description: "Add Barakah to your home screen for a better experience.",
+            action: (
+                <Button onClick={handleInstallClick}>
+                    <Download className="mr-2 h-4 w-4" /> Install
+                </Button>
+            ),
+            duration: 15000,
+        });
+    }
+  }, [isLoading, installPrompt, toast]);
+
 
   const handleGetStarted = () => {
     router.push('/onboarding/step-1');
+  };
+
+  const handleInstallClick = () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    installPrompt.userChoice.then((choiceResult: { outcome: 'accepted' | 'dismissed' }) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('User accepted the install prompt');
+      } else {
+        console.log('User dismissed the install prompt');
+      }
+      setInstallPrompt(null);
+    });
   };
 
   if (isLoading) {
