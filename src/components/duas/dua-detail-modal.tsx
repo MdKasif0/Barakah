@@ -103,7 +103,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
       <DialogContent className="max-w-2xl w-[95vw] h-[80vh] flex flex-col p-0">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="text-2xl font-bold">{dua.title}</DialogTitle>
-          <DialogDescription>{dua.category}</DialogDescription>
+          <DialogDescription>{dua.categories.join(', ')}</DialogDescription>
         </DialogHeader>
         <ScrollArea className="flex-1">
             <div className="px-6 py-4 space-y-6">
@@ -125,10 +125,18 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
                         {dua.translation}
                     </p>
                 </div>
-                <div className="space-y-2">
-                    <h3 className="text-base font-semibold text-muted-foreground">Source</h3>
-                    <p className="text-sm text-muted-foreground">{dua.source}</p>
-                </div>
+                 {dua.source && (
+                    <div className="space-y-2">
+                        <h3 className="text-base font-semibold text-muted-foreground">Source</h3>
+                        <p className="text-sm text-muted-foreground">{dua.source}</p>
+                    </div>
+                 )}
+                 {dua.authenticity && dua.authenticity !== 'unknown' && (
+                    <div className="space-y-2">
+                        <h3 className="text-base font-semibold text-muted-foreground">Authenticity</h3>
+                        <p className="text-sm text-muted-foreground capitalize">{dua.authenticity}</p>
+                    </div>
+                )}
             </div>
         </ScrollArea>
         <DialogFooter className="p-4 border-t bg-background/80 backdrop-blur-sm flex-row justify-between items-center w-full">
