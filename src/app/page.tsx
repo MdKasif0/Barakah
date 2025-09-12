@@ -15,64 +15,72 @@ export default function WelcomePage() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
 
-  const checkOnboarding = () => {
-     try {
-        const onboardingComplete = localStorage.getItem('onboardingComplete');
-        if (onboardingComplete === 'true') {
-            router.replace('/home');
-        } else {
-            setStatus('onboarding');
-        }
+  const handleVideoEnd = () => {
+    try {
+      sessionStorage.setItem('splashPlayed', 'true');
     } catch (e) {
-        // If localStorage is not available, proceed to show the welcome page.
-        setStatus('onboarding');
+      console.warn('sessionStorage is not available. Splash screen may show again.');
     }
-  }
+    checkOnboardingStatus();
+  };
+
+  const checkOnboardingStatus = () => {
+    try {
+      const onboardingComplete = localStorage.getItem('onboardingComplete');
+      if (onboardingComplete === 'true') {
+        router.replace('/home');
+      } else {
+        setStatus('onboarding');
+      }
+    } catch (e) {
+      // If localStorage is not available, proceed to show the welcome page.
+      setStatus('onboarding');
+    }
+  };
 
   useEffect(() => {
+    // Handle PWA installation prompt
     const handleInstallPrompt = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e);
     };
-
     window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-    
-    // Check if splash has been played in this session
-    try {
-        if (sessionStorage.getItem('splashPlayed') === 'true') {
-            checkOnboarding();
-        } else {
-            // Video will play, then `onVideoEnd` will call checkOnboarding
-        }
-    } catch (e) {
-        // If sessionStorage is not available, default to showing video
-        setStatus('loading');
-    }
 
+    // Check if splash video has already been played in this session
+    try {
+      if (sessionStorage.getItem('splashPlayed') === 'true') {
+        checkOnboardingStatus();
+      } else {
+        // Let the video play. onVideoEnd will call checkOnboardingStatus.
+        setStatus('loading');
+      }
+    } catch (e) {
+      // If sessionStorage is not available, default to showing the video.
+      setStatus('loading');
+    }
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
   useEffect(() => {
+    // Show install toast only after the video/loading is done
     if (status === 'onboarding' && installPrompt) {
-         toast({
-            title: "Install Barakah App",
-            description: "Add Barakah to your home screen for a better experience.",
-            action: (
-                <Button onClick={handleInstallClick}>
-                    <Download className="mr-2 h-4 w-4" /> Install
-                </Button>
-            ),
-            duration: 15000,
-        });
+      toast({
+        title: "Install Barakah App",
+        description: "Add Barakah to your home screen for a better experience.",
+        action: (
+          <Button onClick={handleInstallClick}>
+            <Download className="mr-2 h-4 w-4" /> Install
+          </Button>
+        ),
+        duration: 15000,
+      });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installPrompt, status]);
-
 
   const handleGetStarted = () => {
     router.push('/onboarding/step-1');
@@ -91,14 +99,12 @@ export default function WelcomePage() {
     });
   };
 
-  // Render splash screen if we haven't determined status yet
-  // or if we've determined that it should play.
+  // 1. Render splash screen if status is 'loading'
   if (status === 'loading') {
-    return <VideoSplash onVideoEnd={checkOnboarding} />;
+    return <VideoSplash onVideoEnd={handleVideoEnd} />;
   }
-  
-  // This is the welcome/onboarding start page that shows after the video
-  // or if the video is skipped.
+
+  // 2. Render the welcome/onboarding start page
   return (
     <div className="relative h-screen w-screen overflow-hidden">
         <Image

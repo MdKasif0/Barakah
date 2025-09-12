@@ -10,22 +10,14 @@ interface VideoSplashProps {
 export default function VideoSplash({ onVideoEnd }: VideoSplashProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const handleVideoEnd = () => {
-    try {
-      sessionStorage.setItem('splashPlayed', 'true');
-    } catch (e) {
-      console.warn('sessionStorage is not available. Splash screen may show again.');
-    }
-    onVideoEnd();
-  };
-
   useEffect(() => {
     const video = videoRef.current;
     if (video) {
       video.play().catch(error => {
-        // Autoplay was prevented.
+        // Autoplay was prevented by the browser.
         console.warn("Video autoplay was prevented:", error);
-        handleVideoEnd(); // Treat as if video ended
+        // Immediately call onVideoEnd to skip the splash screen.
+        onVideoEnd();
       });
     }
   }, [onVideoEnd]);
@@ -34,7 +26,7 @@ export default function VideoSplash({ onVideoEnd }: VideoSplashProps) {
     <div className="fixed inset-0 w-screen h-screen bg-black z-[200]">
       <video
         ref={videoRef}
-        onEnded={handleVideoEnd}
+        onEnded={onVideoEnd}
         muted
         playsInline
         className="w-full h-full object-cover"
