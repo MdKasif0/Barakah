@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Play, Pause, RotateCcw, Settings, Timer } from 'lucide-react';
+import { ArrowLeft, Play, Pause, RotateCcw, Settings, Volume2, VolumeX, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 
 const DURATION_PRESETS = [5, 10, 15];
 const MEDITATION_SETTINGS_KEY = 'barakah-meditation-settings';
@@ -25,24 +27,47 @@ export default function MeditationPage() {
   const [duration, setDuration] = useState(10 * 60); // Default to 10 minutes in seconds
   const [timeLeft, setTimeLeft] = useState(duration);
   const [isActive, setIsActive] = useState(false);
-  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [customMinutes, setCustomMinutes] = useState('10');
   const [customSeconds, setCustomSeconds] = useState('00');
+
+  // Sound state
+  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
+  const [isAmbientSoundEnabled, setIsAmbientSoundEnabled] = useState(false);
+  const [volume, setVolume] = useState(0.5);
+
   const { toast } = useToast();
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Load saved duration from local storage
+  // Audio refs
+  const startSoundRef = useRef<HTMLAudioElement>(null);
+  const endSoundRef = useRef<HTMLAudioElement>(null);
+  const ambientSoundRef = useRef<HTMLAudioElement>(null);
+
+
+  // Load saved settings from local storage
   useEffect(() => {
     try {
       const savedSettings = localStorage.getItem(MEDITATION_SETTINGS_KEY);
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
-        const savedDuration = parseInt(parsed.duration, 10);
-        if (!isNaN(savedDuration)) {
-          setDuration(savedDuration);
-          setTimeLeft(savedDuration);
-          setCustomMinutes(String(Math.floor(savedDuration / 60)));
-          setCustomSeconds(String(savedDuration % 60).padStart(2, '0'));
+        if (parsed.duration) {
+          const savedDuration = parseInt(parsed.duration, 10);
+          if (!isNaN(savedDuration)) {
+            setDuration(savedDuration);
+            setTimeLeft(savedDuration);
+            setCustomMinutes(String(Math.floor(savedDuration / 60)));
+            setCustomSeconds(String(savedDuration % 60).padStart(2, '0'));
+          }
+        }
+        if (typeof parsed.isSoundEnabled === 'boolean') {
+            setIsSoundEnabled(parsed.isSoundEnabled);
+        }
+        if (typeof parsed.isAmbientSoundEnabled === 'boolean') {
+            setIsAmbientSoundEnabled(parsed.isAmbientSoundEnabled);
+        }
+        if (typeof parsed.volume === 'number') {
+            setVolume(parsed.volume);
         }
       }
     } catch (error) {
@@ -50,9 +75,11 @@ export default function MeditationPage() {
     }
   }, []);
 
-  const saveDuration = useCallback((newDuration: number) => {
+  const saveSettings = useCallback((newSettings: object) => {
     try {
-      localStorage.setItem(MEDITATION_SETTINGS_KEY, JSON.stringify({ duration: newDuration }));
+        const currentSettings = JSON.parse(localStorage.getItem(MEDITATION_SETTINGS_KEY) || '{}');
+        const updatedSettings = { ...currentSettings, ...newSettings };
+        localStorage.setItem(MEDITATION_SETTINGS_KEY, JSON.stringify(updatedSettings));
     } catch (error) {
       console.error("Failed to save meditation settings:", error);
     }
@@ -63,7 +90,7 @@ export default function MeditationPage() {
     const newDuration = minutes * 60;
     setDuration(newDuration);
     setTimeLeft(newDuration);
-    saveDuration(newDuration);
+    saveSettings({ duration: newDuration });
   };
 
   const handleCustomDurationSubmit = () => {
@@ -91,8 +118,8 @@ export default function MeditationPage() {
 
     setDuration(newDuration);
     setTimeLeft(newDuration);
-    saveDuration(newDuration);
-    setIsCustomModalOpen(false);
+    saveSettings({ duration: newDuration });
+    setIsSettingsModalOpen(false);
   };
 
   const resetTimer = useCallback(() => {
@@ -101,7 +128,22 @@ export default function MeditationPage() {
     }
     setIsActive(false);
     setTimeLeft(duration);
+    if (ambientSoundRef.current) {
+      ambientSoundRef.current.pause();
+    }
   }, [duration]);
+  
+  // Audio playback effect
+  useEffect(() => {
+    if (ambientSoundRef.current) {
+      ambientSoundRef.current.volume = volume;
+      if (isActive && isAmbientSoundEnabled) {
+        ambientSoundRef.current.play().catch(e => console.error("Ambient sound failed to play:", e));
+      } else {
+        ambientSoundRef.current.pause();
+      }
+    }
+  }, [isActive, isAmbientSoundEnabled, volume]);
 
   useEffect(() => {
     if (isActive && timeLeft > 0) {
@@ -113,10 +155,16 @@ export default function MeditationPage() {
         clearInterval(intervalRef.current);
       }
       setIsActive(false);
+
+      if (isSoundEnabled && endSoundRef.current) {
+        endSoundRef.current.play().catch(e => console.error("End sound failed to play:", e));
+      }
+      
       toast({
         title: "Meditation Complete",
         description: "You've completed your session. Well done!",
       });
+
       if ('vibrate' in navigator) {
         navigator.vibrate([200, 100, 200]);
       }
@@ -129,9 +177,12 @@ export default function MeditationPage() {
         clearInterval(intervalRef.current);
       }
     };
-  }, [isActive, timeLeft, duration, toast]);
+  }, [isActive, timeLeft, duration, toast, isSoundEnabled]);
 
   const toggleTimer = () => {
+    if (!isActive && isSoundEnabled && startSoundRef.current) {
+      startSoundRef.current.play().catch(e => console.error("Start sound failed to play:", e));
+    }
     setIsActive(prev => !prev);
   };
 
@@ -145,6 +196,10 @@ export default function MeditationPage() {
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden pb-24">
+       <audio ref={startSoundRef} src="/sounds/meditation-start.mp3" preload="auto" />
+      <audio ref={endSoundRef} src="/sounds/meditation-end.mp3" preload="auto" />
+      <audio ref={ambientSoundRef} src="/sounds/meditation-ambient.mp3" loop preload="auto" />
+
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon" aria-label="Go back to Home">
@@ -152,7 +207,7 @@ export default function MeditationPage() {
           </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Meditation</h1>
-        <Button variant="ghost" size="icon" onClick={() => setIsCustomModalOpen(true)} aria-label="Set custom duration">
+        <Button variant="ghost" size="icon" onClick={() => setIsSettingsModalOpen(true)} aria-label="Open settings">
           <Settings />
         </Button>
       </header>
@@ -172,7 +227,10 @@ export default function MeditationPage() {
             ))}
         </div>
 
-        <div className="relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80">
+        <div className={cn(
+            "relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80 transition-all duration-1000",
+            isActive && "animate-pulse"
+        )}>
           <svg className="absolute w-full h-full" viewBox="0 0 100 100">
             <circle
               className="text-muted/20"
@@ -212,7 +270,7 @@ export default function MeditationPage() {
           <Button
             size="lg"
             onClick={toggleTimer}
-            className="w-36"
+            className="w-36 transition-all"
             aria-label={isActive ? 'Pause timer' : 'Start timer'}
           >
             {isActive ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
@@ -229,44 +287,98 @@ export default function MeditationPage() {
         </div>
       </main>
 
-      <Dialog open={isCustomModalOpen} onOpenChange={setIsCustomModalOpen}>
+      <Dialog open={isSettingsModalOpen} onOpenChange={setIsSettingsModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Set Custom Duration</DialogTitle>
+            <DialogTitle>Meditation Settings</DialogTitle>
             <DialogDescription>
-              Choose a custom time for your meditation session.
+              Customize your meditation session duration and sounds.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-                <Label htmlFor="minutes-input">Minutes</Label>
-                <Input
-                id="minutes-input"
-                type="number"
-                value={customMinutes}
-                onChange={(e) => setCustomMinutes(e.target.value)}
-                placeholder="10"
-                />
-            </div>
-             <div className="space-y-2">
-                <Label htmlFor="seconds-input">Seconds</Label>
-                <Input
-                id="seconds-input"
-                type="number"
-                value={customSeconds}
-                onChange={(e) => setCustomSeconds(e.target.value.padStart(2, '0'))}
-                placeholder="00"
-                />
+          
+          <div className="space-y-6 pt-4">
+             <div>
+                <h4 className="font-medium text-foreground mb-2">Custom Duration</h4>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="minutes-input">Minutes</Label>
+                        <Input
+                        id="minutes-input"
+                        type="number"
+                        value={customMinutes}
+                        onChange={(e) => setCustomMinutes(e.target.value)}
+                        placeholder="10"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="seconds-input">Seconds</Label>
+                        <Input
+                        id="seconds-input"
+                        type="number"
+                        value={customSeconds}
+                        onChange={(e) => setCustomSeconds(e.target.value.padStart(2, '0'))}
+                        placeholder="00"
+                        />
+                    </div>
+                </div>
+             </div>
+
+            <div>
+                <h4 className="font-medium text-foreground mb-4">Sound Options</h4>
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="sound-switch" className="flex items-center gap-2">
+                            {isSoundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+                            Start/End Sounds
+                        </Label>
+                        <Switch
+                            id="sound-switch"
+                            checked={isSoundEnabled}
+                            onCheckedChange={(checked) => {
+                                setIsSoundEnabled(checked);
+                                saveSettings({ isSoundEnabled: checked });
+                            }}
+                        />
+                    </div>
+                    <div className="flex items-center justify-between">
+                         <Label htmlFor="ambient-switch" className="flex items-center gap-2">
+                            <Music className="h-5 w-5" />
+                            Ambient Background
+                        </Label>
+                         <Switch
+                            id="ambient-switch"
+                            checked={isAmbientSoundEnabled}
+                            onCheckedChange={(checked) => {
+                                setIsAmbientSoundEnabled(checked);
+                                saveSettings({ isAmbientSoundEnabled: checked });
+                            }}
+                        />
+                    </div>
+                    {isAmbientSoundEnabled && (
+                        <div className="space-y-2 pt-2">
+                            <Label htmlFor="volume-slider">Ambient Volume</Label>
+                            <Slider
+                                id="volume-slider"
+                                min={0}
+                                max={1}
+                                step={0.1}
+                                value={[volume]}
+                                onValueChange={(value) => {
+                                    setVolume(value[0]);
+                                    saveSettings({ volume: value[0] });
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsCustomModalOpen(false)}>Cancel</Button>
-            <Button onClick={handleCustomDurationSubmit}>Set Duration</Button>
+            <Button variant="ghost" onClick={() => setIsSettingsModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleCustomDurationSubmit}>Save Settings</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
-
-    
