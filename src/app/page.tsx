@@ -9,11 +9,15 @@ import { ArrowRight, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VideoSplash from '@/components/video-splash';
 
-const getInitialStatus = (): 'loading' | 'onboarding' | 'home' => {
+type Status = 'loading' | 'onboarding' | 'home' | 'transient';
+
+const getInitialStatus = (): Status => {
   try {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('splashPlayed') === 'true') {
-      const onboardingComplete = localStorage.getItem('onboardingComplete');
-      return onboardingComplete === 'true' ? 'home' : 'onboarding';
+    if (typeof window !== 'undefined') {
+        if (sessionStorage.getItem('splashPlayed') === 'true') {
+            const onboardingComplete = localStorage.getItem('onboardingComplete');
+            return onboardingComplete === 'true' ? 'home' : 'onboarding';
+        }
     }
   } catch (e) {
     // If sessionStorage is not available, default to showing the video.
@@ -24,7 +28,7 @@ const getInitialStatus = (): 'loading' | 'onboarding' | 'home' => {
 
 export default function WelcomePage() {
   const router = useRouter();
-  const [status, setStatus] = useState(getInitialStatus);
+  const [status, setStatus] = useState<Status>(getInitialStatus);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
 
@@ -41,7 +45,7 @@ export default function WelcomePage() {
     try {
       const onboardingComplete = localStorage.getItem('onboardingComplete');
       if (onboardingComplete === 'true') {
-        router.replace('/home');
+        setStatus('home');
       } else {
         setStatus('onboarding');
       }
@@ -59,7 +63,6 @@ export default function WelcomePage() {
     };
     window.addEventListener('beforeinstallprompt', handleInstallPrompt);
 
-    // If initial status was already determined to be home, just redirect.
     if (status === 'home') {
         router.replace('/home');
     }
@@ -67,8 +70,7 @@ export default function WelcomePage() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [status, router]);
 
   useEffect(() => {
     // Show install toast only after the video/loading is done
@@ -109,7 +111,12 @@ export default function WelcomePage() {
     return <VideoSplash onVideoEnd={handleVideoEnd} />;
   }
 
-  // 2. Render the welcome/onboarding start page
+  // 2. Render a blank page if the status is transient (e.g., during redirect)
+  if (status === 'home' || status === 'transient') {
+    return null; // Render nothing for a blank screen
+  }
+
+  // 3. Render the welcome/onboarding start page
   return (
     <div className="relative h-screen w-screen overflow-hidden">
         <Image
