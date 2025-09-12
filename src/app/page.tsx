@@ -16,11 +16,10 @@ export default function WelcomePage() {
   return (
     <div className="relative h-screen w-screen overflow-hidden">
         <Image
-            src="https://picsum.photos/seed/welcome-bg/1080/1920"
+            src="/welcome-page-backgroung.png"
             alt="Welcome background"
             fill
             className="object-cover animate-fade-in"
-            data-ai-hint="islamic architecture mosque"
         />
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" />
         <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-white">

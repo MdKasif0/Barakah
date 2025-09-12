@@ -57,11 +57,10 @@ export default function OnboardingStep2() {
   return (
     <div className="relative h-screen w-screen overflow-hidden">
        <Image
-            src="https://picsum.photos/seed/onboarding2-bg/1080/1920"
+            src="/location-onboarding-page-backgroung.png"
             alt="Location background"
             fill
             className="object-cover animate-fade-in"
-            data-ai-hint="starry night sky"
         />
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" />
       <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8 text-center text-white">
