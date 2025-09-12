@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +17,7 @@ import Highlighter from "react-highlight-words";
 import { cn } from '@/lib/utils';
 
 
-export default function DuasPage() {
+function DuasPageContent() {
   const [duas, setDuas] = useState<Dua[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -25,6 +26,8 @@ export default function DuasPage() {
   const [activeCategories, setActiveCategories] = useState<string[]>([]);
 
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchDuas() {
@@ -35,6 +38,16 @@ export default function DuasPage() {
         }
         const data = await response.json();
         setDuas(data);
+        
+        // Handle deep-linking
+        const duaId = searchParams.get('id');
+        if (duaId) {
+            const duaToOpen = data.find((d: Dua) => d.id === duaId);
+            if (duaToOpen) {
+                setSelectedDua(duaToOpen);
+            }
+        }
+
       } catch (error) {
         console.error(error);
       } finally {
@@ -47,7 +60,21 @@ export default function DuasPage() {
     if (storedFavorites) {
       setFavorites(JSON.parse(storedFavorites));
     }
-  }, []);
+  }, [searchParams]);
+
+  const handleSelectDua = (dua: Dua) => {
+    setSelectedDua(dua);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('id', dua.id);
+    router.replace(`/duas?${params.toString()}`);
+  }
+
+  const handleCloseModal = () => {
+    setSelectedDua(null);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('id');
+    router.replace(`/duas?${params.toString()}`);
+  }
 
   const handleToggleFavorite = (duaId: string) => {
     setFavorites(prev => {
@@ -109,7 +136,6 @@ export default function DuasPage() {
         const matchedWords = new Set<string>();
         result.matches?.forEach(match => {
             if (match.value) {
-                // Fuse gives indices, so we extract the matched substring
                 match.indices.forEach(([start, end]) => {
                     matchedWords.add(match.value!.substring(start, end + 1));
                 });
@@ -128,7 +154,6 @@ export default function DuasPage() {
     const itemsToGroup = searchResults.items.map(r => r.item);
 
     return itemsToGroup.reduce((acc, dua) => {
-      // Use the first category for grouping to avoid duplication in UI
       const mainCategory = dua.categories[0] || 'General';
       if (!acc[mainCategory]) {
         acc[mainCategory] = [];
@@ -204,7 +229,7 @@ export default function DuasPage() {
                       <DuaCard
                         key={dua.id}
                         dua={dua}
-                        onSelect={() => setSelectedDua(dua)}
+                        onSelect={() => handleSelectDua(dua)}
                         isFavorite={favorites.includes(dua.id)}
                         onToggleFavorite={() => handleToggleFavorite(dua.id)}
                         highlightWords={searchResults.highlights.get(dua.id) || []}
@@ -227,7 +252,7 @@ export default function DuasPage() {
         <DuaDetailModal
           dua={selectedDua}
           isOpen={!!selectedDua}
-          onClose={() => setSelectedDua(null)}
+          onClose={handleCloseModal}
           isFavorite={favorites.includes(selectedDua.id)}
           onToggleFavorite={() => handleToggleFavorite(selectedDua.id)}
         />
@@ -236,4 +261,11 @@ export default function DuasPage() {
   );
 }
 
-    
+
+export default function DuasPage() {
+    return (
+        <Suspense fallback={<div className="text-center text-muted-foreground pt-20">Loading Duas...</div>}>
+            <DuasPageContent />
+        </Suspense>
+    );
+}

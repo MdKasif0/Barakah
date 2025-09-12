@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Heart, Play, Pause, Share2 } from 'lucide-react';
+import { Heart, Play, Pause, Share2, Link2 } from 'lucide-react';
 import type { Dua } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useRef, useState, useEffect } from 'react';
@@ -35,7 +35,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
       if (!audioRef.current) {
         audioRef.current = new Audio(dua.audioUrl);
       } else {
-        audioRef.current.src = dua.audioUrl;
+        audio_ref.current.src = dua.audioUrl;
       }
       
       const audio = audioRef.current;
@@ -69,18 +69,19 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
   
   const handleShare = async () => {
     const shareText = `Dua: "${dua.title}"\n\n${dua.arabic}\n\nTranslation: ${dua.translation}\n\nSource: ${dua.source}`;
+    const shareUrl = `${window.location.origin}/duas?id=${dua.id}`;
+    
     if (navigator.share) {
       try {
         await navigator.share({
           title: `Dua: ${dua.title}`,
           text: shareText,
-          url: window.location.href, // You can make this more specific if you have dedicated dua pages
+          url: shareUrl,
         });
       } catch (error) {
         console.error('Error sharing:', error);
       }
     } else {
-      // Fallback for browsers that don't support Web Share API
       try {
         await navigator.clipboard.writeText(shareText);
         toast({
@@ -96,6 +97,22 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
       }
     }
   };
+
+  const handleCopyLink = () => {
+    const url = `${window.location.origin}/duas?id=${dua.id}`;
+    navigator.clipboard.writeText(url).then(() => {
+        toast({
+            title: "Link Copied",
+            description: "A shareable link has been copied to your clipboard.",
+        });
+    }).catch(err => {
+         toast({
+          variant: "destructive",
+          title: "Failed to Copy",
+          description: "Could not copy the link.",
+        });
+    });
+  }
 
 
   return (
@@ -158,6 +175,14 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
                   "h-5 w-5 text-muted-foreground transition-all duration-200",
                   isFavorite ? "fill-red-500 text-red-500" : "hover:text-red-500"
               )} />
+            </Button>
+             <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleCopyLink}
+              aria-label="Copy link to this dua"
+            >
+              <Link2 className="h-5 w-5 text-muted-foreground" />
             </Button>
              <Button
               variant="ghost"
