@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useSettings } from "@/hooks/use-settings";
@@ -8,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -185,6 +186,34 @@ export default function SettingsPanel() {
               </div>
             </div>
           )})}
+        </CardContent>
+      </Card>
+
+       <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Gem className="h-5 w-5" />
+            Tasbih Appearance
+          </CardTitle>
+          <CardDescription>Customize the look of your Tasbih beads.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="tasbih-theme">Bead Style</Label>
+            <Select
+              value={settings.tasbihTheme}
+              onValueChange={(value) => updateSettings({ tasbihTheme: value })}
+            >
+              <SelectTrigger id="tasbih-theme">
+                <SelectValue placeholder="Select a style" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="minimal">Minimal Glow</SelectItem>
+                <SelectItem value="wooden">Wooden</SelectItem>
+                <SelectItem value="pearl">Pearl</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
     </div>

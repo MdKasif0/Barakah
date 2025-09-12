@@ -17,21 +17,38 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useSettings } from '@/hooks/use-settings';
 
-const BouncingBead = ({ rotation, cycle }: { rotation: number, cycle: number }) => (
-  <div
-    className="absolute h-full w-full"
-    style={{ transform: `rotate(${rotation}deg)` }}
-  >
-    <div
-      className={cn(
-          "absolute left-1/2 top-[-4px] h-3 w-3 -translate-x-1/2 rounded-full bg-primary/30 transition-all duration-300",
-          cycle > 0 && "bg-primary/60 shadow-lg shadow-primary/50"
-      )}
-      style={{ animationDelay: `${rotation / 10}ms` }}
-    />
-  </div>
-);
+const Bead = ({ rotation, cycle, theme }: { rotation: number, cycle: number, theme: string }) => {
+    const themeClasses = {
+        'wooden': 'bg-[#855B32] shadow-inner shadow-black/30',
+        'pearl': 'bg-[#F0EAD6] shadow-inner shadow-white/50',
+        'minimal': 'bg-primary/30',
+    };
+    
+    const cycleGlowClasses = {
+        'wooden': 'bg-[#a37c5a] shadow-lg shadow-[#a37c5a]/50',
+        'pearl': 'bg-white shadow-lg shadow-white/50',
+        'minimal': 'bg-primary/60 shadow-lg shadow-primary/50',
+    };
+
+    return (
+        <div
+            className="absolute h-full w-full"
+            style={{ transform: `rotate(${rotation}deg)` }}
+        >
+            <div
+            className={cn(
+                "absolute left-1/2 top-[-4px] h-3 w-3 -translate-x-1/2 rounded-full transition-all duration-300",
+                themeClasses[theme as keyof typeof themeClasses] || themeClasses.minimal,
+                cycle > 0 && (cycleGlowClasses[theme as keyof typeof cycleGlowClasses] || cycleGlowClasses.minimal)
+            )}
+            style={{ animationDelay: `${rotation / 10}ms` }}
+            />
+        </div>
+    );
+};
+
 
 export default function TasbihPage() {
   const [count, setCount] = useState(0);
@@ -43,6 +60,7 @@ export default function TasbihPage() {
   const [beadRotation, setBeadRotation] = useState(0);
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const { settings } = useSettings();
 
   useEffect(() => {
     const savedCount = localStorage.getItem('tasbihCount');
@@ -67,6 +85,9 @@ export default function TasbihPage() {
             title: "Target Reached!",
             description: `You have reached your target of ${target}.`,
         });
+        if ('vibrate' in navigator) {
+            navigator.vibrate([100, 50, 100]); // Vibrate pattern for completion
+        }
     }
   }, [count, target, toast]);
 
@@ -125,6 +146,7 @@ export default function TasbihPage() {
 
   const progress = target !== null ? Math.min((count / target) * 100, 100) : 0;
   const cycle = Math.floor(count / 33);
+  const isTargetReached = target !== null && count >= target;
 
   return (
     <div className="flex h-screen flex-col bg-background overflow-hidden">
@@ -162,25 +184,32 @@ export default function TasbihPage() {
                  style={{ transform: `rotate(${beadRotation}deg)` }}
               >
                 {Array.from({ length: 33 }).map((_, i) => (
-                  <BouncingBead key={i} rotation={i * (360 / 33)} cycle={Math.floor(count / 33)} />
+                  <Bead key={i} rotation={i * (360 / 33)} cycle={Math.floor(count / 33)} theme={settings.tasbihTheme} />
                 ))}
               </div>
              <button
                 onClick={increment}
                 onAnimationEnd={handleAnimationEnd}
                 className={cn(
-                    "relative flex h-64 w-64 items-center justify-center rounded-full bg-primary/10 transition-transform duration-200 active:scale-95 border-8 border-primary/20",
+                    "relative flex h-64 w-64 items-center justify-center rounded-full bg-primary/10 transition-transform duration-200 active:scale-95 border-8 border-transparent",
                     "md:h-80 md:w-80",
-                    animate && "animate-pulse"
+                    animate && "animate-pulse",
+                    isTargetReached && "animate-pulse border-primary/80 shadow-2xl shadow-primary/50"
                 )}
                 aria-label="Increment count"
+                style={{
+                    background: target !== null ? `conic-gradient(hsl(var(--primary)) ${progress}%, transparent ${progress}%)` : 'hsl(var(--primary) / 0.1)',
+                }}
             >
-                <div className="absolute inset-0 rounded-full overflow-hidden">
-                    <div className="h-full bg-primary/30 transition-all duration-300" style={{ width: `${progress}%` }} />
+                <div
+                    className={cn(
+                        "relative z-10 flex h-[calc(100%-2rem)] w-[calc(100%-2rem)] items-center justify-center rounded-full bg-background",
+                    )}
+                >
+                    <span className="font-mono text-7xl font-bold text-primary md:text-9xl">
+                        {count}
+                    </span>
                 </div>
-                 <span className="relative z-10 font-mono text-7xl font-bold text-primary md:text-9xl">
-                    {count}
-                </span>
             </button>
         </div>
       </main>
