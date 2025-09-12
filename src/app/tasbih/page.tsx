@@ -153,12 +153,12 @@ export default function TasbihPage() {
       <audio ref={audioRef} src="/sounds/tasbih-click.mp3" preload="auto"></audio>
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label="Go back to Home">
             <ArrowLeft />
           </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Tasbih</h1>
-        <Button variant="ghost" size="icon" onClick={() => setIsSoundEnabled(!isSoundEnabled)}>
+        <Button variant="ghost" size="icon" onClick={() => setIsSoundEnabled(!isSoundEnabled)} aria-label={isSoundEnabled ? "Disable sound" : "Enable sound"}>
             {isSoundEnabled ? <Volume2 /> : <VolumeX />}
         </Button>
       </header>
@@ -171,7 +171,7 @@ export default function TasbihPage() {
                         <p className="text-muted-foreground">
                             Target: {target}
                         </p>
-                        <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive" onClick={() => setTarget(null)}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive" onClick={() => setTarget(null)} aria-label="Remove target">
                             <X className="h-4 w-4" />
                         </Button>
                      </div>
@@ -196,7 +196,7 @@ export default function TasbihPage() {
                     animate && "animate-pulse",
                     isTargetReached && "animate-pulse border-primary/80 shadow-2xl shadow-primary/50"
                 )}
-                aria-label="Increment count"
+                aria-label={`Current count: ${count}. Tap to increment.`}
                 style={{
                     background: target !== null ? `conic-gradient(hsl(var(--primary)) ${progress}%, transparent ${progress}%)` : 'hsl(var(--primary) / 0.1)',
                 }}
@@ -206,7 +206,7 @@ export default function TasbihPage() {
                         "relative z-10 flex h-[calc(100%-2rem)] w-[calc(100%-2rem)] items-center justify-center rounded-full bg-background",
                     )}
                 >
-                    <span className="font-mono text-7xl font-bold text-primary md:text-9xl">
+                    <span className="font-mono text-7xl font-bold text-primary md:text-9xl" aria-live="polite">
                         {count}
                     </span>
                 </div>
@@ -214,13 +214,16 @@ export default function TasbihPage() {
         </div>
       </main>
 
-      <footer className="container mx-auto p-4 flex justify-center gap-4">
-        <Button variant="outline" onClick={reset} className="w-32">
-          <RotateCcw className="mr-2 h-4 w-4" /> Reset
-        </Button>
-        <Button onClick={() => setIsTargetModalOpen(true)} className="w-32">
-          <Target className="mr-2 h-4 w-4" /> Target
-        </Button>
+      <footer className="container mx-auto p-4 flex flex-col items-center gap-4">
+        <div className='flex justify-center gap-4'>
+            <Button variant="outline" onClick={reset} className="w-32">
+            <RotateCcw className="mr-2 h-4 w-4" /> Reset
+            </Button>
+            <Button onClick={() => setIsTargetModalOpen(true)} className="w-32">
+            <Target className="mr-2 h-4 w-4" /> Target
+            </Button>
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">Tasbih counter is stored locally, no data leaves your device.</p>
       </footer>
 
       <Dialog open={isTargetModalOpen} onOpenChange={setIsTargetModalOpen}>
