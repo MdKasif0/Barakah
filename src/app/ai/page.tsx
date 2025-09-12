@@ -9,12 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-
-type Message = {
-  id: number;
-  text: string;
-  sender: 'user' | 'ai';
-};
+import { useToast } from '@/hooks/use-toast';
+import { chat, ChatMessage } from '@/ai/flows/chat-flow';
 
 const suggestionPrompts = [
   "Dua for parents",
@@ -23,9 +19,12 @@ const suggestionPrompts = [
 ];
 
 export default function AiPage() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
 
   const scrollToBottom = () => {
     chatContainerRef.current?.scrollTo({
@@ -38,29 +37,40 @@ export default function AiPage() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = (text: string) => {
-    if (text.trim() === '') return;
+  const handleSendMessage = async (text: string) => {
+    if (text.trim() === '' || isLoading) return;
 
-    const userMessage: Message = {
-      id: Date.now(),
-      text,
-      sender: 'user',
+    const userMessage: ChatMessage = {
+      role: 'user',
+      content: text,
     };
     
-    // Immediately add user message and a placeholder AI response
-    setMessages(prev => [...prev, userMessage, { id: Date.now() + 1, text: "Thinking...", sender: 'ai' }]);
+    const newMessages: ChatMessage[] = [...messages, userMessage];
+    setMessages(newMessages);
     setInput('');
+    setIsLoading(true);
 
-    // In a real app, you would call your AI flow here.
-    // For now, we'll just update the placeholder after a delay.
-    setTimeout(() => {
-        setMessages(prev => prev.map(msg => 
-            msg.text === "Thinking..." 
-            ? { ...msg, text: `This is a placeholder response for "${text}". The AI model is not yet connected.` }
-            : msg
-        ));
-    }, 1500);
+    try {
+      const response = await chat({ history: newMessages.slice(0, -1), message: text });
+      
+      const aiMessage: ChatMessage = {
+        role: 'model',
+        content: response,
+      };
+      setMessages([...newMessages, aiMessage]);
 
+    } catch (error) {
+      console.error("AI chat error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Sorry, unable to get a response right now. Please try again later.",
+      });
+      // Remove the user message if the API call fails
+      setMessages(messages);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -92,15 +102,15 @@ export default function AiPage() {
         ref={chatContainerRef} 
         className="flex-1 overflow-y-auto p-4 space-y-6"
       >
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <div
-            key={message.id}
+            key={index}
             className={cn(
               'flex items-end gap-3',
-              message.sender === 'user' ? 'justify-end' : 'justify-start'
+              message.role === 'user' ? 'justify-end' : 'justify-start'
             )}
           >
-            {message.sender === 'ai' && (
+            {message.role === 'model' && (
               <Avatar className="h-8 w-8">
                 <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                 <AvatarFallback>AI</AvatarFallback>
@@ -109,17 +119,27 @@ export default function AiPage() {
             <div
               className={cn(
                 'max-w-xs md:max-w-md rounded-2xl p-3 text-sm shadow-md',
-                message.sender === 'user'
+                message.role === 'user'
                   ? 'bg-primary text-primary-foreground rounded-br-none'
                   : 'bg-muted text-muted-foreground rounded-bl-none',
-                message.text === "Thinking..." && "animate-pulse"
               )}
             >
-              {message.text}
+              {message.content}
             </div>
           </div>
         ))}
-        {messages.length === 0 && (
+         {isLoading && (
+            <div className="flex items-end gap-3 justify-start">
+                <Avatar className="h-8 w-8">
+                    <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                    <AvatarFallback>AI</AvatarFallback>
+                </Avatar>
+                <div className="max-w-xs md:max-w-md rounded-2xl p-3 text-sm shadow-md bg-muted text-muted-foreground rounded-bl-none animate-pulse">
+                    Thinking...
+                </div>
+            </div>
+        )}
+        {messages.length === 0 && !isLoading && (
              <div className="text-center text-muted-foreground pt-16">
                 <Image src="/ai-logo.png" alt="Barakah AI" width={80} height={80} className="mx-auto mb-4 rounded-full" />
                 <p className="font-semibold">Welcome to BarakahAI</p>
@@ -138,6 +158,7 @@ export default function AiPage() {
                 size="sm"
                 className="shrink-0"
                 onClick={() => handleSendMessage(prompt)}
+                disabled={isLoading}
               >
                 {prompt}
               </Button>
@@ -155,8 +176,9 @@ export default function AiPage() {
                   handleSendMessage(input);
                 }
               }}
+              disabled={isLoading}
             />
-            <Button type="submit" size="icon" disabled={!input.trim()}>
+            <Button type="submit" size="icon" disabled={!input.trim() || isLoading}>
               <Send className="h-4 w-4" />
             </Button>
           </form>
