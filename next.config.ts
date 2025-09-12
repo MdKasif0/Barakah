@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const withPWA = require('next-pwa')({
@@ -39,9 +40,6 @@ const withPWA = require('next-pwa')({
         rangeRequests: true, // Enable range requests for audio files
       },
     },
-  ],
-  precacheManifest: [
-    { url: '/data/duas/_duas.json', revision: `duas-v1-${new Date().getTime()}` },
   ],
 });
 
