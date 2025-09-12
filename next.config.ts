@@ -5,6 +5,44 @@ const withPWA = require('next-pwa')({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
+  runtimeCaching: [
+    {
+      urlPattern: /^https?.*/,
+      handler: 'NetworkFirst',
+      options: {
+        cacheName: 'offline-cache',
+        expiration: {
+          maxEntries: 200,
+        },
+      },
+    },
+    {
+      urlPattern: /\.(?:json)$/,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'static-data-assets',
+        expiration: {
+          maxEntries: 10,
+          maxAgeSeconds: 24 * 60 * 60, // 1 day
+        },
+      },
+    },
+     {
+      urlPattern: /\.(?:mp3|wav)$/,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'audio-cache',
+        expiration: {
+          maxEntries: 30,
+          maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+        },
+        rangeRequests: true, // Enable range requests for audio files
+      },
+    },
+  ],
+  precacheManifest: [
+    { url: '/data/duas.json', revision: `duas-v1-${new Date().getTime()}` },
+  ],
 });
 
 const nextConfig: NextConfig = {
