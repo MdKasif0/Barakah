@@ -29,15 +29,15 @@ export default function OnboardingStep1() {
   };
 
   return (
-    <div className="relative h-screen w-screen">
+    <div className="relative h-screen w-screen overflow-hidden">
         <Image
             src="https://picsum.photos/seed/onboarding1-bg/1080/1920"
             alt="Onboarding background"
             fill
-            className="object-cover"
+            className="object-cover animate-fade-in"
             data-ai-hint="serene desert dunes"
         />
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" />
         <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8">
             <div className="w-full max-w-md flex-grow flex flex-col justify-center text-white">
                 <Image
@@ -45,13 +45,13 @@ export default function OnboardingStep1() {
                     alt="Barakah App Logo"
                     width={120}
                     height={120}
-                    className="mb-8 rounded-full self-center border-4 border-white/50"
+                    className="mb-8 rounded-full self-center border-4 border-white/50 animate-fade-in-up"
                 />
-                <h1 className="text-3xl font-bold text-center mb-2">What should we call you?</h1>
-                <p className="text-white/80 text-center mb-8">
+                <h1 className="text-3xl font-bold text-center mb-2 animate-fade-in-up" style={{animationDelay: '0.2s'}}>What should we call you?</h1>
+                <p className="text-white/80 text-center mb-8 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
                 To personalize your journey, please tell us your name.
                 </p>
-                <div className="space-y-2">
+                <div className="space-y-2 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
                 <Label htmlFor="name" className="text-white/90">Your Name</Label>
                 <Input
                     id="name"
@@ -63,7 +63,7 @@ export default function OnboardingStep1() {
                 />
                 </div>
             </div>
-            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30">
+            <Button onClick={handleNext} size="lg" className="w-full max-w-md rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/30 animate-fade-in-up" style={{animationDelay: '0.5s'}}>
                 Next <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>
