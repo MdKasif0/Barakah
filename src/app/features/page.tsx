@@ -43,7 +43,7 @@ const allFeatures = [
     },
     {
         id: "calendar",
-        href: "/ramadan",
+        href: "/calendar",
         label: "Calendar",
         icon: <Image src="/calendar-logo.png" alt="Calendar" layout="fill" objectFit="cover" />,
     },
