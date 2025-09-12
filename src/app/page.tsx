@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function WelcomePage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
 
@@ -32,13 +33,19 @@ export default function WelcomePage() {
         const onboardingComplete = localStorage.getItem('onboardingComplete');
         if (onboardingComplete === 'true') {
             router.replace('/home');
+            // We don't setLoading(false) here because the redirect is happening.
             return;
         }
     } catch (e) {
         // If localStorage is not available, proceed to show the welcome page.
     }
     
-    if (installPrompt) {
+    setLoading(false); // Onboarding is not complete, show the page.
+
+  }, [router]);
+
+  useEffect(() => {
+    if (!loading && installPrompt) {
          toast({
             title: "Install Barakah App",
             description: "Add Barakah to your home screen for a better experience.",
@@ -50,7 +57,7 @@ export default function WelcomePage() {
             duration: 15000,
         });
     }
-  }, [installPrompt, router, toast]);
+  }, [installPrompt, loading, toast]);
 
 
   const handleGetStarted = () => {
@@ -69,6 +76,10 @@ export default function WelcomePage() {
       setInstallPrompt(null);
     });
   };
+
+  if (loading) {
+    return null; // Render nothing while checking for onboarding status
+  }
 
   return (
     <div className="relative h-screen w-screen overflow-hidden">
@@ -100,5 +111,3 @@ export default function WelcomePage() {
     </div>
   );
 }
-
-
