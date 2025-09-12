@@ -21,6 +21,7 @@ type Settings = {
   selectedFeatures: string[];
   tasbihTheme: 'minimal' | 'wooden' | 'pearl';
   qiblaSound: boolean;
+  calendarView: 'gregorian' | 'hijri' | 'dual';
 };
 
 const defaultSettings: Settings = {
@@ -45,6 +46,7 @@ const defaultSettings: Settings = {
   selectedFeatures: ['donate', 'ai', 'tasbih', 'qibla', 'meditation', 'calendar', 'duas', 'books'],
   tasbihTheme: 'minimal',
   qiblaSound: true,
+  calendarView: 'dual',
 };
 
 
@@ -105,5 +107,3 @@ export function useSettings() {
   }
   return context;
 }
-
-    
