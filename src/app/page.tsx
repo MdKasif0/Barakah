@@ -8,22 +8,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-function Loader() {
-    return (
-        <div className="relative h-screen w-screen overflow-hidden bg-background flex items-center justify-center">
-            <div className="animate-pulse">
-                <Image
-                    src="/barakah-logo.png"
-                    alt="Barakah App Logo"
-                    width={150}
-                    height={150}
-                    className="rounded-full border-4 border-primary/20"
-                />
-            </div>
-        </div>
-    );
-}
-
 export default function WelcomePage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
@@ -92,7 +76,7 @@ export default function WelcomePage() {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return null;
   }
 
   return (
@@ -125,3 +109,4 @@ export default function WelcomePage() {
     </div>
   );
 }
+
