@@ -427,18 +427,17 @@ export default function PrayerDashboard() {
                 </div>
               </div>
               <Image
-                src="https://picsum.photos/seed/quran/100/100"
+                src="/read-quran-card.png"
                 alt="Quran"
                 width={60}
                 height={60}
                 className="rounded-md"
-                data-ai-hint="holy quran"
               />
             </div>
           </div>
         ) : (
           <Link href="/quran">
-             <div className="mt-6 block overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-4 shadow-lg backdrop-blur-sm transition-transform hover:scale-105 dark:border-white/10 dark:bg-white/10">
+             <div className="mt-6 block overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm transition-transform hover:scale-105 dark:border-white/10 dark:bg-white/10">
               <div className="flex items-center justify-between">
                 <div className="text-foreground dark:text-white">
                   <div className="flex items-center text-lg font-semibold">
@@ -450,12 +449,11 @@ export default function PrayerDashboard() {
                   </p>
                 </div>
                 <Image
-                  src="https://picsum.photos/seed/start-quran/100/100"
+                  src="/read-quran-card.png"
                   alt="Quran"
                   width={70}
                   height={70}
                   className="rounded-lg"
-                  data-ai-hint="holy quran open"
                 />
               </div>
             </div>
@@ -578,3 +576,5 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
