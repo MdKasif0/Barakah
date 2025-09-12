@@ -14,6 +14,7 @@ import {
   Clock,
   LocateFixed,
   MapPin,
+  BookOpen,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -172,6 +173,7 @@ export default function PrayerDashboard() {
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
   const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
   const [userName, setUserName] = useState('');
+  const [hasReadQuran, setHasReadQuran] = useState(false);
 
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
@@ -224,6 +226,9 @@ export default function PrayerDashboard() {
   useEffect(() => {
     // This will only run on the client, after initial hydration
     setUserName(localStorage.getItem('userName') || 'User');
+    const quranProgress = localStorage.getItem('quranProgress');
+    setHasReadQuran(!!quranProgress);
+
     setCurrentDate({
         islamic: getHijriDate(new Date()),
         gregorian: format(new Date(), "EEEE, MMMM d, yyyy"),
@@ -404,32 +409,58 @@ export default function PrayerDashboard() {
         </div>
 
 
-        {/* Quran Completion */}
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
-          <div className="flex items-center justify-between">
-            <div className="w-2/3 text-foreground dark:text-white">
-              <div className="flex items-center text-sm font-semibold">
-                <span>Quran completion</span>
-                <ChevronRight className="h-4 w-4" />
+        {/* Quran Card: Conditional */}
+        {hasReadQuran ? (
+          <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
+            <div className="flex items-center justify-between">
+              <div className="w-2/3 text-foreground dark:text-white">
+                <div className="flex items-center text-sm font-semibold">
+                  <span>Quran completion</span>
+                  <ChevronRight className="h-4 w-4" />
+                </div>
+                <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
+                  Last read Al-Baqarah 117
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <Progress value={4} className="h-2 bg-primary/20 dark:bg-white/20" />
+                  <span className="text-xs font-semibold text-foreground dark:text-white">4%</span>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
-                Last read Al-Baqarah 117
-              </p>
-              <div className="flex items-center gap-2 mt-2">
-                <Progress value={4} className="h-2 bg-primary/20 dark:bg-white/20" />
-                <span className="text-xs font-semibold text-foreground dark:text-white">4%</span>
+              <Image
+                src="https://picsum.photos/seed/quran/100/100"
+                alt="Quran"
+                width={60}
+                height={60}
+                className="rounded-md"
+                data-ai-hint="holy quran"
+              />
+            </div>
+          </div>
+        ) : (
+          <Link href="/quran">
+             <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
+              <div className="flex items-center justify-between">
+                <div className="text-foreground dark:text-white">
+                  <div className="flex items-center text-sm font-semibold">
+                    <BookOpen className="mr-2 h-4 w-4" />
+                    <span>Start Reading Quran</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
+                    Begin your journey with the Holy Book.
+                  </p>
+                </div>
+                <Image
+                  src="https://picsum.photos/seed/start-quran/100/100"
+                  alt="Quran"
+                  width={60}
+                  height={60}
+                  className="rounded-md"
+                  data-ai-hint="holy quran open"
+                />
               </div>
             </div>
-            <Image
-              src="https://picsum.photos/seed/quran/100/100"
-              alt="Quran"
-              width={60}
-              height={60}
-              className="rounded-md"
-              data-ai-hint="holy quran"
-            />
-          </div>
-        </div>
+          </Link>
+        )}
 
         {/* Features */}
         <div className="mt-6">
@@ -547,3 +578,5 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
