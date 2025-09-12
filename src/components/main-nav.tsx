@@ -36,8 +36,8 @@ const navItems = [
 export default function MainNav() {
   const pathname = usePathname();
   
-  // Don't show nav on onboarding pages
-  if (pathname.startsWith('/onboarding') || pathname === '/') {
+  // Don't show nav on onboarding pages or the AI chat page
+  if (pathname.startsWith('/onboarding') || pathname === '/' || pathname === '/ai') {
     return null;
   }
 
