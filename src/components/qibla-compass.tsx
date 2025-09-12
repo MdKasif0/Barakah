@@ -248,10 +248,18 @@ export default function QiblaCompass() {
                 style={{ transform: `rotate(${-heading}deg)`}}
              >
                 {/* Compass markings */}
-                <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">N</div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground transform rotate-90">E</div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground transform rotate-180">S</div>
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground transform -rotate-90">W</div>
+                <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">
+                    <span className="absolute -top-2">N</span>
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                     <span className="absolute -right-2">E</span>
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                     <span className="absolute -bottom-2">S</span>
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                     <span className="absolute -left-2">W</span>
+                </div>
              </div>
              
              <div 
@@ -353,6 +361,5 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
-
 
     
