@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import { useEffect } from 'react';
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -15,24 +14,34 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="flex h-screen flex-col items-center justify-between bg-background p-8 text-center">
-        <div className="flex-grow flex flex-col items-center justify-center">
-            <Image
-                src="https://picsum.photos/seed/welcome/200/200"
-                alt="Barakah App Logo"
-                width={200}
-                height={200}
-                className="mb-8 rounded-full"
-                data-ai-hint="islamic geometric pattern"
-            />
-            <h1 className="text-4xl font-bold text-primary mb-4">Welcome to Barakah</h1>
-            <p className="max-w-md text-muted-foreground">
-                Your daily companion for prayer, Quran, and spiritual growth. Let's get you set up.
-            </p>
+    <div className="relative h-screen w-screen">
+        <Image
+            src="https://picsum.photos/seed/welcome-bg/1080/1920"
+            alt="Welcome background"
+            fill
+            className="object-cover"
+            data-ai-hint="islamic architecture mosque"
+        />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-white">
+            <div className="flex-grow flex flex-col items-center justify-center">
+                <Image
+                    src="https://picsum.photos/seed/welcome/200/200"
+                    alt="Barakah App Logo"
+                    width={150}
+                    height={150}
+                    className="mb-8 rounded-full border-4 border-white/50"
+                    data-ai-hint="islamic geometric pattern"
+                />
+                <h1 className="text-4xl font-bold text-white mb-4">Welcome to Barakah</h1>
+                <p className="max-w-md text-white/80">
+                    Your daily companion for prayer, Quran, and spiritual growth. Let's get you set up.
+                </p>
+            </div>
+            <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-lg">
+                Get Started <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
         </div>
-        <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md">
-            Get Started <ArrowRight className="ml-2 h-5 w-5" />
-        </Button>
     </div>
   );
 }

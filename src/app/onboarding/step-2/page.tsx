@@ -41,7 +41,6 @@ export default function OnboardingStep2() {
           title: "Geolocation Error",
           description: "Could not get your location. You can set it manually in settings later.",
         });
-        // Still complete onboarding even if location fails
         completeOnboarding();
       }
     );
@@ -56,32 +55,42 @@ export default function OnboardingStep2() {
   };
 
   return (
-    <div className="flex h-screen flex-col items-center justify-between bg-background p-8 text-center">
-      <div className="w-full max-w-md flex-grow flex flex-col justify-center items-center">
-        <div className="relative w-48 h-48 mb-8">
-            <Image
-                src="https://picsum.photos/seed/map/300/300"
-                alt="Map"
-                fill
-                className="rounded-full object-cover"
-                data-ai-hint="world map illustration"
-            />
-            <div className="absolute inset-0 bg-primary/30 rounded-full flex items-center justify-center">
-                <LocateFixed className="h-16 w-16 text-white" />
-            </div>
+    <div className="relative h-screen w-screen">
+       <Image
+            src="https://picsum.photos/seed/onboarding2-bg/1080/1920"
+            alt="Location background"
+            fill
+            className="object-cover"
+            data-ai-hint="starry night sky"
+        />
+        <div className="absolute inset-0 bg-black/50" />
+      <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8 text-center text-white">
+        <div className="w-full max-w-md flex-grow flex flex-col justify-center items-center">
+          <div className="relative w-48 h-48 mb-8">
+              <Image
+                  src="https://picsum.photos/seed/map/300/300"
+                  alt="Map"
+                  fill
+                  className="rounded-full object-cover border-4 border-white/30"
+                  data-ai-hint="world map illustration"
+              />
+              <div className="absolute inset-0 bg-primary/30 rounded-full flex items-center justify-center">
+                  <LocateFixed className="h-16 w-16 text-white" />
+              </div>
+          </div>
+
+          <h1 className="text-3xl font-bold mb-2">Enable Location</h1>
+          <p className="text-white/80 mb-8">
+            We need your location to provide accurate prayer times and Qibla direction.
+          </p>
+
+          <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4 rounded-lg">
+            <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
+          </Button>
+          <Button onClick={handleSkip} variant="ghost" className="w-full text-white/80 hover:text-white rounded-lg">
+            Skip for Now
+          </Button>
         </div>
-
-        <h1 className="text-3xl font-bold mb-2">Enable Location</h1>
-        <p className="text-muted-foreground mb-8">
-          We need your location to provide accurate prayer times and Qibla direction.
-        </p>
-
-        <Button onClick={handleEnableLocation} size="lg" className="w-full mb-4">
-          <LocateFixed className="mr-2 h-5 w-5" /> Enable Location Services
-        </Button>
-        <Button onClick={handleSkip} variant="ghost" className="w-full">
-          Skip for Now
-        </Button>
       </div>
     </div>
   );
