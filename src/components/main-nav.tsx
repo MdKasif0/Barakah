@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 
 const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
-        fill="currentColor"
         height="800px"
         width="800px"
         version="1.1"
@@ -17,6 +16,7 @@ const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
         xmlnsXlink="http://www.w3.org/1999/xlink"
 	    viewBox="0 0 512 512"
         xmlSpace="preserve"
+        fill="currentColor"
         {...props}
     >
         <g>
@@ -52,8 +52,6 @@ const QuranIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 const NamazIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
-        height="800px"
-        width="800px"
         version="1.1"
         id="Capa_1"
         xmlns="http://www.w3.org/2000/svg"
@@ -64,7 +62,7 @@ const NamazIcon = (props: React.SVGProps<SVGSVGElement>) => (
         {...props}
     >
         <g>
-	        <path stroke="currentColor" strokeWidth="5" d="M193.704,42.506c0-22.157-20.238-39.625-22.55-41.543L169.969,0l-1.185,0.97
+	        <path stroke="currentColor" strokeWidth="10" d="M193.704,42.506c0-22.157-20.238-39.625-22.55-41.543L169.969,0l-1.185,0.97
 		c-2.312,1.915-22.55,19.383-22.55,41.54v1.872h2.376c-0.999,1.435-1.539,3.131-1.539,4.885c0,4.109,2.885,7.573,6.939,8.403v14.405
 		c-12.501-25.152-52.738-43.44-54.499-44.224l-0.755-0.34l-0.762,0.34c-1.761,0.784-41.991,19.065-54.488,44.224V57.68
 		c3.937-0.87,6.75-4.33,6.75-8.414c0-1.75-0.544-3.446-1.542-4.885h2.57V42.51c0-22.157-20.238-39.625-22.55-41.543l-1.185-0.963
