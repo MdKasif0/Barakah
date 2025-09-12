@@ -15,19 +15,6 @@ export default function WelcomePage() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const handleInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
-    };
-  }, []);
-
   const checkOnboarding = () => {
      try {
         const onboardingComplete = localStorage.getItem('onboardingComplete');
@@ -43,11 +30,31 @@ export default function WelcomePage() {
   }
 
   useEffect(() => {
-    // We start the check only after the video splash has had a moment to appear
-    const timer = setTimeout(checkOnboarding, 500); // Small delay to allow video to load
-    return () => clearTimeout(timer);
+    const handleInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
+    
+    // Check if splash has been played in this session
+    try {
+        if (sessionStorage.getItem('splashPlayed') === 'true') {
+            checkOnboarding();
+        } else {
+            // Video will play, then `onVideoEnd` will call checkOnboarding
+        }
+    } catch (e) {
+        // If sessionStorage is not available, default to showing video
+        setStatus('loading');
+    }
+
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
+  }, []);
 
 
   useEffect(() => {
@@ -84,10 +91,14 @@ export default function WelcomePage() {
     });
   };
 
+  // Render splash screen if we haven't determined status yet
+  // or if we've determined that it should play.
   if (status === 'loading') {
     return <VideoSplash onVideoEnd={checkOnboarding} />;
   }
-
+  
+  // This is the welcome/onboarding start page that shows after the video
+  // or if the video is skipped.
   return (
     <div className="relative h-screen w-screen overflow-hidden">
         <Image
