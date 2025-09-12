@@ -6,7 +6,7 @@ import { useSettings } from '@/hooks/use-settings';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
-import { Compass, LocateFixed, MapPin, Navigation, CheckCircle, Volume2, VolumeX } from 'lucide-react';
+import { Compass, LocateFixed, MapPin, CheckCircle, Volume2, VolumeX, ArrowUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -101,7 +101,11 @@ export default function QiblaCompass() {
   useEffect(() => {
     if (heading === null) return;
     
-    const difference = Math.abs(heading - qiblaDirection);
+    // The dial rotates opposite to the heading to keep North up.
+    // The Qibla icon is at `qiblaDirection` on the dial.
+    // So the icon's visual angle is `qiblaDirection - heading`.
+    // We want this visual angle to be 0 (pointing up).
+    const difference = Math.abs(qiblaDirection - heading);
     const aligned = difference < ALIGNMENT_THRESHOLD || difference > (360 - ALIGNMENT_THRESHOLD);
     setIsAligned(aligned);
 
@@ -152,6 +156,7 @@ export default function QiblaCompass() {
           setIsPermissionGranted(false);
       }
     } else {
+      // For non-iOS 13+ devices
       window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       setIsPermissionGranted(true);
     }
@@ -189,13 +194,10 @@ export default function QiblaCompass() {
       (error) => toast({ variant: "destructive", title: "Geolocation Error", description: error.message })
     );
   };
-
-
-  const rotation = heading !== null ? qiblaDirection - heading : 0;
   
   if (!isLoaded) {
     return (
-        <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8">
+        <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8 p-4 pb-24">
             <div className="w-64 h-64 bg-muted rounded-full animate-pulse" />
             <div className="h-6 w-48 bg-muted rounded-md animate-pulse" />
             <div className="h-8 w-32 bg-muted rounded-md animate-pulse" />
@@ -205,7 +207,7 @@ export default function QiblaCompass() {
   
   if (!settings.location) {
     return (
-        <>
+        <div className='pb-24'>
             <Alert>
                 <Compass className="h-4 w-4" />
                 <AlertTitle>Location needed</AlertTitle>
@@ -215,13 +217,13 @@ export default function QiblaCompass() {
                 </AlertDescription>
             </Alert>
             <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}}/>
-        </>
+        </div>
     )
   }
 
   if (isPermissionGranted === null) {
     return (
-        <div className="flex flex-col items-center justify-center text-center gap-4 p-4">
+        <div className="flex flex-col items-center justify-center text-center gap-4 p-4 pb-24">
             <Compass className="h-16 w-16 text-primary" />
             <h2 className="text-xl font-bold">Qibla Compass</h2>
             <p className="text-muted-foreground max-w-xs">
@@ -230,15 +232,15 @@ export default function QiblaCompass() {
             <Button onClick={requestPermissions}>Allow Sensor Access</Button>
             <Alert className="mt-4">
                 <Compass className="h-4 w-4" />
-                <AlertTitle>First time user?</AlertTitle>
-                <AlertDescription>Move your phone until the arrow aligns with the Qibla mark to find the correct direction.</AlertDescription>
+                <AlertTitle>How to use</AlertTitle>
+                <AlertDescription>Turn your phone until the Kaaba icon aligns with the arrow at the top.</AlertDescription>
             </Alert>
         </div>
     )
   }
 
   return (
-    <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8">
+    <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8 p-4 pb-24">
         <audio ref={alignmentSoundRef} src="/sounds/qibla-aligned.mp3" preload="auto"></audio>
 
         <div className='flex flex-col gap-2'>
@@ -259,27 +261,41 @@ export default function QiblaCompass() {
         </div>
 
         <div className="relative w-64 h-64 md:w-80 md:h-80">
-             <div 
-                className='w-full h-full bg-muted/30 rounded-full transition-transform duration-200 ease-linear'
+            {/* The static arrow at the top */}
+            <div className='absolute -top-4 left-1/2 -translate-x-1/2 flex flex-col items-center z-10'>
+                <ArrowUp className={cn(
+                    'h-8 w-8 text-primary transition-colors duration-300 drop-shadow-lg',
+                    isAligned && 'text-green-400'
+                )} />
+            </div>
+
+            {/* The rotating compass dial */}
+            <div 
+                className='w-full h-full bg-muted/20 rounded-full transition-transform duration-200 ease-linear border-4 border-muted/30'
                 style={{ transform: `rotate(${-heading}deg)`}}
-             >
-                <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">
-                    <span className="absolute -top-2">N</span>
-                </div>
-             </div>
-             
-             <div 
-                className='absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-in-out'
-                style={{ transform: `rotate(${rotation}deg)`}}
             >
-                <div className={cn(
-                    'relative w-full h-full flex justify-center transition-all duration-300',
-                    isAligned && 'drop-shadow-[0_0_15px_hsl(var(--primary))]'
-                )}>
-                    <Navigation className={cn(
-                        "w-16 h-16 text-primary drop-shadow-lg transition-colors",
-                         isAligned && 'text-green-400'
-                    )} />
+                {/* Kaaba Icon on the dial */}
+                <div
+                    className={cn(
+                        'absolute w-full h-full transition-all duration-300',
+                         isAligned && 'drop-shadow-[0_0_15px_hsl(var(--primary))]'
+                    )}
+                    style={{ transform: `rotate(${qiblaDirection}deg)` }}
+                >
+                    <div className={cn(
+                        'absolute top-1 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center bg-primary/80 text-primary-foreground',
+                        isAligned && 'bg-green-400'
+                    )}>
+                        <KaabaIcon className="w-5 h-5"/>
+                    </div>
+                </div>
+
+                {/* Cardinal direction markers */}
+                <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">
+                    <span className="absolute -top-1">N</span>
+                    <span className="absolute -bottom-1">S</span>
+                    <span className="absolute -left-1">W</span>
+                    <span className="absolute -right-1">E</span>
                 </div>
             </div>
         </div>
@@ -378,6 +394,9 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
     );
 }
 
-    
-
+const KaabaIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}>
+        <path d="M21 8.586l-8.586-8.586-2.414 2.414 8.586 8.586-5.586 5.586-8.586-8.586-2.414 2.414 8.586 8.586-5.586 5.586h17v-17l-5.586-5.586zM15 1h-5l-2 2h9l-2-2zM4 12v-5l2-2v9l-2-2zM15 23h-5l-2-2h9l-2 2zM20 12v-5l2-2v9l-2-2z"/>
+    </svg>
+);
     
