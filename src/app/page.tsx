@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from 'next/navigation';
@@ -21,7 +22,7 @@ export default function WelcomePage() {
             className="object-cover"
             data-ai-hint="islamic architecture mosque"
         />
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
         <div className="relative z-10 flex h-full flex-col items-center justify-between p-8 text-center text-white">
             <div className="flex-grow flex flex-col items-center justify-center">
                 <Image

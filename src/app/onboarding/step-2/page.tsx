@@ -63,7 +63,7 @@ export default function OnboardingStep2() {
             className="object-cover"
             data-ai-hint="starry night sky"
         />
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8 text-center text-white">
         <div className="w-full max-w-md flex-grow flex flex-col justify-center items-center">
           <div className="relative w-48 h-48 mb-8">
