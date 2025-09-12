@@ -12,25 +12,30 @@ import VideoSplash from '@/components/video-splash';
 type Status = 'loading' | 'onboarding' | 'home' | 'transient';
 
 const getInitialStatus = (): Status => {
-  try {
-    if (typeof window !== 'undefined') {
-        if (sessionStorage.getItem('splashPlayed') === 'true') {
-            const onboardingComplete = localStorage.getItem('onboardingComplete');
-            return onboardingComplete === 'true' ? 'home' : 'onboarding';
-        }
-    }
-  } catch (e) {
-    // If sessionStorage is not available, default to showing the video.
-    return 'loading';
-  }
+  // Always start in a 'loading' state on the server and initial client render
+  // to prevent hydration mismatch. The actual check will happen in useEffect.
   return 'loading';
 };
 
 export default function WelcomePage() {
   const router = useRouter();
-  const [status, setStatus] = useState<Status>(getInitialStatus);
+  const [status, setStatus] = useState<Status>('loading');
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    // This effect runs only on the client.
+    try {
+      if (sessionStorage.getItem('splashPlayed') === 'true') {
+        checkOnboardingStatus();
+      } else {
+        setStatus('loading'); // Stay in loading to show video
+      }
+    } catch (e) {
+      // If sessionStorage is not available, default to showing the video.
+      setStatus('loading');
+    }
+  }, []);
 
   const handleVideoEnd = () => {
     try {
