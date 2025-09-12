@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { useSettings } from '@/hooks/use-settings';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
@@ -129,30 +129,23 @@ export default function QiblaCompass() {
                 <p className="text-lg font-semibold">{settings.location.city}</p>
             </div>
             {/* In a real app, you'd get the country from the location data */}
-            <p className="text-2xl font-bold">🇮🇩 Indonesia</p>
+            <p className="text-2xl font-bold">Please set country</p>
         </div>
 
         <div className="relative w-64 h-64 md:w-80 md:h-80">
-             <Image 
-                src="https://picsum.photos/seed/compass/500/500"
-                alt="Compass Base"
-                width={320}
-                height={320}
-                className="w-full h-full transition-transform duration-500 ease-in-out"
+             <div 
+                className='w-full h-full bg-muted rounded-full transition-transform duration-500 ease-in-out'
                 style={{ transform: `rotate(${-heading}deg)`}}
-                data-ai-hint="compass illustration"
-             />
+             >
+                {/* Compass markings can go here */}
+             </div>
              <div 
                 className='absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-in-out'
                 style={{ transform: `rotate(${rotation}deg)`}}
             >
-                <Image
-                    src="/kaaba-icon.svg"
-                    alt="Kaaba"
-                    width={40}
-                    height={40}
-                    className='absolute -top-1'
-                />
+                <div className='w-2 h-24 bg-primary rounded-full origin-bottom transform absolute top-1/2 -translate-y-full'>
+                    {/* This is the needle */}
+                </div>
             </div>
         </div>
 
@@ -166,10 +159,10 @@ export default function QiblaCompass() {
 
         <div className='flex flex-col gap-2'>
             <p className="text-lg">
-                Qibla <span className="font-bold">{qiblaDirection.toFixed(2).replace('.', ',')}'</span> from north
+                Qibla <span className="font-bold">{qiblaDirection.toFixed(2)}°</span> from North
             </p>
             <p className="text-xl font-bold">
-                Distance to Ka'bah {distance.toFixed(0)} KM
+                Distance to Ka'bah: {distance.toFixed(0)} KM
             </p>
         </div>
     </div>
