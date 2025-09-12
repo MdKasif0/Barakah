@@ -19,6 +19,7 @@ import {
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Switch } from './ui/switch';
+import Image from 'next/image';
 
 
 // Kaaba's coordinates
@@ -58,7 +59,7 @@ type Location = {
 export default function QiblaCompass() {
   const [qiblaDirection, setQiblaDirection] = useState<number>(0);
   const [distance, setDistance] = useState<number>(0);
-  const [heading, setHeading] = useState<number | null>(null);
+  const [heading, setHeading] = useState<number | null>(0);
   const [error, setError] = useState<string | null>(null);
   const { settings, updateSettings, isLoaded } = useSettings();
   const { toast } = useToast();
@@ -101,10 +102,6 @@ export default function QiblaCompass() {
   useEffect(() => {
     if (heading === null) return;
     
-    // The dial rotates opposite to the heading to keep North up.
-    // The Qibla icon is at `qiblaDirection` on the dial.
-    // So the icon's visual angle is `qiblaDirection - heading`.
-    // We want this visual angle to be 0 (pointing up).
     const difference = Math.abs(qiblaDirection - heading);
     const aligned = difference < ALIGNMENT_THRESHOLD || difference > (360 - ALIGNMENT_THRESHOLD);
     setIsAligned(aligned);
@@ -124,6 +121,7 @@ export default function QiblaCompass() {
   }, [heading, qiblaDirection, settings.qiblaSound]);
 
   const handleOrientation = (event: DeviceOrientationEvent) => {
+    // webkitCompassHeading is for iOS
     const compassHeading = (event as any).webkitCompassHeading || (event.alpha === null ? null : (360 - event.alpha));
     
     if (compassHeading !== null) {
@@ -156,8 +154,9 @@ export default function QiblaCompass() {
           setIsPermissionGranted(false);
       }
     } else {
-      // For non-iOS 13+ devices
+      // For non-iOS 13+ devices, or for Android
       window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      // We can't be certain permission is granted, but we attempt to listen
       setIsPermissionGranted(true);
     }
   };
@@ -240,7 +239,7 @@ export default function QiblaCompass() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8 p-4 pb-24">
+    <div className="flex flex-col items-center justify-center w-full max-w-sm mx-auto text-center gap-8 p-4 pb-28">
         <audio ref={alignmentSoundRef} src="/sounds/qibla-aligned.mp3" preload="auto"></audio>
 
         <div className='flex flex-col gap-2'>
@@ -283,10 +282,10 @@ export default function QiblaCompass() {
                     style={{ transform: `rotate(${qiblaDirection}deg)` }}
                 >
                     <div className={cn(
-                        'absolute top-1 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center bg-primary/80 text-primary-foreground',
+                        'absolute top-1 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center bg-primary/80 text-primary-foreground p-1',
                         isAligned && 'bg-green-400'
                     )}>
-                        <KaabaIcon className="w-5 h-5"/>
+                        <Image src="/kaaba-logo.png" alt="Kaaba" width={24} height={24} />
                     </div>
                 </div>
 
@@ -393,10 +392,5 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
-
-const KaabaIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}>
-        <path d="M21 8.586l-8.586-8.586-2.414 2.414 8.586 8.586-5.586 5.586-8.586-8.586-2.414 2.414 8.586 8.586-5.586 5.586h17v-17l-5.586-5.586zM15 1h-5l-2 2h9l-2-2zM4 12v-5l2-2v9l-2-2zM15 23h-5l-2-2h9l-2 2zM20 12v-5l2-2v9l-2-2z"/>
-    </svg>
-);
     
+
