@@ -30,7 +30,9 @@ export interface Dua {
   source: string;
   categories: string[];
   tags: string[];
-  audio: string | null;
+  audioUrl: string | null;
   license: string;
   authenticity: 'sahih' | 'hasan' | 'daif' | 'various' | 'unknown';
 }
+
+    

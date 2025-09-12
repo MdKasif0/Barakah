@@ -97,13 +97,12 @@ export default function DuasPage() {
     }
     
     if (!debouncedSearchQuery) {
-        const items = filteredData.map(item => ({ item, score: 0, matches: [] }));
-        return { items, highlights: new Map() };
+        const items = filteredData.map(item => ({ item, score: 0, matches: [] as any[] }));
+        const nonMatchingItems = items.filter(i => filteredData.some(fd => fd.id === i.item.id));
+        return { items: nonMatchingItems, highlights: new Map() };
     }
     
-    const results = fuse.search(debouncedSearchQuery, {
-        limit: filteredData.length, // Search within the pre-filtered data
-    }).filter(result => filteredData.some(fd => fd.id === result.item.id));
+    const results = fuse.search(debouncedSearchQuery);
 
     const highlights = new Map<string, string[]>();
     results.forEach(result => {
@@ -119,7 +118,9 @@ export default function DuasPage() {
         highlights.set(result.item.id, Array.from(matchedWords));
     });
 
-    return { items: results, highlights };
+    const filteredResults = results.filter(result => filteredData.some(fd => fd.id === result.item.id));
+
+    return { items: filteredResults, highlights };
 
   }, [debouncedSearchQuery, fuse, activeCategories, duas]);
 
@@ -136,6 +137,8 @@ export default function DuasPage() {
       return acc;
     }, {} as Record<string, Dua[]>);
   }, [searchResults]);
+
+  const displayedItems = searchResults.items.length > 0 || !debouncedSearchQuery ? searchResults.items.map(r => r.item) : [];
 
   return (
     <div className="bg-background min-h-screen pb-24">
@@ -190,7 +193,7 @@ export default function DuasPage() {
           <div className="text-center text-muted-foreground">Loading duas...</div>
         ) : (
           <div className="space-y-8" role="region" aria-live="polite">
-            {searchResults.items.length > 0 ? (
+            {(debouncedSearchQuery && displayedItems.length > 0) || (!debouncedSearchQuery && duas.length > 0) ? (
               Object.entries(groupedDuas).map(([category, duasInCategory]) => (
                 <section key={category} aria-labelledby={`category-heading-${category}`}>
                   <h2 id={`category-heading-${category}`} className="text-2xl font-bold text-primary mb-4 pb-2 border-b-2 border-primary/20">
@@ -233,3 +236,4 @@ export default function DuasPage() {
   );
 }
 
+    

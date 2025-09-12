@@ -27,7 +27,7 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
       className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300 cursor-pointer group"
       onClick={onSelect}
     >
-      <CardHeader className="flex-row items-center justify-between pb-2">
+      <CardHeader className="flex-row items-start justify-between pb-2">
         <CardTitle className="text-lg font-semibold leading-snug tracking-tight">
            <Highlighter
               highlightClassName="bg-primary/20 text-primary-foreground rounded"
@@ -67,3 +67,5 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
     </Card>
   );
 }
+
+    
