@@ -3,30 +3,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Settings, Headphones, BookOpen, User } from 'lucide-react';
+import { Home, Settings, Headphones, BookOpen, Mosque } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const NamazIcon = ({ className }: { className?: string }) => (
-    <svg 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      stroke="currentColor"
-    >
-        <path d="M4 3C4 3 4 1 6 1C8 1 8 3 8 3V21C8 22.1046 7.10457 23 6 23C4.89543 23 4 22.1046 4 21V3Z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M16 3C16 3 16 1 18 1C20 1 20 3 20 3V21C20 22.1046 19.1046 23 18 23C16.8954 23 16 22.1046 16 21V3Z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M15 2H9C7.34315 2 6 3.34315 6 5V21H18V5C18 3.34315 16.6569 2 15 2Z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M12 6C10.8954 6 10 6.89543 10 8V11C10 12.1046 10.8954 13 12 13C13.1046 13 14 12.1046 14 11V8C14 6.89543 13.1046 6 12 6Z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-);
-
 
 const navItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/prayer', label: 'Prayer', icon: NamazIcon },
+  { href: '/prayer', label: 'Prayer', icon: Mosque },
   { href: '/quran', label: 'Quran', icon: BookOpen },
   { href: '/recitation', label: 'Recitation', icon: Headphones },
   { href: '/settings', label: 'Settings', icon: Settings },
