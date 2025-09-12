@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,12 @@ import { Input } from '@/components/ui/input';
 import { DuaCard } from '@/components/duas/dua-card';
 import { DuaDetailModal } from '@/components/duas/dua-detail-modal';
 import type { Dua } from '@/lib/types';
+import Fuse from 'fuse.js';
+import { useDebounce } from '@/hooks/use-debounce';
+import { Badge } from '@/components/ui/badge';
+import Highlighter from "react-highlight-words";
+import { cn } from '@/lib/utils';
+
 
 export default function DuasPage() {
   const [duas, setDuas] = useState<Dua[]>([]);
@@ -16,6 +22,9 @@ export default function DuasPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDua, setSelectedDua] = useState<Dua | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [activeCategories, setActiveCategories] = useState<string[]>([]);
+
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
     async function fetchDuas() {
@@ -50,28 +59,83 @@ export default function DuasPage() {
     });
   };
 
-  const filteredDuas = useMemo(() => {
-    const query = searchQuery.toLowerCase().trim();
-    if (!query) return duas;
+  const allCategories = useMemo(() => {
+    const categories = new Set<string>();
+    duas.forEach(dua => {
+      dua.categories.forEach(cat => categories.add(cat));
+    });
+    return Array.from(categories).sort();
+  }, [duas]);
 
-    return duas.filter(dua =>
-      dua.title.toLowerCase().includes(query) ||
-      dua.category.toLowerCase().includes(query) ||
-      dua.translation.toLowerCase().includes(query) ||
-      dua.transliteration.toLowerCase().includes(query)
+  const toggleCategory = (category: string) => {
+    setActiveCategories(prev =>
+      prev.includes(category)
+        ? prev.filter(c => c !== category)
+        : [...prev, category]
     );
-  }, [searchQuery, duas]);
+  };
+
+  const fuse = useMemo(() => {
+    if (!duas) return null;
+    return new Fuse(duas, {
+      keys: ['title', 'translation', 'transliteration'],
+      includeScore: true,
+      includeMatches: true,
+      threshold: 0.3,
+      minMatchCharLength: 2,
+    });
+  }, [duas]);
+
+  const searchResults = useMemo(() => {
+    if (!fuse) return { items: [], highlights: new Map() };
+    
+    let filteredData = duas;
+    if (activeCategories.length > 0) {
+      filteredData = duas.filter(dua => 
+        activeCategories.every(cat => dua.categories.includes(cat))
+      );
+    }
+    
+    if (!debouncedSearchQuery) {
+        const items = filteredData.map(item => ({ item, score: 0, matches: [] }));
+        return { items, highlights: new Map() };
+    }
+    
+    const results = fuse.search(debouncedSearchQuery, {
+        limit: filteredData.length, // Search within the pre-filtered data
+    }).filter(result => filteredData.some(fd => fd.id === result.item.id));
+
+    const highlights = new Map<string, string[]>();
+    results.forEach(result => {
+        const matchedWords = new Set<string>();
+        result.matches?.forEach(match => {
+            if (match.value) {
+                // Fuse gives indices, so we extract the matched substring
+                match.indices.forEach(([start, end]) => {
+                    matchedWords.add(match.value!.substring(start, end + 1));
+                });
+            }
+        });
+        highlights.set(result.item.id, Array.from(matchedWords));
+    });
+
+    return { items: results, highlights };
+
+  }, [debouncedSearchQuery, fuse, activeCategories, duas]);
 
   const groupedDuas = useMemo(() => {
-    return filteredDuas.reduce((acc, dua) => {
-      const category = dua.category;
-      if (!acc[category]) {
-        acc[category] = [];
+    const itemsToGroup = searchResults.items.map(r => r.item);
+
+    return itemsToGroup.reduce((acc, dua) => {
+      // Use the first category for grouping to avoid duplication in UI
+      const mainCategory = dua.categories[0] || 'General';
+      if (!acc[mainCategory]) {
+        acc[mainCategory] = [];
       }
-      acc[category].push(dua);
+      acc[mainCategory].push(dua);
       return acc;
     }, {} as Record<string, Dua[]>);
-  }, [filteredDuas]);
+  }, [searchResults]);
 
   return (
     <div className="bg-background min-h-screen pb-24">
@@ -87,14 +151,17 @@ export default function DuasPage() {
       </header>
       
       <main className="container mx-auto p-4">
-        <div className="max-w-xl mx-auto mb-8">
+        <div className="max-w-xl mx-auto mb-4">
           <div className="relative">
+            <label htmlFor="search-duas" className="sr-only">Search Duas</label>
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
-              placeholder="Search in title, translation, category..."
+              id="search-duas"
+              placeholder="Search by title, translation..."
               className="pl-10 h-12 text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-live="polite"
             />
             {searchQuery && (
               <Button variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')}>
@@ -104,14 +171,29 @@ export default function DuasPage() {
           </div>
         </div>
 
+        <div className="max-w-xl mx-auto mb-8">
+            <div className="flex gap-2 flex-wrap justify-center">
+                {allCategories.map(category => (
+                    <Badge
+                        key={category}
+                        variant={activeCategories.includes(category) ? 'default' : 'secondary'}
+                        onClick={() => toggleCategory(category)}
+                        className="cursor-pointer transition-all hover:scale-105 text-sm"
+                    >
+                        {category}
+                    </Badge>
+                ))}
+            </div>
+        </div>
+
         {isLoading ? (
           <div className="text-center text-muted-foreground">Loading duas...</div>
         ) : (
-          <div className="space-y-8">
-            {Object.entries(groupedDuas).length > 0 ? (
+          <div className="space-y-8" role="region" aria-live="polite">
+            {searchResults.items.length > 0 ? (
               Object.entries(groupedDuas).map(([category, duasInCategory]) => (
-                <section key={category}>
-                  <h2 className="text-2xl font-bold text-primary mb-4 pb-2 border-b-2 border-primary/20">
+                <section key={category} aria-labelledby={`category-heading-${category}`}>
+                  <h2 id={`category-heading-${category}`} className="text-2xl font-bold text-primary mb-4 pb-2 border-b-2 border-primary/20">
                     {category}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -122,6 +204,7 @@ export default function DuasPage() {
                         onSelect={() => setSelectedDua(dua)}
                         isFavorite={favorites.includes(dua.id)}
                         onToggleFavorite={() => handleToggleFavorite(dua.id)}
+                        highlightWords={searchResults.highlights.get(dua.id) || []}
                       />
                     ))}
                   </div>
@@ -130,7 +213,7 @@ export default function DuasPage() {
             ) : (
               <div className="text-center text-muted-foreground py-16">
                 <p className="text-lg">No duas found for "{searchQuery}".</p>
-                <p>Try searching for something else.</p>
+                <p>Try searching for something else or adjusting your filters.</p>
               </div>
             )}
           </div>
@@ -149,3 +232,4 @@ export default function DuasPage() {
     </div>
   );
 }
+

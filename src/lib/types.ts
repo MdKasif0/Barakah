@@ -23,11 +23,14 @@ export interface Surah {
 
 export interface Dua {
   id: string;
-  category: string;
   title: string;
   arabic: string;
   transliteration: string;
   translation: string;
   source: string;
-  audioUrl: string | null;
+  categories: string[];
+  tags: string[];
+  audio: string | null;
+  license: string;
+  authenticity: 'sahih' | 'hasan' | 'daif' | 'various' | 'unknown';
 }
