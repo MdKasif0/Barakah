@@ -55,13 +55,18 @@ export default function IslamicCalendar() {
     islamicEvents.forEach(event => {
         // Convert hijri event date to gregorian for the current year
         const gregorianDate = i18n(`${i18n(date).iYear()}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
-        if(gregorianDate.getMonth() === month) {
+        if(gregorianDate.getMonth() === month && gregorianDate.getFullYear() === year) {
             eventsMap.set(gregorianDate.getDate(), { name: event.name });
         }
         // Also check for events in the previous gregorian year that might fall in the current hijri year view
         const gregorianDatePrevYear = i18n(`${i18n(date).iYear() - 1}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
          if(gregorianDatePrevYear.getFullYear() === year && gregorianDatePrevYear.getMonth() === month) {
             eventsMap.set(gregorianDatePrevYear.getDate(), { name: event.name });
+        }
+         // Also check for events in the next gregorian year that might fall in the current hijri year view
+        const gregorianDateNextYear = i18n(`${i18n(date).iYear() + 1}/${event.month}/${event.day}`, 'iYYYY/iM/iD').toDate();
+            if(gregorianDateNextYear.getFullYear() === year && gregorianDateNextYear.getMonth() === month) {
+            eventsMap.set(gregorianDateNextYear.getDate(), { name: event.name });
         }
     });
     return eventsMap;
@@ -89,7 +94,7 @@ export default function IslamicCalendar() {
     const event = eventsByDay.get(date.getDate());
     
     return (
-      <div className="relative w-full h-full flex flex-col items-center justify-center">
+      <div className="relative w-full h-full flex flex-col items-center justify-center transition-all duration-300">
         {settings.calendarView === 'gregorian' ? (
           <span className="text-lg">{gregorianDay}</span>
         ) : settings.calendarView === 'hijri' ? (
