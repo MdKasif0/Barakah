@@ -108,10 +108,10 @@ export default function SettingsPanel() {
           <div className="space-y-2">
             <Label>Theme</Label>
             <div className="flex gap-2">
-                <Button variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')} className="w-full">
+                <Button variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')} className="w-full" aria-label="Switch to light theme">
                     <Sun className="mr-2 h-4 w-4" /> Light
                 </Button>
-                <Button variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')} className="w-full">
+                <Button variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')} className="w-full" aria-label="Switch to dark theme">
                     <Moon className="mr-2 h-4 w-4" /> Dark
                 </Button>
             </div>

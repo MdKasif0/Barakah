@@ -170,7 +170,7 @@ function DuasPageContent() {
       <header className="container mx-auto p-4 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-10">
         <div className="flex items-center gap-4">
           <Link href="/" passHref>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label="Go back to Home">
               <ArrowLeft />
             </Button>
           </Link>
@@ -192,7 +192,7 @@ function DuasPageContent() {
               aria-live="polite"
             />
             {searchQuery && (
-              <Button variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')}>
+              <Button variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')} aria-label="Clear search">
                 <X className="h-5 w-5" />
               </Button>
             )}
@@ -207,6 +207,10 @@ function DuasPageContent() {
                         variant={activeCategories.includes(category) ? 'default' : 'secondary'}
                         onClick={() => toggleCategory(category)}
                         className="cursor-pointer transition-all hover:scale-105 text-sm"
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && toggleCategory(category)}
+                        aria-pressed={activeCategories.includes(category)}
                     >
                         {category}
                     </Badge>

@@ -124,9 +124,9 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
         </DialogHeader>
         <ScrollArea className="flex-1">
             <div className="px-6 py-4 space-y-6">
-                <div className="space-y-4 text-right bg-accent/30 p-6 rounded-lg">
+                <div className="space-y-4 text-right bg-accent/30 p-6 rounded-lg" dir="rtl">
                     <h3 className="text-lg font-semibold text-right text-foreground mb-2 sr-only">Arabic</h3>
-                    <p className="font-arabic text-4xl leading-relaxed text-primary" dir="rtl">
+                    <p className="font-arabic text-4xl leading-relaxed text-primary">
                         {dua.arabic}
                     </p>
                 </div>
@@ -159,7 +159,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
         <DialogFooter className="p-4 border-t bg-background/80 backdrop-blur-sm flex-row justify-between items-center w-full">
           <div>
             {dua.audioUrl && (
-              <Button variant="outline" size="icon" onClick={toggleAudio}>
+              <Button variant="outline" size="icon" onClick={toggleAudio} aria-label={isPlaying ? 'Pause audio' : 'Play audio'}>
                 {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
               </Button>
             )}
@@ -170,6 +170,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
               size="icon"
               onClick={onToggleFavorite}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-pressed={isFavorite}
             >
               <Heart className={cn(
                   "h-5 w-5 text-muted-foreground transition-all duration-200",
