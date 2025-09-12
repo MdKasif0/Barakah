@@ -100,10 +100,10 @@ const allFeatures = [
         icon: <Image src="/daily-updates.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
     },
     {
-        id: "sunnat",
-        href: "/sunnat",
-        label: "Sunnat",
-        icon: <Image src="/sunnah-logo.png" alt="Sunnat" layout="fill" objectFit="cover" />,
+        id: "sunnah",
+        href: "/sunnah",
+        label: "Sunnah",
+        icon: <Image src="/sunnah-logo.png" alt="Sunnah" layout="fill" objectFit="cover" />,
     },
     {
         id: "history",

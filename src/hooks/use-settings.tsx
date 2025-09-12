@@ -72,6 +72,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       const storedSettings = localStorage.getItem(SETTINGS_KEY);
       if (storedSettings) {
         const parsed = JSON.parse(storedSettings);
+        if (parsed.selectedFeatures.includes('sunnat')) {
+          parsed.selectedFeatures = parsed.selectedFeatures.map((feature: string) => feature === 'sunnat' ? 'sunnah' : feature);
+        }
         // Merge stored settings with defaults to avoid breakages on new settings
         setSettings(prev => ({ ...defaultSettings, ...parsed, notifications: {...defaultSettings.notifications, ...parsed.notifications}, adhanAudio: {...defaultSettings.adhanAudio, ...parsed.adhanAudio} }));
       }

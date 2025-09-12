@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export default function SunnatPage() {
+export default function SunnahPage() {
   return (
     <div className="bg-background min-h-screen">
        <header className="container mx-auto p-4 flex items-center gap-4">
@@ -12,7 +12,7 @@ export default function SunnatPage() {
                 <ArrowLeft />
             </Button>
         </Link>
-        <h1 className="text-xl font-bold text-foreground">Sunnat</h1>
+        <h1 className="text-xl font-bold text-foreground">Sunnah</h1>
       </header>
       <main className="container mx-auto p-4 flex justify-center items-center">
         <p className="text-2xl text-muted-foreground">Coming Soon</p>
