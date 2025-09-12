@@ -1,3 +1,4 @@
+
 export type PrayerName = 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
 export type PrayerTimes = {
@@ -18,4 +19,15 @@ export interface Surah {
   revelationType: string;
   numberOfAyahs: number;
   ayahs: Ayah[];
+}
+
+export interface Dua {
+  id: string;
+  category: string;
+  title: string;
+  arabic: string;
+  transliteration: string;
+  translation: string;
+  source: string;
+  audioUrl: string | null;
 }
