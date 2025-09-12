@@ -1,3 +1,4 @@
+
 # Firebase Studio
 
 This is a NextJS starter in Firebase Studio.
@@ -9,6 +10,41 @@ To get started, take a look at src/app/page.tsx.
 The Quranic text used in this application is provided by [Tanzil.net](http://tanzil.net). The text is distributed under the [Creative Commons Attribution 3.0 License](https://creativecommons.org/licenses/by/3.0/).
 
 We are grateful to the Tanzil project for their work in providing a high-quality, verified source for the Holy Quran.
+
+## Duas: Content Licensing and Contribution Guide
+
+The Duas feature relies on content stored in `public/data/duas.json`. Ensuring the authenticity and proper licensing of this content is crucial.
+
+### Sourcing Duas
+
+1.  **Quranic Verses**: Duas taken directly from the Quran are preferred. The `source` field must include the Surah name and verse number (e.g., "Quran 2:201").
+2.  **Authentic Hadith**: Duas from the Hadith should be from recognized collections (e.g., Sahih al-Bukhari, Sahih Muslim, Jami` at-Tirmidhi). The `source` field must include the book and hadith number.
+3.  **Scholarly Sources**: Duas attributed to recognized Islamic scholars are also permissible, provided the source is cited.
+
+### Content Fields in `duas.json`
+
+When adding a new dua, all fields in the JSON object are required:
+
+*   `id`: A unique identifier string (e.g., "dua-051").
+*   `title`: A short, descriptive title in English.
+*   `arabic`: The full Arabic text of the dua.
+*   `transliteration`: A phonetic transliteration of the Arabic text.
+*   `translation`: The English translation of the dua.
+*   `source`: The origin of the dua (e.g., "Quran 17:24", "Sahih al-Bukhari 6306").
+*   `categories`: An array of one or more relevant categories (e.g., `["family", "parents"]`).
+*   `tags`: An array of specific keywords to aid in search (e.g., `["mercy", "forgiveness"]`).
+*   `audioUrl`: The path to an optional MP3 audio file (e.g., `/sounds/duas/dua-051.mp3`). Must be `null` if no audio exists.
+*   `license`: The license under which the content (text and audio) is provided. Use "public-domain" for Quranic verses and classical texts. For contributed audio, consult on the appropriate license.
+*   `authenticity`: A tag indicating the authenticity of the hadith (`sahih`, `hasan`, `daif`). For Quranic duas, use `sahih`. Use `unknown` if not applicable.
+
+### Adding Licensed Audio
+
+- Audio files must be your own work or licensed for reuse.
+- Place the audio file in the `public/sounds/duas/` directory.
+- The filename should match the dua's `id` (e.g., `dua-051.mp3`).
+- Update the `audioUrl` field in `duas.json` with the correct path.
+
+By contributing, you agree that your contributions are your own and that you grant the project a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce and distribute your work.
 
 ## Quality Assurance Checklist
 
