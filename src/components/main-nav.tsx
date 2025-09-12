@@ -3,12 +3,36 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Settings, Headphones, BookOpen, Mosque } from 'lucide-react';
+import { Home, Settings, Headphones, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const NamazIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        width="24" 
+        height="24" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round"
+        {...props}
+    >
+        <path d="M4 12v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"></path>
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+        <path d="M12 12v8"></path>
+        <path d="M10 4V2"></path>
+        <path d="M14 4V2"></path>
+        <path d="M8 7h8"></path>
+        <path d="M4 22h16"></path>
+    </svg>
+);
+
 
 const navItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/prayer', label: 'Prayer', icon: Mosque },
+  { href: '/prayer', label: 'Prayer', icon: NamazIcon },
   { href: '/quran', label: 'Quran', icon: BookOpen },
   { href: '/recitation', label: 'Recitation', icon: Headphones },
   { href: '/settings', label: 'Settings', icon: Settings },
