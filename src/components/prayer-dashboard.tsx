@@ -486,39 +486,66 @@ export default function PrayerDashboard() {
         <div className="mt-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold">Learning access</h3>
-            <Link href="#" className="text-sm font-semibold text-primary">
+            <Link href="/features" className="text-sm font-semibold text-primary">
               <ChevronRight className="h-5 w-5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <Card className="bg-yellow-100/50 border-yellow-200/80">
-              <CardContent className="p-4 relative h-32">
-                <h4 className="font-semibold">Material</h4>
-                <p className="text-sm text-foreground/70">11/365</p>
-                <Image
-                  src="https://picsum.photos/seed/books/100/100"
-                  alt="Material"
-                  width={70}
-                  height={70}
-                  className="absolute bottom-2 right-2"
-                  data-ai-hint="graduation cap books"
-                />
-              </CardContent>
-            </Card>
-            <Card className="bg-rose-100/50 border-rose-200/80">
-              <CardContent className="p-4 relative h-32">
-                <h4 className="font-semibold">Murajaah</h4>
-                <p className="text-sm text-foreground/70">32/123</p>
-                <Image
-                  src="https://picsum.photos/seed/mic/100/100"
-                  alt="Murajaah"
-                  width={60}
-                  height={60}
-                  className="absolute bottom-2 right-2"
-                  data-ai-hint="vintage microphone"
-                />
-              </CardContent>
-            </Card>
+            <Link href="/books">
+                <Card className="bg-blue-100/50 border-blue-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">Books</h4>
+                    <p className="text-sm text-foreground/70">Explore Islamic texts</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'books')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
+            <Link href="/history">
+                <Card className="bg-orange-100/50 border-orange-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">History</h4>
+                    <p className="text-sm text-foreground/70">Learn about Islamic history</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'history')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
+            <Link href="/teaching">
+                <Card className="bg-green-100/50 border-green-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">Teaching</h4>
+                    <p className="text-sm text-foreground/70">Guidance and lessons</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'teaching')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
+            <Link href="/sunnah">
+                <Card className="bg-purple-100/50 border-purple-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">Sunnah</h4>
+                    <p className="text-sm text-foreground/70">Follow the Prophet's way</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'sunnah')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
+             <Link href="/haram-things">
+                <Card className="bg-red-100/50 border-red-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">Haram Things</h4>
+                    <p className="text-sm text-foreground/70">What to avoid</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'haram-things')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
           </div>
         </div>
       </div>
