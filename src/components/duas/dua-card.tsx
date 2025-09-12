@@ -30,7 +30,7 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
       <CardHeader className="flex-row items-start justify-between pb-2">
         <CardTitle className="text-lg font-semibold leading-snug tracking-tight">
            <Highlighter
-              highlightClassName="bg-primary/20 text-primary-foreground rounded"
+              highlightClassName="bg-primary/20 rounded"
               searchWords={highlightWords}
               autoEscape={true}
               textToHighlight={dua.title}
@@ -67,5 +67,3 @@ export function DuaCard({ dua, onSelect, isFavorite, onToggleFavorite, highlight
     </Card>
   );
 }
-
-    

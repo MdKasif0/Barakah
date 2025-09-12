@@ -35,7 +35,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
       if (!audioRef.current) {
         audioRef.current = new Audio(dua.audioUrl);
       } else {
-        audio_ref.current.src = dua.audioUrl;
+        audioRef.current.src = dua.audioUrl;
       }
       
       const audio = audioRef.current;
