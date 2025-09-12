@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,13 @@ import { ArrowRight } from 'lucide-react';
 
 export default function WelcomePage() {
   const router = useRouter();
+
+  useEffect(() => {
+    const onboardingComplete = localStorage.getItem('onboardingComplete');
+    if (onboardingComplete === 'true') {
+      router.replace('/home');
+    }
+  }, [router]);
 
   const handleGetStarted = () => {
     router.push('/onboarding/step-1');

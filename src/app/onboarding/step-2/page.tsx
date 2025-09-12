@@ -47,6 +47,7 @@ export default function OnboardingStep2() {
   };
   
   const completeOnboarding = () => {
+    localStorage.setItem('onboardingComplete', 'true');
     router.replace('/home');
   }
 
