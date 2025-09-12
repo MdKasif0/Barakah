@@ -15,9 +15,23 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+
+const BouncingBead = ({ rotation, cycle }: { rotation: number, cycle: number }) => (
+  <div
+    className="absolute h-full w-full"
+    style={{ transform: `rotate(${rotation}deg)` }}
+  >
+    <div
+      className={cn(
+          "absolute left-1/2 top-[-4px] h-3 w-3 -translate-x-1/2 rounded-full bg-primary/30 transition-all duration-300",
+          cycle > 0 && "bg-primary/60 shadow-lg shadow-primary/50"
+      )}
+      style={{ animationDelay: `${rotation / 10}ms` }}
+    />
+  </div>
+);
 
 export default function TasbihPage() {
   const [count, setCount] = useState(0);
@@ -25,6 +39,8 @@ export default function TasbihPage() {
   const [isTargetModalOpen, setIsTargetModalOpen] = useState(false);
   const [tempTarget, setTempTarget] = useState('');
   const { toast } = useToast();
+  const [animate, setAnimate] = useState(false);
+  const [beadRotation, setBeadRotation] = useState(0);
 
   useEffect(() => {
     const savedCount = localStorage.getItem('tasbihCount');
@@ -57,10 +73,17 @@ export default function TasbihPage() {
 
   const increment = () => {
     setCount(prevCount => prevCount + 1);
+    setAnimate(true);
+    setBeadRotation(prev => prev + (360 / 33)); 
+  };
+
+  const handleAnimationEnd = () => {
+    setAnimate(false);
   };
 
   const reset = () => {
     setCount(0);
+    setBeadRotation(0);
   };
 
   const handleSetTarget = () => {
@@ -78,13 +101,15 @@ export default function TasbihPage() {
     setTempTarget('');
     if (count > numTarget) {
         setCount(0);
+        setBeadRotation(0);
     }
   };
 
   const progress = target !== null ? Math.min((count / target) * 100, 100) : 0;
+  const cycle = Math.floor(count / 33);
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-screen flex-col bg-background overflow-hidden">
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon">
@@ -109,11 +134,23 @@ export default function TasbihPage() {
                      </div>
                 </div>
             )}
+             <div
+                className={cn(
+                  "absolute h-80 w-80 rounded-full transition-transform duration-500 md:h-96 md:w-96",
+                )}
+                 style={{ transform: `rotate(${beadRotation}deg)` }}
+              >
+                {Array.from({ length: 33 }).map((_, i) => (
+                  <BouncingBead key={i} rotation={i * (360 / 33)} cycle={Math.floor(count / 33)} />
+                ))}
+              </div>
              <button
                 onClick={increment}
+                onAnimationEnd={handleAnimationEnd}
                 className={cn(
                     "relative flex h-64 w-64 items-center justify-center rounded-full bg-primary/10 transition-transform duration-200 active:scale-95 border-8 border-primary/20",
-                    "md:h-80 md:w-80"
+                    "md:h-80 md:w-80",
+                    animate && "animate-pulse"
                 )}
                 aria-label="Increment count"
             >
