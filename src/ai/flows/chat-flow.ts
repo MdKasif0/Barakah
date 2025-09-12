@@ -4,34 +4,10 @@
  * @fileOverview A chat flow for the BarakahAI feature.
  *
  * - chat - A function that handles the chat interaction with the AI.
- * - ChatInput - The input type for the chat function.
- * - ChatOutput - The return type for the chat function.
- * - ChatMessage - A single message in the chat history.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-// Schema for a single chat message
-export const ChatMessageSchema = z.object({
-    role: z.enum(['user', 'model']),
-    content: z.string(),
-});
-export type ChatMessage = z.infer<typeof ChatMessageSchema>;
-
-// Input schema for the chat flow
-const ChatInputSchema = z.object({
-  history: z.array(ChatMessageSchema).describe('The conversation history.'),
-  message: z.string().describe('The latest user message.'),
-});
-export type ChatInput = z.infer<typeof ChatInputSchema>;
-
-// Output schema for the chat flow
-const ChatOutputSchema = z.object({
-  content: z.string().describe("The AI's response text."),
-  suggestions: z.array(z.string()).describe('A short list of 2-3 relevant follow-up questions or topics.'),
-});
-export type ChatOutput = z.infer<typeof ChatOutputSchema>;
+import { ChatInput, ChatInputSchema, ChatOutput, ChatOutputSchema } from './chat-types';
 
 
 /**

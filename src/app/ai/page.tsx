@@ -10,7 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { chat, ChatMessage, ChatOutput } from '@/ai/flows/chat-flow';
+import { chat } from '@/ai/flows/chat-flow';
+import type { ChatMessage, ChatOutput } from '@/ai/flows/chat-types';
 
 type ExtendedChatMessage = ChatMessage & {
     suggestions?: string[];
@@ -43,7 +44,7 @@ export default function AiPage() {
       content: text,
     };
     
-    const newMessages: ChatMessage[] = [...messages, userMessage];
+    const newMessages: ExtendedChatMessage[] = [...messages, userMessage];
     setMessages(newMessages);
     setInput('');
     setIsLoading(true);
