@@ -41,12 +41,11 @@ export default function OnboardingStep1() {
         <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8">
             <div className="w-full max-w-md flex-grow flex flex-col justify-center text-white">
                 <Image
-                    src="https://picsum.photos/seed/avatar/150/150"
-                    alt="Avatar"
+                    src="/barakah-logo.png"
+                    alt="Barakah App Logo"
                     width={120}
                     height={120}
                     className="mb-8 rounded-full self-center border-4 border-white/50"
-                    data-ai-hint="abstract avatar illustration"
                 />
                 <h1 className="text-3xl font-bold text-center mb-2">What should we call you?</h1>
                 <p className="text-white/80 text-center mb-8">

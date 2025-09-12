@@ -66,17 +66,14 @@ export default function OnboardingStep2() {
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div className="relative z-10 flex h-screen flex-col items-center justify-between p-8 text-center text-white">
         <div className="w-full max-w-md flex-grow flex flex-col justify-center items-center">
-          <div className="relative w-48 h-48 mb-8">
+          <div className="relative w-48 h-48 mb-8 flex items-center justify-center">
               <Image
-                  src="https://picsum.photos/seed/map/300/300"
-                  alt="Map"
-                  fill
+                  src="/barakah-logo.png"
+                  alt="Barakah App Logo"
+                  width={150}
+                  height={150}
                   className="rounded-full object-cover border-4 border-white/30"
-                  data-ai-hint="world map illustration"
               />
-              <div className="absolute inset-0 bg-primary/30 rounded-full flex items-center justify-center">
-                  <LocateFixed className="h-16 w-16 text-white" />
-              </div>
           </div>
 
           <h1 className="text-3xl font-bold mb-2">Enable Location</h1>
