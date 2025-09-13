@@ -31,6 +31,7 @@ import {
 } from "./ui/dialog";
 import { Label } from "./ui/label";
 import { getHijriDate } from "@/lib/hijri-date";
+import { cn } from "@/lib/utils";
 
 type Location = {
   latitude: number;
@@ -137,18 +138,36 @@ const allFeatures = [
     },
 ];
 
+const featureColors = [
+  "bg-blue-100/50",
+  "bg-emerald-100/50",
+  "bg-amber-100/50",
+  "bg-rose-100/50",
+  "bg-indigo-100/50",
+  "bg-pink-100/50",
+  "bg-purple-100/50",
+  "bg-cyan-100/50",
+  "bg-lime-100/50",
+  "bg-orange-100/50",
+];
+
 const FeatureButton = ({
   icon,
   label,
   href,
+  backgroundColor,
 }: {
   icon: React.ReactNode;
   label: string;
   href: string;
+  backgroundColor: string;
 }) => (
   <Link href={href} className="flex flex-col items-center gap-2 text-center w-20">
     <div
-      className="relative flex h-20 w-20 items-center justify-center rounded-full bg-white/10 border border-white/10 backdrop-blur-sm overflow-hidden shadow-lg"
+      className={cn(
+        "relative flex h-20 w-20 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm overflow-hidden shadow-lg",
+        backgroundColor
+      )}
     >
       <div className="h-full w-full flex items-center justify-center">{icon}</div>
     </div>
@@ -476,6 +495,7 @@ export default function PrayerDashboard() {
                     href={feature.href}
                     label={feature.label}
                     icon={feature.icon}
+                    backgroundColor={featureColors[index % featureColors.length]}
                 />
                 ))}
             </div>
