@@ -3,30 +3,36 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane } from 'lucide-react';
+import { ChevronLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane, Feather, BookHeart, User, HeartPulse, ShieldQuestion, CalendarPlus, HandCoins } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Dua } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import DuaCategoryCard from '@/components/duas/dua-category-card';
 
-const categoryIcons: { [key: string]: React.ReactNode } = {
-    "morning": <Sun className="h-6 w-6"/>,
-    "evening": <Moon className="h-6 w-6"/>,
-    "sleep": <Bed className="h-6 w-6"/>,
-    "sickness": <Shield className="h-6 w-6"/>,
-    "protection": <Shield className="h-6 w-6"/>,
-    "family": <Home className="h-6 w-6"/>,
-    "gratitude": <Coffee className="h-6 w-6"/>,
-    "forgiveness": <Shield className="h-6 w-6"/>,
-    "knowledge": <BookOpen className="h-6 w-6"/>,
-    "travel": <Plane className="h-6 w-6"/>,
-    "food": <Utensils className="h-6 w-6" />,
-    "general": <Star className="h-6 w-6"/>,
+// Helper function to format category keys into readable names
+const formatCategoryName = (key: string) => {
+  return key
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, char => char.toUpperCase());
 };
 
+const categoryIcons: { [key: string]: React.ReactNode } = {
+    "Core Tenets of Faith": <BookHeart className="h-6 w-6"/>,
+    "Daily Routines and Activities": <Sun className="h-6 w-6"/>,
+    "Salah (Prayer) and Worship": <User className="h-6 w-6"/>,
+    "Seeking Knowledge and Guidance": <ShieldQuestion className="h-6 w-6"/>,
+    "Social Interactions and Etiquette": <Coffee className="h-6 w-6"/>,
+    "Times of Difficulty, Distress, and Relief": <HeartPulse className="h-6 w-6"/>,
+    "Special Occasions and Events": <CalendarPlus className="h-6 w-6"/>,
+    "Seeking Protection": <Shield className="h-6 w-6"/>,
+    "Expressions of Gratitude and Praise": <Feather className="h-6 w-6"/>,
+    "Comprehensive and General Supplications": <Star className="h-6 w-6"/>,
+};
+
+
 function DuasPageContent() {
-  const [duas, setDuas] = useState<Dua[]>([]);
+  const [allDuaData, setAllDuaData] = useState<{ [key: string]: Dua[] }>({});
   const [isLoading, setIsLoading] = useState(true);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -35,13 +41,12 @@ function DuasPageContent() {
   useEffect(() => {
     async function fetchDuas() {
       try {
-        // Fetch the master list of all duas
-        const response = await fetch('/data/duas/_duas.json');
+        const response = await fetch('/data/duas.json');
         if (!response.ok) {
-          throw new Error('Failed to fetch master duas list');
+          throw new Error('Failed to fetch duas list');
         }
         const data = await response.json();
-        setDuas(data);
+        setAllDuaData(data);
       } catch (error) {
         console.error(error);
       } finally {
@@ -58,29 +63,14 @@ function DuasPageContent() {
 
   const allCategories = useMemo(() => {
     if (isLoading) return [];
-    const categories = new Set<string>();
-    duas.forEach(dua => {
-      dua.categories.forEach(cat => categories.add(cat));
-    });
-    
-    // Define a preferred order
-    const preferredOrder = ['morning', 'evening', 'family', 'knowledge', 'protection', 'travel', 'food', 'sleep', 'sickness', 'gratitude', 'forgiveness', 'general'];
-    
-    return Array.from(categories).sort((a, b) => {
-        const indexA = preferredOrder.indexOf(a);
-        const indexB = preferredOrder.indexOf(b);
-        if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-        if (indexA !== -1) return -1;
-        if (indexB !== -1) return 1;
-        return a.localeCompare(b);
-    });
-  }, [duas, isLoading]);
+    return Object.keys(allDuaData);
+  }, [allDuaData, isLoading]);
 
 
   const filteredCategories = useMemo(() => {
     if (!debouncedSearchQuery) return allCategories;
     const lowercasedQuery = debouncedSearchQuery.toLowerCase();
-    return allCategories.filter(category => category.toLowerCase().includes(lowercasedQuery));
+    return allCategories.filter(category => formatCategoryName(category).toLowerCase().includes(lowercasedQuery));
   }, [debouncedSearchQuery, allCategories]);
 
   const favoriteDuasCount = favorites.length;
@@ -133,12 +123,12 @@ function DuasPageContent() {
             />
           )}
 
-          {filteredCategories.map(category => (
+          {filteredCategories.map(categoryKey => (
             <DuaCategoryCard
-                key={category}
-                category={category}
-                icon={categoryIcons[category] || <Star className="h-6 w-6"/>}
-                duaCount={duas.filter(d => d.categories.includes(category)).length}
+                key={categoryKey}
+                category={formatCategoryName(categoryKey)}
+                icon={categoryIcons[formatCategoryName(categoryKey)] || <Star className="h-6 w-6"/>}
+                duaCount={allDuaData[categoryKey].length}
             />
           ))}
         </div>

@@ -14,8 +14,9 @@ interface DuaCategoryCardProps {
 }
 
 export default function DuaCategoryCard({ category, icon, duaCount, isFavoriteCard = false }: DuaCategoryCardProps) {
+    const categorySlug = category.toLowerCase().replace(/\s+/g, '-');
     return (
-        <Link href={`/duas/${category.toLowerCase()}`} className="focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-lg block">
+        <Link href={`/duas/${categorySlug}`} className="focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-lg block">
             <Card className={cn(
                 "h-full hover:shadow-lg transition-all duration-300 group hover:border-primary/50",
                 isFavoriteCard && "bg-gradient-to-br from-yellow-100 to-amber-200 dark:from-yellow-800/20 dark:to-amber-900/20 border-amber-300/50"

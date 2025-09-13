@@ -12,11 +12,17 @@ import { DuaDetailModal } from '@/components/duas/dua-detail-modal';
 import type { Dua } from '@/lib/types';
 import Fuse from 'fuse.js';
 import { useDebounce } from '@/hooks/use-debounce';
-import Highlighter from "react-highlight-words";
+
+// Helper function to format category keys into readable names
+const formatCategoryName = (key: string) => {
+  return key
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, char => char.toUpperCase());
+};
 
 
 function DuaCategoryPageContent() {
-  const [allDuas, setAllDuas] = useState<Dua[]>([]);
+  const [allDuaData, setAllDuaData] = useState<{ [key: string]: Dua[] }>({});
   const [categoryDuas, setCategoryDuas] = useState<Dua[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,42 +33,44 @@ function DuaCategoryPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const params = useParams();
-  const category = decodeURIComponent(params.category as string).toLowerCase();
+  const categoryUrlSlug = decodeURIComponent(params.category as string);
+  const categoryName = formatCategoryName(categoryUrlSlug.replace(/-/g, ' '));
+
 
   useEffect(() => {
     async function fetchDuas() {
       setIsLoading(true);
       try {
-        let data: Dua[];
-        if (category === 'favorites') {
-          // Fetch all duas to filter by favorites
-          const response = await fetch('/data/duas/_duas.json');
-          if (!response.ok) throw new Error('Failed to fetch master duas list for favorites');
-          data = await response.json();
-          setAllDuas(data);
+        const response = await fetch('/data/duas.json');
+        if (!response.ok) throw new Error('Failed to fetch duas data');
+        const data = await response.json();
+        setAllDuaData(data);
+        
+        let duasForCategory: Dua[] = [];
+        if (categoryUrlSlug === 'favorites') {
+            const storedFavorites = JSON.parse(localStorage.getItem('dua-favorites') || '[]');
+            const allDuas = Object.values(data).flat();
+            duasForCategory = allDuas.filter(dua => storedFavorites.includes(dua.id));
         } else {
-          // Fetch duas for a specific category
-          const response = await fetch(`/data/duas/${category}.json`);
-           if (!response.ok) {
-             console.error(`Dua list for category "${category}" not found. Falling back to all duas.`);
-             const fallbackResponse = await fetch('/data/duas/_duas.json');
-             if(!fallbackResponse.ok) throw new Error('Failed to fetch master duas list as fallback');
-             data = (await fallbackResponse.json()).filter((d:Dua) => d.categories.includes(category));
-           } else {
-             data = await response.json();
-           }
-          setAllDuas(data);
+            const categoryKey = Object.keys(data).find(k => formatCategoryName(k).toLowerCase() === categoryUrlSlug.replace(/-/g, ' '));
+            if (categoryKey) {
+                 duasForCategory = data[categoryKey];
+            } else {
+                 console.error(`Dua list for category "${categoryUrlSlug}" not found.`);
+            }
         }
+        setCategoryDuas(duasForCategory);
         
         const duaId = searchParams.get('id');
         if (duaId) {
-            const duaToOpen = data.find((d: Dua) => d.id === duaId);
+            const allDuas = Object.values(data).flat();
+            const duaToOpen = allDuas.find((d: Dua) => d.id === duaId);
             if (duaToOpen) setSelectedDua(duaToOpen);
         }
 
       } catch (error) {
         console.error(error);
-        setAllDuas([]); // Set to empty array on error
+        setCategoryDuas([]);
       } finally {
         setIsLoading(false);
       }
@@ -73,39 +81,36 @@ function DuaCategoryPageContent() {
     if (storedFavorites) {
       setFavorites(JSON.parse(storedFavorites));
     }
-  }, [category, searchParams]);
+  }, [categoryUrlSlug, searchParams]);
 
-  useEffect(() => {
-    if (isLoading) return;
-    if (category === 'favorites') {
-        setCategoryDuas(allDuas.filter(dua => favorites.includes(dua.id)));
-    } else {
-        setCategoryDuas(allDuas);
-    }
-  }, [allDuas, category, favorites, isLoading]);
 
   const handleSelectDua = (dua: Dua) => {
     setSelectedDua(dua);
     const params = new URLSearchParams(searchParams.toString());
     params.set('id', dua.id);
-    router.replace(`/duas/${category}?${params.toString()}`, { scroll: false });
+    const categorySlug = dua.categories[0] || 'general';
+    router.replace(`/duas/${categorySlug}?${params.toString()}`, { scroll: false });
   }
 
   const handleCloseModal = () => {
     setSelectedDua(null);
     const params = new URLSearchParams(searchParams.toString());
     params.delete('id');
-    router.replace(`/duas/${category}?${params.toString()}`, { scroll: false });
+    router.replace(`/duas/${categoryUrlSlug}?${params.toString()}`, { scroll: false });
   }
 
   const handleToggleFavorite = (duaId: string) => {
-    setFavorites(prev => {
-      const newFavorites = prev.includes(duaId)
-        ? prev.filter(id => id !== duaId)
-        : [...prev, duaId];
-      localStorage.setItem('dua-favorites', JSON.stringify(newFavorites));
-      return newFavorites;
-    });
+    const newFavorites = favorites.includes(duaId)
+      ? favorites.filter(id => id !== duaId)
+      : [...favorites, duaId];
+    setFavorites(newFavorites);
+    localStorage.setItem('dua-favorites', JSON.stringify(newFavorites));
+    
+    // If we are in the favorites category, update the list immediately
+    if (categoryUrlSlug === 'favorites') {
+        const allDuas = Object.values(allDuaData).flat();
+        setCategoryDuas(allDuas.filter(dua => newFavorites.includes(dua.id)));
+    }
   };
 
   const fuse = useMemo(() => {
@@ -157,7 +162,7 @@ function DuaCategoryPageContent() {
               <ChevronLeft />
             </Button>
           </Link>
-          <h1 className="text-xl font-bold text-foreground capitalize">{category}</h1>
+          <h1 className="text-xl font-bold text-foreground capitalize">{categoryName}</h1>
         </div>
       </header>
       
@@ -168,7 +173,7 @@ function DuaCategoryPageContent() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               id="search-duas"
-              placeholder={`Search in ${category}...`}
+              placeholder={`Search in ${categoryName}...`}
               className="pl-10 h-12 text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -204,7 +209,7 @@ function DuaCategoryPageContent() {
                         <p className="text-lg">No duas found for "{searchQuery}".</p>
                         <p>Try searching for something else in this category.</p>
                     </>
-                 ) : category === 'favorites' ? (
+                 ) : categoryUrlSlug === 'favorites' ? (
                      <>
                         <p className="text-lg">You haven't favorited any duas yet.</p>
                         <p>Tap the heart icon on any dua to save it here.</p>
