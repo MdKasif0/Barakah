@@ -190,16 +190,17 @@ const prayerIcons: { [key in Exclude<PrayerName, 'Sunrise'>]: React.ReactNode } 
   Isha: <MoonStar className="h-6 w-6" />,
 };
 
-const NamazTimingsCard = () => {
+const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: (isOpen: boolean) => void }) => {
     const { settings, updateSettings, isLoaded } = useSettings();
     const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
+    const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
     
     const prayerCardColors = [
-        "bg-blue-200/50",
-        "bg-orange-200/50",
-        "bg-teal-200/50",
-        "bg-red-200/50",
-        "bg-indigo-200/50",
+        "bg-blue-100 dark:bg-blue-900/50",
+        "bg-orange-100 dark:bg-orange-900/50",
+        "bg-teal-100 dark:bg-teal-900/50",
+        "bg-red-100 dark:bg-red-900/50",
+        "bg-indigo-100 dark:bg-indigo-900/50",
     ];
 
     useEffect(() => {
@@ -207,6 +208,10 @@ const NamazTimingsCard = () => {
             const times = getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
             setPrayerTimes(times);
         }
+        setCurrentDate({
+            islamic: getHijriDate(new Date()),
+            gregorian: format(new Date(), "EEEE, MMMM d, yyyy"),
+        });
     }, [isLoaded, settings.location, settings.calculationMethod]);
 
      const handleNotificationChange = (prayer: string, checked: boolean) => {
@@ -222,7 +227,7 @@ const NamazTimingsCard = () => {
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border border-border/10 bg-orange-100/50 p-4 shadow-lg backdrop-blur-sm text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-card p-4 shadow-lg text-foreground">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -230,8 +235,16 @@ const NamazTimingsCard = () => {
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="text-center pt-4">
-                <h3 className="text-2xl font-bold">Namaz Timings</h3>
-                {settings.location && <p className="text-sm text-foreground/80">{settings.location.city}</p>}
+                <div className="flex justify-center items-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4" />
+                    {settings.location ? (
+                        <span>{settings.location.city}</span>
+                    ) : (
+                        <Button variant="link" className="p-0 h-auto text-sm" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                    )}
+                </div>
+                <h3 className="text-2xl font-bold mt-1">Namaz Timings</h3>
+                {currentDate && <p className="text-sm text-muted-foreground">{currentDate.gregorian} | {currentDate.islamic}</p>}
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
@@ -252,11 +265,11 @@ const NamazTimingsCard = () => {
                         </div>
                     )
                 }) : Array.from({length: 5}).map((_, i) => (
-                    <div key={i} className="p-2 rounded-lg bg-black/10 flex flex-col items-center gap-2">
-                        <Skeleton className="h-6 w-6 rounded-full bg-black/20"/>
-                        <Skeleton className="h-5 w-12 bg-black/20"/>
-                        <Skeleton className="h-4 w-10 bg-black/20"/>
-                        <Skeleton className="h-6 w-11 rounded-full bg-black/20"/>
+                    <div key={i} className={cn("p-2 rounded-lg flex flex-col items-center gap-2", prayerCardColors[i % prayerCardColors.length])}>
+                        <Skeleton className="h-6 w-6 rounded-full bg-foreground/10"/>
+                        <Skeleton className="h-5 w-12 bg-foreground/10"/>
+                        <Skeleton className="h-4 w-10 bg-foreground/10"/>
+                        <Skeleton className="h-6 w-11 rounded-full bg-foreground/10"/>
                     </div>
                 ))}
             </div>
@@ -592,7 +605,7 @@ export default function PrayerDashboard() {
           </div>
         </div>
 
-        <NamazTimingsCard />
+        <NamazTimingsCard setIsLocationModalOpen={setIsLocationModalOpen} />
 
         {/* Learning Access */}
         <div className="mt-8">
@@ -715,3 +728,5 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
