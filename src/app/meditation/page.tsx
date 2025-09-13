@@ -43,6 +43,7 @@ export default function MeditationPage() {
   const startSoundRef = useRef<HTMLAudioElement>(null);
   const endSoundRef = useRef<HTMLAudioElement>(null);
   const ambientSoundRef = useRef<HTMLAudioElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
 
   // Load saved settings from local storage
@@ -132,6 +133,9 @@ export default function MeditationPage() {
       ambientSoundRef.current.pause();
       ambientSoundRef.current.currentTime = 0;
     }
+    if (videoRef.current) {
+        videoRef.current.pause();
+    }
   }, [duration]);
   
   // Audio playback effect
@@ -181,8 +185,16 @@ export default function MeditationPage() {
   }, [isActive, timeLeft, duration, toast, isSoundEnabled, resetTimer]);
 
   const toggleTimer = () => {
-    if (!isActive && isSoundEnabled && startSoundRef.current) {
-      startSoundRef.current.play().catch(e => console.error("Start sound failed to play:", e));
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (!isActive) {
+      if (isSoundEnabled && startSoundRef.current) {
+        startSoundRef.current.play().catch(e => console.error("Start sound failed to play:", e));
+      }
+      video.play().catch(e => console.error("Video failed to play:", e));
+    } else {
+      video.pause();
     }
     setIsActive(prev => !prev);
   };
@@ -229,10 +241,7 @@ export default function MeditationPage() {
             ))}
         </div>
 
-        <div className={cn(
-            "relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80 transition-all duration-1000",
-            isActive && "animate-pulse"
-        )}>
+        <div className="relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80">
           <svg className="absolute w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
             <circle
               className="text-muted/20"
@@ -258,17 +267,48 @@ export default function MeditationPage() {
               style={{ transition: 'stroke-dashoffset 1s linear' }}
             />
           </svg>
-          <div className="z-10 text-center" role="timer" aria-live="polite">
-            <p className="text-6xl md:text-7xl font-mono font-bold text-primary tabular-nums">
-              {formatTime(timeLeft)}
-            </p>
-             <p className="text-muted-foreground text-sm mt-2">
-                Total: {formatTime(duration)}
-            </p>
+          
+          {/* Video Player */}
+          <video
+            ref={videoRef}
+            src="/videos/meditation-animation.mp4"
+            loop
+            muted
+            playsInline
+            className={cn(
+              'absolute rounded-full w-[calc(100%-16px)] h-[calc(100%-16px)] object-cover transition-opacity duration-1000',
+              isActive ? 'opacity-100' : 'opacity-0'
+            )}
+          />
+
+          {/* Timer inside circle */}
+          <div className={cn(
+            'absolute inset-0 flex flex-col items-center justify-center text-center z-10 transition-opacity duration-1000',
+            isActive ? 'opacity-0' : 'opacity-100'
+            )}>
+              <p className="text-6xl md:text-7xl font-mono font-bold text-primary tabular-nums">
+                {formatTime(timeLeft)}
+              </p>
+               <p className="text-muted-foreground text-sm mt-2">
+                  Total: {formatTime(duration)}
+              </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 mt-12">
+        {/* Timer below circle */}
+         <div className={cn(
+            'mt-6 flex flex-col items-center justify-center text-center transition-all duration-1000',
+            isActive ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
+         )}>
+             <p className="text-5xl md:text-6xl font-mono font-bold text-primary tabular-nums">
+                {formatTime(timeLeft)}
+            </p>
+            <p className="text-muted-foreground text-sm mt-2">
+                Total: {formatTime(duration)}
+            </p>
+         </div>
+
+        <div className="flex items-center gap-4 mt-8">
           <Button
             size="lg"
             onClick={toggleTimer}
