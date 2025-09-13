@@ -227,7 +227,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl bg-card p-4 shadow-lg text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl bg-orange-100/50 p-4 shadow-lg text-black">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -235,34 +235,41 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="text-center pt-4">
-                <div className="flex justify-center items-center gap-2 text-sm text-foreground/80">
+                <div className="flex justify-center items-center gap-2 text-sm text-black/80">
                     <MapPin className="h-4 w-4" />
                     {settings.location ? (
                         <span>{settings.location.city}</span>
                     ) : (
-                        <Button variant="link" className="p-0 h-auto text-sm text-foreground/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                        <Button variant="link" className="p-0 h-auto text-sm text-black/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
                     )}
                 </div>
-                <h3 className="text-2xl font-bold mt-1 text-foreground">Namaz Timings</h3>
-                {currentDate && <p className="text-sm text-foreground/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
+                <h3 className="text-2xl font-bold mt-1 text-black">Namaz Timings</h3>
+                {currentDate && <p className="text-sm text-black/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
                     const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
                     return (
                         <div key={prayer} className={cn("p-2 rounded-lg", prayerCardColors[index % prayerCardColors.length])}>
-                            <div className="flex justify-center text-foreground/90">
+                            <div className="flex justify-center text-black/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
-                            <p className="font-semibold mt-1 text-foreground">{prayer}</p>
-                            <p className="text-sm font-mono text-foreground/80">{prayerTimes[prayer]}</p>
+                            <p className="font-semibold mt-1 text-black">{prayer}</p>
+                            <p className="text-sm font-mono text-black/80">{prayerTimes[prayer]}</p>
+                            <Switch
+                                checked={settings.adhanAudio[prayerKey]}
+                                onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
+                                className="mt-2"
+                                aria-label={`${prayer} adhan audio toggle`}
+                            />
                         </div>
                     )
                 }) : Array.from({length: 5}).map((_, i) => (
                     <div key={i} className={cn("p-2 rounded-lg flex flex-col items-center gap-2", prayerCardColors[i % prayerCardColors.length])}>
-                        <Skeleton className="h-6 w-6 rounded-full bg-foreground/10"/>
-                        <Skeleton className="h-5 w-12 bg-foreground/10"/>
-                        <Skeleton className="h-4 w-10 bg-foreground/10"/>
+                        <Skeleton className="h-6 w-6 rounded-full bg-black/10"/>
+                        <Skeleton className="h-5 w-12 bg-black/10"/>
+                        <Skeleton className="h-4 w-10 bg-black/10"/>
+                        <Skeleton className="h-6 w-11 rounded-full bg-black/10 mt-2"/>
                     </div>
                 ))}
             </div>
@@ -726,5 +733,6 @@ export default function PrayerDashboard() {
     
 
     
+
 
 
