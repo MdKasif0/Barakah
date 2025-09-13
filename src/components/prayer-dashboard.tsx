@@ -196,11 +196,11 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
     
     const prayerCardColors = [
-        "bg-blue-100/50 dark:bg-blue-900/20",
-        "bg-orange-100/50 dark:bg-orange-900/20",
-        "bg-green-100/50 dark:bg-green-900/20",
-        "bg-purple-100/50 dark:bg-purple-900/20",
-        "bg-red-100/50 dark:bg-red-900/20",
+        "bg-blue-100/50 dark:bg-blue-900/20 border border-black/10 dark:border-white/10",
+        "bg-orange-100/50 dark:bg-orange-900/20 border border-black/10 dark:border-white/10",
+        "bg-green-100/50 dark:bg-green-900/20 border border-black/10 dark:border-white/10",
+        "bg-purple-100/50 dark:bg-purple-900/20 border border-black/10 dark:border-white/10",
+        "bg-red-100/50 dark:bg-red-900/20 border border-black/10 dark:border-white/10",
     ];
 
     useEffect(() => {
@@ -256,12 +256,6 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                             </div>
                             <p className="font-semibold mt-1 text-black">{prayer}</p>
                             <p className="text-sm font-mono text-black/80">{prayerTimes[prayer]}</p>
-                            <Switch
-                                checked={settings.adhanAudio[prayerKey]}
-                                onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
-                                className="mt-2"
-                                aria-label={`${prayer} adhan audio toggle`}
-                            />
                         </div>
                     )
                 }) : Array.from({length: 5}).map((_, i) => (
@@ -671,6 +665,17 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
+             <Link href="/duas">
+                <Card className="bg-emerald-100/50 border-emerald-200/80">
+                <CardContent className="p-4 relative h-32">
+                    <h4 className="font-semibold">Duas</h4>
+                    <p className="text-sm text-foreground/70">Collection of supplications</p>
+                    <div className="absolute bottom-2 right-2 w-[70px] h-[70px]">
+                        {allFeatures.find(f => f.id === 'duas')?.icon}
+                    </div>
+                </CardContent>
+                </Card>
+            </Link>
           </div>
         </div>
       </div>
@@ -733,6 +738,7 @@ export default function PrayerDashboard() {
     
 
     
+
 
 
 
