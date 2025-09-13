@@ -162,7 +162,22 @@ export default function MeditationPage() {
       setIsActive(false);
 
       if (isSoundEnabled && endSoundRef.current) {
-        endSoundRef.current.play().catch(e => console.error("End sound failed to play:", e));
+        const playEndSoundTwice = () => {
+          const sound = endSoundRef.current;
+          if (!sound) return;
+          
+          sound.play().catch(e => console.error("End sound failed to play:", e));
+          
+          const handleFirstPlayEnd = () => {
+              setTimeout(() => {
+                  sound.play().catch(e => console.error("End sound (2nd) failed to play:", e));
+              }, 200); // 200ms delay before second play
+              sound.removeEventListener('ended', handleFirstPlayEnd);
+          };
+          
+          sound.addEventListener('ended', handleFirstPlayEnd);
+        };
+        playEndSoundTwice();
       }
       
       toast({
@@ -431,3 +446,4 @@ export default function MeditationPage() {
 }
 
     
+
