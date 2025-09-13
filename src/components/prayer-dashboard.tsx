@@ -196,11 +196,11 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
     
     const prayerCardColors = [
-        "bg-blue-100 dark:bg-blue-900/50",
-        "bg-orange-100 dark:bg-orange-900/50",
-        "bg-teal-100 dark:bg-teal-900/50",
-        "bg-red-100 dark:bg-red-900/50",
-        "bg-indigo-100 dark:bg-indigo-900/50",
+        "bg-blue-100/50 dark:bg-blue-900/50",
+        "bg-orange-100/50 dark:bg-orange-900/50",
+        "bg-green-100/50 dark:bg-green-900/50",
+        "bg-purple-100/50 dark:bg-purple-900/50",
+        "bg-red-100/50 dark:bg-red-900/50",
     ];
 
     useEffect(() => {
@@ -227,7 +227,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-orange-100/50 p-4 shadow-lg text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-card p-4 shadow-lg text-foreground">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -730,4 +730,6 @@ export default function PrayerDashboard() {
 }
 
     
+    
+
     
