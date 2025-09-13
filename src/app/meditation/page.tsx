@@ -268,7 +268,6 @@ export default function MeditationPage() {
             />
           </svg>
           
-          {/* Video Player */}
           <video
             ref={videoRef}
             src="/videos/meditation-animation.mp4"
@@ -281,7 +280,6 @@ export default function MeditationPage() {
             )}
           />
 
-          {/* Timer inside circle */}
           <div className={cn(
             'absolute inset-0 flex flex-col items-center justify-center text-center z-10 transition-opacity duration-1000',
             isActive ? 'opacity-0' : 'opacity-100'
@@ -295,7 +293,6 @@ export default function MeditationPage() {
           </div>
         </div>
 
-        {/* Timer below circle */}
          <div className={cn(
             'mt-6 flex flex-col items-center justify-center text-center transition-all duration-1000',
             isActive ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
