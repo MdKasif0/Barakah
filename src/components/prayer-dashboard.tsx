@@ -196,11 +196,11 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
     
     const prayerCardColors = [
-        "bg-blue-100/50 dark:bg-blue-900/50",
-        "bg-orange-100/50 dark:bg-orange-900/50",
-        "bg-green-100/50 dark:bg-green-900/50",
-        "bg-purple-100/50 dark:bg-purple-900/50",
-        "bg-red-100/50 dark:bg-red-900/50",
+        "bg-blue-100/50 dark:bg-blue-900/20",
+        "bg-orange-100/50 dark:bg-orange-900/20",
+        "bg-green-100/50 dark:bg-green-900/20",
+        "bg-purple-100/50 dark:bg-purple-900/20",
+        "bg-red-100/50 dark:bg-red-900/20",
     ];
 
     useEffect(() => {
@@ -227,7 +227,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-card p-4 shadow-lg text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/10 p-4 shadow-lg backdrop-blur-sm text-white">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -235,16 +235,16 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="text-center pt-4">
-                <div className="flex justify-center items-center gap-2 text-sm text-muted-foreground">
+                <div className="flex justify-center items-center gap-2 text-sm text-white/80">
                     <MapPin className="h-4 w-4" />
                     {settings.location ? (
                         <span>{settings.location.city}</span>
                     ) : (
-                        <Button variant="link" className="p-0 h-auto text-sm" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                        <Button variant="link" className="p-0 h-auto text-sm text-white/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
                     )}
                 </div>
                 <h3 className="text-2xl font-bold mt-1">Namaz Timings</h3>
-                {currentDate && <p className="text-sm text-muted-foreground">{currentDate.gregorian} | {currentDate.islamic}</p>}
+                {currentDate && <p className="text-sm text-white/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
@@ -254,8 +254,8 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                             <div className="flex justify-center text-foreground/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
-                            <p className="font-semibold mt-1">{prayer}</p>
-                            <p className="text-sm font-mono">{prayerTimes[prayer]}</p>
+                            <p className="font-semibold mt-1 text-foreground">{prayer}</p>
+                            <p className="text-sm font-mono text-foreground/80">{prayerTimes[prayer]}</p>
                             <Switch 
                                 checked={settings.adhanAudio[prayerKey]}
                                 onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
