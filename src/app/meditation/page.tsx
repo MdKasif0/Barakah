@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Play, Pause, RotateCcw, Settings, Volume2, VolumeX, Music } from 'lucide-react';
+import { ChevronLeft, Play, Pause, RotateCcw, Settings, Volume2, VolumeX, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -231,7 +231,7 @@ export default function MeditationPage() {
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon" aria-label="Go back to Home">
-            <ArrowLeft />
+            <ChevronLeft />
           </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Meditation</h1>
@@ -444,6 +444,3 @@ export default function MeditationPage() {
     </div>
   );
 }
-
-    
-

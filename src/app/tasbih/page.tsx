@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, RotateCcw, Target, X, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, RotateCcw, Target, X, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -154,7 +154,7 @@ export default function TasbihPage() {
       <header className="container mx-auto p-4 flex items-center justify-between">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon" aria-label="Go back to Home">
-            <ArrowLeft />
+            <ChevronLeft />
           </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Tasbih</h1>

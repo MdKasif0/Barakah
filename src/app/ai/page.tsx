@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Send, CornerDownLeft, RefreshCcw } from 'lucide-react';
+import { ChevronLeft, Send, CornerDownLeft, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -98,7 +98,7 @@ export default function AiPage() {
       <header className="container mx-auto p-4 flex items-center gap-4 border-b">
         <Link href="/" passHref>
           <Button variant="ghost" size="icon" aria-label="Go back to Home">
-            <ArrowLeft />
+            <ChevronLeft />
           </Button>
         </Link>
         <div className='flex items-center gap-3'>

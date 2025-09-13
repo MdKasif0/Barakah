@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Pencil, CheckCircle2 } from 'lucide-react';
+import { ChevronLeft, Pencil, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo } from 'react';
 import { useSettings } from '@/hooks/use-settings';
@@ -204,7 +204,7 @@ export default function FeaturesPage() {
             <div className="flex items-center gap-4">
               <Link href="/" passHref>
                 <Button variant="ghost" size="icon">
-                  <ArrowLeft />
+                  <ChevronLeft />
                 </Button>
               </Link>
               <h1 className="text-xl font-bold text-foreground">All Features</h1>

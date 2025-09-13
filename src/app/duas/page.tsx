@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane } from 'lucide-react';
+import { ChevronLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Dua } from '@/lib/types';
@@ -95,7 +95,7 @@ function DuasPageContent() {
         <div className="flex items-center gap-4">
           <Link href="/" passHref>
             <Button variant="ghost" size="icon" aria-label="Go back to Home">
-              <ArrowLeft />
+              <ChevronLeft />
             </Button>
           </Link>
           <h1 className="text-xl font-bold text-foreground">Duas</h1>

@@ -4,7 +4,7 @@
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Search, X } from 'lucide-react';
+import { ChevronLeft, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DuaCard } from '@/components/duas/dua-card';
@@ -154,7 +154,7 @@ function DuaCategoryPageContent() {
         <div className="flex items-center gap-4">
           <Link href="/duas" passHref>
             <Button variant="ghost" size="icon" aria-label="Back to categories">
-              <ArrowLeft />
+              <ChevronLeft />
             </Button>
           </Link>
           <h1 className="text-xl font-bold text-foreground capitalize">{category}</h1>

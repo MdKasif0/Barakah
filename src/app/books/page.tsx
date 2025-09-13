@@ -1,6 +1,6 @@
 
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function BooksPage() {
@@ -9,7 +9,7 @@ export default function BooksPage() {
        <header className="container mx-auto p-4 flex items-center gap-4">
         <Link href="/" passHref>
             <Button variant="ghost" size="icon">
-                <ArrowLeft />
+                <ChevronLeft />
             </Button>
         </Link>
         <h1 className="text-xl font-bold text-foreground">Books</h1>
