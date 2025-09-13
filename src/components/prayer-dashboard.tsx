@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSettings } from "@/hooks/use-settings";
 import { getPrayerTimes, getNextPrayer } from "@/lib/prayer-times";
-import type { PrayerTimes } from "@/lib/types";
+import type { PrayerTimes, PrayerName } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,11 @@ import {
   LocateFixed,
   MapPin,
   BookOpen,
+  Sun,
+  CloudSun,
+  Sunset,
+  MoonStar,
+  Cloudy,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
@@ -32,6 +37,7 @@ import {
 import { Label } from "./ui/label";
 import { getHijriDate } from "@/lib/hijri-date";
 import { cn } from "@/lib/utils";
+import { Switch } from "./ui/switch";
 
 type Location = {
   latitude: number;
@@ -174,6 +180,82 @@ const FeatureButton = ({
     <span className="text-sm font-medium text-foreground/80 truncate w-full">{label}</span>
   </Link>
 );
+
+
+const prayerIcons: { [key in Exclude<PrayerName, 'Sunrise'>]: React.ReactNode } = {
+  Fajr: <Sun className="h-6 w-6" />,
+  Dhuhr: <CloudSun className="h-6 w-6" />,
+  Asr: <Cloudy className="h-6 w-6" />,
+  Maghrib: <Sunset className="h-6 w-6" />,
+  Isha: <MoonStar className="h-6 w-6" />,
+};
+
+const NamazTimingsCard = () => {
+    const { settings, updateSettings, isLoaded } = useSettings();
+    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
+
+    useEffect(() => {
+        if (isLoaded && settings.location) {
+            const times = getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
+            setPrayerTimes(times);
+        }
+    }, [isLoaded, settings.location, settings.calculationMethod]);
+
+     const handleNotificationChange = (prayer: string, checked: boolean) => {
+        const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
+        updateSettings({
+        adhanAudio: {
+            ...settings.adhanAudio,
+            [prayerKey]: checked,
+        },
+        });
+    };
+
+    const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
+
+    return (
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-border/10 bg-emerald-900/20 dark:bg-emerald-800/20 p-4 shadow-lg backdrop-blur-sm text-white">
+            <div className="absolute top-0 left-4 w-16 h-24">
+                <Image src="/lamp.png" alt="lamp" width={64} height={96} />
+            </div>
+            <div className="absolute top-0 right-4 w-16 h-24">
+                <Image src="/lamp.png" alt="lamp" width={64} height={96} />
+            </div>
+            <div className="text-center pt-4">
+                <h3 className="text-2xl font-bold">Namaz Timings</h3>
+                {settings.location && <p className="text-sm text-white/80">{settings.location.city}</p>}
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
+                {isLoaded && prayerTimes ? prayerEntries.map(prayer => {
+                    const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
+                    return (
+                        <div key={prayer} className="p-2 rounded-lg bg-black/10">
+                            <div className="flex justify-center text-white/90">
+                                {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
+                            </div>
+                            <p className="font-semibold mt-1">{prayer}</p>
+                            <p className="text-sm font-mono">{prayerTimes[prayer]}</p>
+                            <Switch 
+                                checked={settings.adhanAudio[prayerKey]}
+                                onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
+                                className="mt-2"
+                                aria-label={`Toggle adhan for ${prayer}`}
+                            />
+                        </div>
+                    )
+                }) : Array.from({length: 5}).map((_, i) => (
+                    <div key={i} className="p-2 rounded-lg bg-black/10 flex flex-col items-center gap-2">
+                        <Skeleton className="h-6 w-6 rounded-full bg-white/20"/>
+                        <Skeleton className="h-5 w-12 bg-white/20"/>
+                        <Skeleton className="h-4 w-10 bg-white/20"/>
+                        <Skeleton className="h-6 w-11 rounded-full bg-white/20"/>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
 
 
 export default function PrayerDashboard() {
@@ -501,6 +583,8 @@ export default function PrayerDashboard() {
             </div>
           </div>
         </div>
+
+        <NamazTimingsCard />
 
         {/* Learning Access */}
         <div className="mt-8">
