@@ -218,54 +218,38 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl p-4 shadow-lg text-foreground dark:text-white">
-            <Image
-                src="/namaz-timing-backgroung.png"
-                alt="Namaz timing background"
-                layout="fill"
-                objectFit="cover"
-                className="z-0"
-            />
-            <div className="absolute inset-0 bg-black/30 z-0" />
-            <div className="relative z-10">
-                <div className="absolute top-0 left-0 w-16 h-24">
-                    <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
+        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm dark:border-white/10 dark:bg-white/10">
+            <div className="text-center">
+                <div className="flex justify-center items-center gap-2 text-sm text-foreground/80 dark:text-foreground/80">
+                    <MapPin className="h-4 w-4" />
+                    {settings.location ? (
+                        <span>{settings.location.city}</span>
+                    ) : (
+                        <Button variant="link" className="p-0 h-auto text-sm text-foreground/90 dark:text-foreground/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                    )}
                 </div>
-                <div className="absolute top-0 right-0 w-16 h-24">
-                    <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
-                </div>
-                <div className="text-center pt-4">
-                    <div className="flex justify-center items-center gap-2 text-sm text-foreground/80 dark:text-white/80">
-                        <MapPin className="h-4 w-4" />
-                        {settings.location ? (
-                            <span>{settings.location.city}</span>
-                        ) : (
-                            <Button variant="link" className="p-0 h-auto text-sm text-foreground/90 dark:text-white/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
-                        )}
-                    </div>
-                    <h3 className="text-2xl font-bold mt-1 text-foreground dark:text-white">Namaz Timings</h3>
-                    {currentDate && <p className="text-sm text-foreground/80 dark:text-white/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
-                </div>
-                <div className="mt-4 -mx-2 px-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex gap-2 text-center" style={{minWidth: 'max-content'}}>
-                        {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
-                            return (
-                                <div key={prayer} className={cn("p-2 rounded-lg w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0 text-foreground", prayerCardColors[index % prayerCardColors.length])}>
-                                    <div className="flex justify-center">
-                                        {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
-                                    </div>
-                                    <p className="font-semibold mt-1">{prayer}</p>
-                                    <p className="text-sm font-mono">{prayerTimes[prayer]}</p>
+                <h3 className="text-2xl font-bold mt-1 text-foreground dark:text-foreground">Namaz Timings</h3>
+                {currentDate && <p className="text-sm text-foreground/80 dark:text-foreground/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
+            </div>
+            <div className="mt-4 -mx-2 px-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
+                <div className="flex gap-2 text-center" style={{minWidth: 'max-content'}}>
+                    {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
+                        return (
+                            <div key={prayer} className={cn("p-2 rounded-lg w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0 text-foreground", prayerCardColors[index % prayerCardColors.length])}>
+                                <div className="flex justify-center">
+                                    {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                                 </div>
-                            )
-                        }) : Array.from({length: 5}).map((_, i) => (
-                            <div key={i} className={cn("p-2 rounded-lg flex flex-col items-center gap-2 w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0", prayerCardColors[i % prayerCardColors.length])}>
-                                <Skeleton className="h-6 w-6 rounded-full bg-black/20 dark:bg-white/20"/>
-                                <Skeleton className="h-5 w-12 bg-black/20 dark:bg-white/20"/>
-                                <Skeleton className="h-4 w-10 bg-black/20 dark:bg-white/20"/>
+                                <p className="font-semibold mt-1">{prayer}</p>
+                                <p className="text-sm font-mono">{prayerTimes[prayer]}</p>
                             </div>
-                        ))}
-                    </div>
+                        )
+                    }) : Array.from({length: 5}).map((_, i) => (
+                        <div key={i} className={cn("p-2 rounded-lg flex flex-col items-center gap-2 w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0", prayerCardColors[i % prayerCardColors.length])}>
+                            <Skeleton className="h-6 w-6 rounded-full bg-black/20 dark:bg-white/20"/>
+                            <Skeleton className="h-5 w-12 bg-black/20 dark:bg-white/20"/>
+                            <Skeleton className="h-4 w-10 bg-black/20 dark:bg-white/20"/>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>
@@ -739,6 +723,7 @@ export default function PrayerDashboard() {
     
 
     
+
 
 
 
