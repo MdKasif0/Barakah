@@ -193,6 +193,14 @@ const prayerIcons: { [key in Exclude<PrayerName, 'Sunrise'>]: React.ReactNode } 
 const NamazTimingsCard = () => {
     const { settings, updateSettings, isLoaded } = useSettings();
     const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
+    
+    const prayerCardColors = [
+        "bg-blue-900/30",
+        "bg-orange-900/30",
+        "bg-teal-900/30",
+        "bg-red-900/30",
+        "bg-indigo-900/30",
+    ];
 
     useEffect(() => {
         if (isLoaded && settings.location) {
@@ -226,10 +234,10 @@ const NamazTimingsCard = () => {
                 {settings.location && <p className="text-sm text-white/80">{settings.location.city}</p>}
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
-                {isLoaded && prayerTimes ? prayerEntries.map(prayer => {
+                {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
                     const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
                     return (
-                        <div key={prayer} className="p-2 rounded-lg bg-black/10">
+                        <div key={prayer} className={cn("p-2 rounded-lg", prayerCardColors[index % prayerCardColors.length])}>
                             <div className="flex justify-center text-white/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
