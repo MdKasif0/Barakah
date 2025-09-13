@@ -216,10 +216,10 @@ const NamazTimingsCard = () => {
     return (
         <div className="relative mt-6 overflow-hidden rounded-2xl border border-border/10 bg-emerald-900/20 dark:bg-emerald-800/20 p-4 shadow-lg backdrop-blur-sm text-white">
             <div className="absolute top-0 left-4 w-16 h-24">
-                <Image src="/lamp.png" alt="lamp" width={64} height={96} />
+                <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="absolute top-0 right-4 w-16 h-24">
-                <Image src="/lamp.png" alt="lamp" width={64} height={96} />
+                <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="text-center pt-4">
                 <h3 className="text-2xl font-bold">Namaz Timings</h3>
