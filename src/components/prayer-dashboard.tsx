@@ -250,7 +250,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
                     const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
                     return (
-                        <div key={prayer} className={cn("p-2 rounded-lg", prayerCardColors[index % prayerCardColors.length])}>
+                        <div key={prayer} className={cn("p-2 rounded-lg border border-black/10 dark:border-white/10", prayerCardColors[index % prayerCardColors.length])}>
                             <div className="flex justify-center text-foreground/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
@@ -733,3 +733,4 @@ export default function PrayerDashboard() {
     
 
     
+
