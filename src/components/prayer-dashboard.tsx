@@ -229,10 +229,10 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
 
     return (
         <div className="relative mt-6 overflow-hidden rounded-2xl bg-card dark:bg-white/10 p-4 shadow-lg text-foreground dark:text-white backdrop-blur-sm">
-            <div className="absolute top-0 left-4 w-16 h-24">
+            <div className="absolute top-0 left-0 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
-            <div className="absolute top-0 right-4 w-16 h-24">
+            <div className="absolute top-0 right-0 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
             <div className="text-center pt-4">
@@ -740,6 +740,7 @@ export default function PrayerDashboard() {
     
 
     
+
 
 
 
