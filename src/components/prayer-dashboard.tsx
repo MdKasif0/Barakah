@@ -227,7 +227,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-card p-4 shadow-lg text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border bg-orange-100/50 p-4 shadow-lg text-foreground">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -729,4 +729,5 @@ export default function PrayerDashboard() {
   );
 }
 
+    
     
