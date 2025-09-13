@@ -195,11 +195,11 @@ const NamazTimingsCard = () => {
     const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
     
     const prayerCardColors = [
-        "bg-blue-900/30",
-        "bg-orange-900/30",
-        "bg-teal-900/30",
-        "bg-red-900/30",
-        "bg-indigo-900/30",
+        "bg-blue-200/50",
+        "bg-orange-200/50",
+        "bg-teal-200/50",
+        "bg-red-200/50",
+        "bg-indigo-200/50",
     ];
 
     useEffect(() => {
@@ -222,7 +222,7 @@ const NamazTimingsCard = () => {
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border border-border/10 bg-emerald-900/20 dark:bg-emerald-800/20 p-4 shadow-lg backdrop-blur-sm text-white">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-border/10 bg-orange-100/50 p-4 shadow-lg backdrop-blur-sm text-foreground">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -231,14 +231,14 @@ const NamazTimingsCard = () => {
             </div>
             <div className="text-center pt-4">
                 <h3 className="text-2xl font-bold">Namaz Timings</h3>
-                {settings.location && <p className="text-sm text-white/80">{settings.location.city}</p>}
+                {settings.location && <p className="text-sm text-foreground/80">{settings.location.city}</p>}
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 text-center">
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
                     const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
                     return (
                         <div key={prayer} className={cn("p-2 rounded-lg", prayerCardColors[index % prayerCardColors.length])}>
-                            <div className="flex justify-center text-white/90">
+                            <div className="flex justify-center text-foreground/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
                             <p className="font-semibold mt-1">{prayer}</p>
@@ -253,10 +253,10 @@ const NamazTimingsCard = () => {
                     )
                 }) : Array.from({length: 5}).map((_, i) => (
                     <div key={i} className="p-2 rounded-lg bg-black/10 flex flex-col items-center gap-2">
-                        <Skeleton className="h-6 w-6 rounded-full bg-white/20"/>
-                        <Skeleton className="h-5 w-12 bg-white/20"/>
-                        <Skeleton className="h-4 w-10 bg-white/20"/>
-                        <Skeleton className="h-6 w-11 rounded-full bg-white/20"/>
+                        <Skeleton className="h-6 w-6 rounded-full bg-black/20"/>
+                        <Skeleton className="h-5 w-12 bg-black/20"/>
+                        <Skeleton className="h-4 w-10 bg-black/20"/>
+                        <Skeleton className="h-6 w-11 rounded-full bg-black/20"/>
                     </div>
                 ))}
             </div>
