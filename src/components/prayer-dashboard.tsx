@@ -227,7 +227,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-2xl border border-orange-200/80 bg-orange-100/50 p-4 shadow-lg text-foreground">
+        <div className="relative mt-6 overflow-hidden rounded-2xl bg-card p-4 shadow-lg text-foreground">
             <div className="absolute top-0 left-4 w-16 h-24">
                 <Image src="/decorative-lamps.png" alt="lamp" width={64} height={96} />
             </div>
@@ -250,18 +250,12 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                 {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
                     const prayerKey = prayer.toLowerCase() as keyof typeof settings.adhanAudio;
                     return (
-                        <div key={prayer} className={cn("p-2 rounded-lg border border-black/10 dark:border-white/10", prayerCardColors[index % prayerCardColors.length])}>
+                        <div key={prayer} className={cn("p-2 rounded-lg", prayerCardColors[index % prayerCardColors.length])}>
                             <div className="flex justify-center text-foreground/90">
                                 {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                             </div>
                             <p className="font-semibold mt-1 text-foreground">{prayer}</p>
                             <p className="text-sm font-mono text-foreground/80">{prayerTimes[prayer]}</p>
-                            <Switch 
-                                checked={settings.adhanAudio[prayerKey]}
-                                onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
-                                className="mt-2"
-                                aria-label={`Toggle adhan for ${prayer}`}
-                            />
                         </div>
                     )
                 }) : Array.from({length: 5}).map((_, i) => (
@@ -269,7 +263,6 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                         <Skeleton className="h-6 w-6 rounded-full bg-foreground/10"/>
                         <Skeleton className="h-5 w-12 bg-foreground/10"/>
                         <Skeleton className="h-4 w-10 bg-foreground/10"/>
-                        <Skeleton className="h-6 w-11 rounded-full bg-foreground/10"/>
                     </div>
                 ))}
             </div>
@@ -733,4 +726,5 @@ export default function PrayerDashboard() {
     
 
     
+
 
