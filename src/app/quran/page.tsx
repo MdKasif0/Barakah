@@ -1,90 +1,141 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
-import type { Surah, Ayah, SurahDetail } from '@/lib/types';
+import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
+import type { Surah } from '@/lib/types';
 import { Input } from '@/components/ui/input';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Search, X, BookOpen, AlertCircle } from 'lucide-react';
+import { Search, X, BookOpen, AlertCircle, ListFilter, ArrowDownUp, Check } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getSurahList, ApiResult } from '@/lib/quran-api';
+import { useDebounce } from '@/hooks/use-debounce';
+import ChapterCard from '@/components/quran/ChapterCard';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const API_BASE_URL = 'https://quranapi.pages.dev/api/';
 
-export default function QuranReader() {
-  const [search, setSearch] = useState('');
+function QuranReaderPage() {
   const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [surahDetails, setSurahDetails] = useState<{ [key: number]: SurahDetail }>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('number');
+
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
-    async function fetchSurahList() {
-      try {
-        const response = await fetch(`${API_BASE_URL}surah.json`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch Surah list');
+    const loadChapters = async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+            const onUpdate = (result: ApiResult<Surah[]>) => {
+                if (result.ok) {
+                    setSurahs(result.data);
+                    if (!result.isCached || result.isStale) {
+                       // Only turn off loading when we have fresh data or non-cached data
+                       setIsLoading(false);
+                    }
+                } else {
+                    // This path is not expected with the current API client structure
+                    throw new Error("Received an unexpected error structure.");
+                }
+            };
+
+            // Call getSurahList with the onUpdate callback
+            await getSurahList(onUpdate);
+            
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
+            setError(`Failed to fetch chapters. ${errorMessage}`);
+            setIsLoading(false);
         }
-        const data: Surah[] = await response.json();
-        setSurahs(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An unknown error occurred.');
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchSurahList();
+    };
+
+    loadChapters();
   }, []);
-
-  const handleSurahToggle = async (surahNumber: number) => {
-    // If details are already loaded, don't re-fetch
-    if (surahDetails[surahNumber]) {
-      return;
+  
+  const sortedAndFilteredSurahs = useMemo(() => {
+    let filtered = surahs;
+    
+    // Filtering logic
+    if (filter === 'meccan') {
+        filtered = surahs.filter(s => s.revelationType === 'Meccan');
+    } else if (filter === 'medinan') {
+        filtered = surahs.filter(s => s.revelationType === 'Medinan');
     }
 
-    try {
-      const response = await fetch(`${API_BASE_URL}${surahNumber}.json`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch details for Surah ${surahNumber}`);
-      }
-      const data: SurahDetail = await response.json();
-      setSurahDetails(prev => ({ ...prev, [surahNumber]: data }));
-    } catch (err) {
-      console.error(err);
-      // Optionally set an error state for this specific surah
+    if (debouncedSearchQuery) {
+        const lowercasedQuery = debouncedSearchQuery.toLowerCase();
+        filtered = filtered.filter(surah =>
+            surah.englishName.toLowerCase().includes(lowercasedQuery) ||
+            surah.name.toLowerCase().includes(lowercasedQuery) ||
+            surah.englishNameTranslation.toLowerCase().includes(lowercasedQuery) ||
+            String(surah.number).includes(lowercasedQuery)
+        );
     }
+
+    // Sorting logic
+    return [...filtered].sort((a, b) => {
+        switch (sort) {
+            case 'name':
+                return a.englishName.localeCompare(b.englishName);
+            case 'length':
+                return b.numberOfAyahs - a.numberOfAyahs;
+            case 'number':
+            default:
+                return a.number - b.number;
+        }
+    });
+  }, [surahs, filter, sort, debouncedSearchQuery]);
+
+  const parentVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
   };
 
-  const filteredSurahs = useMemo(() => {
-    const searchTerm = search.toLowerCase().trim();
-    if (!searchTerm) return surahs;
-    return surahs.filter(surah => 
-      surah.englishName.toLowerCase().includes(searchTerm) ||
-      surah.name.includes(searchTerm) ||
-      surah.englishNameTranslation.toLowerCase().includes(searchTerm) ||
-      String(surah.number).includes(searchTerm)
-    );
-  }, [search, surahs]);
+  const childVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 100,
+      },
+    },
+  };
 
-  if (isLoading) {
+
+  if (isLoading && surahs.length === 0) {
     return (
-      <div className="space-y-4 max-w-3xl mx-auto">
-        <header className="text-center mb-6">
-            <h1 className="text-4xl font-headline font-bold text-primary">Quran Reader</h1>
-            <p className="text-muted-foreground font-body">Read and search the Holy Quran</p>
-        </header>
-        <Skeleton className="h-10 w-full max-w-md mx-auto" />
-        <div className="space-y-2">
-          {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
+        <div className="container mx-auto p-4 pb-24 animate-fade-in">
+            <header className="text-center mb-6">
+                <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
+            </header>
+            <div className="max-w-xl mx-auto mb-8 space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...Array(12)].map((_, i) => (
+                    <Skeleton key={i} className="h-32 w-full rounded-lg" />
+                ))}
+            </div>
         </div>
-      </div>
     );
   }
 
@@ -92,12 +143,11 @@ export default function QuranReader() {
     return (
         <div className="container mx-auto p-4 pb-24 animate-fade-in">
             <header className="text-center mb-6">
-                <h1 className="text-4xl font-headline font-bold text-primary">Quran Reader</h1>
-                <p className="text-muted-foreground font-body">Read and search the Holy Quran</p>
+                 <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
             </header>
             <div className="text-center text-destructive-foreground bg-destructive/80 p-8 rounded-lg max-w-md mx-auto">
                 <AlertCircle className="mx-auto h-12 w-12" />
-                <h2 className="mt-4 text-2xl font-bold">Failed to Load Quran Data</h2>
+                <h2 className="mt-4 text-2xl font-bold">Failed to Load Chapters</h2>
                 <p className="mt-2">{error}</p>
                 <p className="mt-2 text-sm">Please check your internet connection and try again later.</p>
             </div>
@@ -108,76 +158,98 @@ export default function QuranReader() {
   return (
     <div className="container mx-auto p-4 pb-24 animate-fade-in">
       <header className="text-center mb-6">
-        <h1 className="text-4xl font-headline font-bold text-primary">Quran Reader</h1>
-        <p className="text-muted-foreground font-body">Read and search the Holy Quran</p>
+        <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
+        <p className="text-muted-foreground font-body">Browse, read, and search all 114 chapters.</p>
       </header>
-      <div className="space-y-4">
-        <div className="relative max-w-md mx-auto">
+      
+      <div className="max-w-xl mx-auto mb-8 sticky top-4 z-10 bg-background/80 backdrop-blur-md p-2 rounded-xl">
+        <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input 
-            placeholder="Search by Surah name, number, or translation..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
+            <Input
+              id="search-surahs"
+              placeholder="Search by name, number, or meaning..."
+              className="pl-10 h-12 text-base"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-live="polite"
             />
-            {search && (
-            <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setSearch('')}>
-                <X className="h-4 w-4" />
-            </Button>
+            {searchQuery && (
+              <Button variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')} aria-label="Clear search">
+                <X className="h-5 w-5" />
+              </Button>
             )}
         </div>
-        <Accordion type="single" collapsible className="w-full max-w-3xl mx-auto bg-card rounded-lg shadow">
-            {filteredSurahs.map((surah) => (
-            <AccordionItem key={surah.number} value={`item-${surah.number}`} className="border-b last:border-b-0">
-                <AccordionTrigger className="font-headline hover:no-underline p-4" onClick={() => handleSurahToggle(surah.number)}>
-                <div className="flex items-center justify-between w-full">
-                    <div className='flex items-center gap-4'>
-                        <span className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary font-bold">{surah.number}</span>
-                        <div>
-                            <p className="font-bold text-lg">{surah.englishName}</p>
-                            <p className="text-sm text-muted-foreground">{surah.englishNameTranslation}</p>
-                        </div>
-                    </div>
-                    <div className='text-right'>
-                        <p className="text-2xl font-arabic text-primary">{surah.name}</p>
-                        <p className="text-sm text-muted-foreground">{surah.numberOfAyahs} Ayahs</p>
-                    </div>
-                </div>
-                </AccordionTrigger>
-                <AccordionContent className="border-t">
-                <ScrollArea className="h-96">
-                    {surahDetails[surah.number] ? (
-                    <div className="p-6 space-y-8 text-right" dir="rtl">
-                        <div className='pb-4 border-b-2 border-primary/20'>
-                            <p className="text-3xl font-arabic text-center">{surahDetails[surah.number].name}</p>
-                            {surah.number > 1 && surah.number !== 9 && <p className="text-2xl font-arabic text-center mt-4">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>}
-                        </div>
-                        {surahDetails[surah.number].verses.map((ayah) => (
-                        <div key={ayah.number.inSurah} className="flex flex-row-reverse items-start gap-4">
-                            <span className="flex items-center justify-center w-8 h-8 font-bold text-primary">{ayah.number.inSurah}</span>
-                            <p className="flex-1 text-3xl font-arabic leading-loose text-foreground">
-                                {ayah.text.arab}
-                            </p>
-                        </div>
-                        ))}
-                    </div>
-                    ) : (
-                    <div className="flex items-center justify-center h-48">
-                        <BookOpen className="h-8 w-8 text-muted-foreground animate-pulse" />
-                        <p className="ml-4 text-muted-foreground">Loading verses...</p>
-                    </div>
-                    )}
-                </ScrollArea>
-                </AccordionContent>
-            </AccordionItem>
-            ))}
-            {filteredSurahs.length === 0 && (
-                <div className="p-6 text-center text-muted-foreground">
-                    No Surahs found for "{search}".
-                </div>
-            )}
-        </Accordion>
+        <div className="flex justify-between items-center mt-2">
+            <Tabs value={filter} onValueChange={setFilter} className="w-fit">
+                <TabsList>
+                    <TabsTrigger value="all">All</TabsTrigger>
+                    <TabsTrigger value="meccan">Meccan</TabsTrigger>
+                    <TabsTrigger value="medinan">Medinan</TabsTrigger>
+                </TabsList>
+            </Tabs>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                        <ArrowDownUp className="mr-2 h-4 w-4" />
+                        Sort by: <span className="font-semibold ml-1 capitalize">{sort}</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                        <DropdownMenuRadioItem value="number">Number</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="length">Length</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
+      </div>
+      
+      <motion.div
+        key={filter + sort} // Re-trigger animation when filter or sort changes
+        variants={parentVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
+        {sortedAndFilteredSurahs.map((surah) => (
+            <motion.div key={surah.number} variants={childVariants}>
+                <ChapterCard surah={surah} />
+            </motion.div>
+        ))}
+      </motion.div>
+      
+       {sortedAndFilteredSurahs.length === 0 && !isLoading && (
+            <div className="text-center text-muted-foreground py-16 col-span-full">
+                <p className="text-lg">No chapters found for "{searchQuery}".</p>
+                <p>Try clearing your search or filters.</p>
+            </div>
+        )}
     </div>
   );
 }
+
+
+export default function QuranPage() {
+    return (
+        <Suspense fallback={
+            <div className="container mx-auto p-4 pb-24 animate-fade-in">
+                <header className="text-center mb-6">
+                    <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
+                </header>
+                <div className="max-w-xl mx-auto mb-8 space-y-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[...Array(12)].map((_, i) => (
+                        <Skeleton key={i} className="h-32 w-full rounded-lg" />
+                    ))}
+                </div>
+            </div>
+        }>
+            <QuranReaderPage />
+        </Suspense>
+    );
+}
+
