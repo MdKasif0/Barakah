@@ -59,41 +59,45 @@ function getDb() {
   if (!dbPromise) {
     dbPromise = openDB<QuranDBSchema>(CACHE_DB_NAME, 1, {
       upgrade(db) {
-        db.createObjectStore(CACHE_STORE_NAME);
+        if (!db.objectStoreNames.contains(CACHE_STORE_NAME)) {
+            db.createObjectStore(CACHE_STORE_NAME);
+        }
       },
     });
   }
   return dbPromise;
 }
 
-
 async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
   const db = getDb();
   if (!db) return null;
 
-  const entry = await (await db).get(CACHE_STORE_NAME, key);
-  if (!entry) return null;
+  try {
+    const entry = await (await db).get(CACHE_STORE_NAME, key);
+    if (!entry) return null;
 
-  const isStale = Date.now() - entry.timestamp > CACHE_TTL;
-  return { ok: true, data: entry.data, isCached: true, isStale, fallbackUsed: false };
+    const isStale = Date.now() - entry.timestamp > CACHE_TTL;
+    return { ok: true, data: entry.data, isCached: true, isStale, fallbackUsed: false };
+  } catch (error) {
+    console.error("IDB get error:", error);
+    return null;
+  }
 }
 
 async function setToCache<T>(key: string, data: T): Promise<void> {
   const db = getDb();
   if (!db) return;
   
-  const entry: CacheEntry<T> = { timestamp: Date.now(), data };
-  await (await db).put(CACHE_STORE_NAME, entry, key);
+  try {
+    const entry: CacheEntry<T> = { timestamp: Date.now(), data };
+    await (await db).put(CACHE_STORE_NAME, entry, key);
+  } catch (error) {
+    console.error("IDB put error:", error);
+  }
 }
 
 // --- Core Fetching Logic ---
-async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
-    
-    const urls = [
-        `${PRIMARY_API_BASE}/${endpoint}`,
-        `${FALLBACK_API_BASE}/${endpoint.replace('.json', '')}.json`
-    ];
-
+async function fetchWithRetries(urls: string[]): Promise<ApiResponse<any>> {
     let lastError: ApiError | null = null;
 
     for (const [index, url] of urls.entries()) {
@@ -107,6 +111,7 @@ async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
 
             if (response.ok) {
                 const data = await response.json();
+                if (isFallback) console.log(`Successfully fetched from fallback: ${url}`);
                 return { ok: true, data, fallbackUsed: isFallback, isCached: false, isStale: false };
             }
 
@@ -114,14 +119,13 @@ async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
                 ok: false,
                 status: response.status,
                 type: 'http',
-                message: `Request failed with status ${response.status}`,
+                message: `The server returned a ${response.status} error. Please try again later.`,
                 fallbackUsed: isFallback,
             };
-            if (isFallback) console.warn(`Fallback API for "${endpoint}" failed with status ${response.status}.`);
-
+            if (isFallback) console.warn(`Fallback API failed: ${url} (Status: ${response.status})`);
 
         } catch (error: any) {
-           let message = "Network request failed. Check your internet connection.";
+           let message = "Cannot reach Quran API. Check your internet connection.";
            if (error.name === 'AbortError') {
                message = "The request timed out.";
            } else if (error instanceof TypeError && (error.message.includes('CORS') || error.message.includes('Failed to fetch'))) {
@@ -129,52 +133,45 @@ async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
            }
             
            lastError = { ok: false, status: 0, type: 'network', message, fallbackUsed: isFallback };
-           if (isFallback) console.error(`Fallback API for "${endpoint}" also failed.`, error);
+           if (isFallback) console.error(`Fallback API for "${url}" also failed.`, error);
         }
     }
-
-    return lastError ?? { ok: false, status: 0, type: 'network', message: 'Unknown fetch error', fallbackUsed: true };
+    return lastError!;
 }
 
 
 async function handleRequest<T>(endpoint: string, onUpdate?: (result: ApiResult<T>) => void): Promise<ApiResult<T>> {
   const cacheKey = endpoint;
   
-  // Check error cache
   const cachedError = errorCache.get(cacheKey);
   if (cachedError && Date.now() - cachedError.timestamp < ERROR_CACHE_TTL) {
     throw new Error(cachedError.error.message);
   }
 
-  // Check data cache
   const cached = await getFromCache<T>(cacheKey);
   if (cached) {
-    onUpdate?.(cached); // Immediately return cached data
+    onUpdate?.(cached);
     if (!cached.isStale) {
-      return cached; // Cache is fresh, we're done
+      return cached;
     }
   }
 
-  // Fetch new data (or if cache was empty)
-  const networkResult = await fetchWithFallback(cacheKey);
+  const urls = [
+      `${PRIMARY_API_BASE}/${endpoint}`,
+      `${FALLBACK_API_BASE}/${endpoint}`
+  ];
+
+  const networkResult = await fetchWithRetries(urls);
 
   if (networkResult.ok) {
     await setToCache(cacheKey, networkResult.data);
     const result: ApiResult<T> = { ...networkResult, isCached: false, isStale: false };
-    onUpdate?.(result); // Update with fresh data
+    onUpdate?.(result);
     return result;
   } else {
-    // Cache the error
     errorCache.set(cacheKey, { timestamp: Date.now(), error: networkResult });
-
-    // If fetch fails but we had stale cache, return that.
     if (cached) return cached;
-    // Otherwise, propagate the error.
-    let errorMessage = networkResult.message;
-    if (networkResult.type === 'http') {
-      errorMessage = `The server returned a ${networkResult.status} error. Please try again later.`;
-    }
-    throw new Error(errorMessage);
+    throw new Error(networkResult.message);
   }
 }
 
@@ -205,7 +202,8 @@ export async function getSurah(surahNo: number, onUpdate?: (result: ApiResult<Su
  * @param ayahNo The number of the Ayah.
  */
 export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiResponse<Ayah>> {
-  return fetchWithFallback(`${surahNo}/${ayahNo}.json`);
+  const urls = [`${PRIMARY_API_BASE}/${surahNo}/${ayahNo}.json`, `${FALLBACK_API_BASE}/${surahNo}/${ayahNo}.json`];
+  return fetchWithRetries(urls);
 }
 
 /**
@@ -214,14 +212,15 @@ export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiRespo
  * @param ayahNo The number of the Ayah.
  */
 export async function getTafsir(surahNo: number, ayahNo: number): Promise<ApiResponse<Tafsir>> {
-  return fetchWithFallback(`tafsir/${surahNo}_${ayahNo}.json`);
+    const urls = [`${PRIMARY_API_BASE}/tafsir/${surahNo}_${ayahNo}.json`, `${FALLBACK_API_BASE}/tafsir/${surahNo}_${ayahNo}.json`];
+    return fetchWithRetries(urls);
 }
 
 /**
  * Fetches the list of available reciters.
  */
 export async function getReciters(): Promise<ApiResponse<Reciter[]>> {
-  return fetchWithFallback('reciters.json');
+  return handleRequest<Reciter[]>('reciters.json');
 }
 
 /**
@@ -230,14 +229,13 @@ export async function getReciters(): Promise<ApiResponse<Reciter[]>> {
  * @param surahNo The number of the Surah to prefetch.
  */
 export function prefetchSurah(surahNo: number): void {
-  // This should only run on the client
   if (typeof window === 'undefined') return;
 
   const cacheKey = `${surahNo}.json`;
-  // Check cache first to avoid unnecessary fetches
   getFromCache(cacheKey).then(cached => {
     if (!cached || cached.isStale) {
-      fetchWithFallback(cacheKey).then(result => {
+      const urls = [`${PRIMARY_API_BASE}/${cacheKey}`, `${FALLBACK_API_BASE}/${cacheKey}`];
+      fetchWithRetries(urls).then(result => {
         if (result.ok) {
           setToCache(cacheKey, result.data);
         }

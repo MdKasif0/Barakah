@@ -1,4 +1,5 @@
 
+
 export type PrayerName = 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
 export type PrayerTimes = {
@@ -68,6 +69,20 @@ export interface Surah {
   englishNameTranslation: string;
   numberOfAyahs: number;
   revelationType: string;
+}
+
+export interface Reciter {
+    identifier: string;
+    language: string;
+    name: string;
+    englishName: string;
+    format: string;
+    type: string;
+}
+
+export interface Tafsir {
+    tafsir: string;
+    source: string;
 }
 // End of new Quran API types
 
