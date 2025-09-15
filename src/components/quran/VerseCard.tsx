@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { Ayah } from '@/lib/types';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Play, Pause, Copy, Share2, Bookmark } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface VerseCardProps {
   ayah: Ayah;
@@ -16,6 +17,8 @@ interface VerseCardProps {
   showTransliteration: boolean;
   onPlay: () => void;
   isPlaying: boolean;
+  isBookmarked: boolean;
+  onToggleBookmark: () => void;
 }
 
 export function VerseCard({
@@ -26,6 +29,8 @@ export function VerseCard({
   showTransliteration,
   onPlay,
   isPlaying,
+  isBookmarked,
+  onToggleBookmark,
 }: VerseCardProps) {
   const { toast } = useToast();
 
@@ -43,15 +48,20 @@ export function VerseCard({
       navigator.share({
         title: `Quran ${surahNo}:${ayah.number.inSurah}`,
         text: shareText,
-        url: window.location.href,
-      });
+        url: window.location.href.split('?')[0] + `#${ayah.number.inSurah}`,
+      }).catch((e) => console.error("Share failed", e));
     } else {
       handleCopy(shareText, 'Verse and Translation');
     }
   };
+  
+  const getCopyText = () => {
+      return `${ayah.text.arab}\n\n${ayah.translation.en}\n\n— Quran ${surahNo}:${ayah.number.inSurah}`;
+  }
 
   return (
     <motion.div 
+        id={`${ayah.number.inSurah}`}
         className="flex flex-col space-y-4 p-4 rounded-lg border transition-colors hover:bg-accent/50"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -63,17 +73,17 @@ export function VerseCard({
           {surahNo}:{ayah.number.inSurah}
         </span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={onPlay}>
+          <Button variant="ghost" size="icon" onClick={onPlay} aria-label={isPlaying ? "Pause audio" : "Play audio"}>
             {isPlaying ? <Pause className="h-5 w-5 text-primary" /> : <Play className="h-5 w-5" />}
           </Button>
-          <Button variant="ghost" size="icon" onClick={handleShare}>
+          <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share verse">
             <Share2 className="h-5 w-5" />
           </Button>
-           <Button variant="ghost" size="icon" onClick={() => handleCopy(ayah.text.arab, 'Arabic Text')}>
+           <Button variant="ghost" size="icon" onClick={() => handleCopy(getCopyText(), 'Verse')} aria-label="Copy verse text and translation">
             <Copy className="h-5 w-5" />
           </Button>
-          <Button variant="ghost" size="icon">
-            <Bookmark className="h-5 w-5" />
+          <Button variant="ghost" size="icon" onClick={onToggleBookmark} aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}>
+            <Bookmark className={cn("h-5 w-5", isBookmarked && "fill-primary text-primary")} />
           </Button>
         </div>
       </div>

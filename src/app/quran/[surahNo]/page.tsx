@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
@@ -19,6 +20,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { VerseCard } from '@/components/quran/VerseCard';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const BOOKMARKS_KEY = 'quran-bookmarks';
 
 function QuranReaderContent() {
   const params = useParams();
@@ -43,9 +46,23 @@ function QuranReaderContent() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Bookmarks
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+
   // Jump to verse state
   const [jumpVerse, setJumpVerse] = useState('');
   const verseRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    try {
+        const storedBookmarks = localStorage.getItem(BOOKMARKS_KEY);
+        if (storedBookmarks) {
+            setBookmarks(JSON.parse(storedBookmarks));
+        }
+    } catch (e) {
+        console.error("Could not load bookmarks", e);
+    }
+  }, []);
 
   const handleDataUpdate = useCallback((result: ApiResult<SurahDetail>) => {
     if (result.ok) {
@@ -120,6 +137,22 @@ function QuranReaderContent() {
         }
     };
   }, [surahData, selectedReciter, currentAyah, toast]);
+  
+  const toggleBookmark = (ayahNumberInQuran: number) => {
+    const bookmarkId = `${surahNo}:${ayahNumberInQuran}`;
+    const newBookmarks = bookmarks.includes(bookmarkId)
+        ? bookmarks.filter(id => id !== bookmarkId)
+        : [...bookmarks, bookmarkId];
+    setBookmarks(newBookmarks);
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks));
+    toast({
+        title: bookmarks.includes(bookmarkId) ? 'Bookmark Removed' : 'Bookmark Added',
+    });
+  };
+
+  const isBookmarked = (ayahNumberInQuran: number) => {
+    return bookmarks.includes(`${surahNo}:${ayahNumberInQuran}`);
+  }
 
   const handleJumpToVerse = (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,6 +274,8 @@ function QuranReaderContent() {
                         showTransliteration={showTransliteration}
                         onPlay={() => playAudio(ayah.number.inQuran)}
                         isPlaying={isPlaying && currentAyah === ayah.number.inQuran}
+                        isBookmarked={isBookmarked(ayah.number.inQuran)}
+                        onToggleBookmark={() => toggleBookmark(ayah.number.inQuran)}
                     />
                 </motion.div>
             ))}
