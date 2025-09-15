@@ -4,7 +4,7 @@
  * This client provides functions to fetch data from the Quran API with
  * features like timeouts, retries, CDN fallback, and stale-while-revalidate caching.
  */
-import { openDB, type DBSchema } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Surah, SurahDetail, Ayah, Tafsir, Reciter } from './types';
 
 // --- Configuration ---
@@ -46,14 +46,25 @@ export interface ApiError {
 type ApiResponse<T> = ApiResult<T> | ApiError;
 
 // --- Database & Caching ---
-const dbPromise = openDB<QuranDBSchema>(CACHE_DB_NAME, 1, {
-  upgrade(db) {
-    db.createObjectStore(CACHE_STORE_NAME);
-  },
-});
+let dbPromise: Promise<IDBPDatabase<QuranDBSchema>> | null = null;
+
+const getDb = () => {
+    // Only initialize DB on the client side
+    if (typeof window !== 'undefined' && !dbPromise) {
+        dbPromise = openDB<QuranDBSchema>(CACHE_DB_NAME, 1, {
+            upgrade(db) {
+                db.createObjectStore(CACHE_STORE_NAME);
+            },
+        });
+    }
+    return dbPromise;
+}
+
 
 async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
-  const db = await dbPromise;
+  const db = await getDb();
+  if (!db) return null; // Not in a browser environment
+
   const entry = await db.get(CACHE_STORE_NAME, key);
   if (!entry) return null;
 
@@ -62,7 +73,9 @@ async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
 }
 
 async function setToCache<T>(key: string, data: T): Promise<void> {
-  const db = await dbPromise;
+  const db = await getDb();
+  if (!db) return; // Not in a browser environment
+  
   const entry: CacheEntry<T> = { timestamp: Date.now(), data };
   await db.put(CACHE_STORE_NAME, entry, key);
 }
