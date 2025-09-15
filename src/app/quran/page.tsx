@@ -5,12 +5,13 @@ import { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import type { Surah } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, X, BookOpen, AlertCircle, ListFilter, ArrowDownUp, Check, RefreshCcw } from 'lucide-react';
+import { Search, X, AlertCircle, ArrowDownUp, RefreshCcw } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getSurahList, ApiResult } from '@/lib/quran-api';
 import { useDebounce } from '@/hooks/use-debounce';
 import ChapterCard from '@/components/quran/ChapterCard';
 import { AnimatePresence, motion } from 'framer-motion';
+import Fuse from 'fuse.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,28 +62,33 @@ function QuranReaderPage() {
     loadChapters();
   }, [loadChapters]);
   
+  const fuse = useMemo(() => {
+    if (surahs.length === 0) return null;
+    return new Fuse(surahs, {
+        keys: ['englishName', 'name', 'englishNameTranslation', 'number'],
+        threshold: 0.3,
+        includeScore: true,
+    });
+  }, [surahs]);
+
   const sortedAndFilteredSurahs = useMemo(() => {
-    let filtered = surahs;
+    let results: Surah[];
+
+    if (debouncedSearchQuery && fuse) {
+        results = fuse.search(debouncedSearchQuery).map(result => result.item);
+    } else {
+        results = surahs;
+    }
     
     // Filtering logic
     if (filter === 'meccan') {
-        filtered = surahs.filter(s => s.revelationType === 'Meccan');
+        results = results.filter(s => s.revelationType === 'Meccan');
     } else if (filter === 'medinan') {
-        filtered = surahs.filter(s => s.revelationType === 'Medinan');
-    }
-
-    if (debouncedSearchQuery) {
-        const lowercasedQuery = debouncedSearchQuery.toLowerCase();
-        filtered = filtered.filter(surah =>
-            surah.englishName.toLowerCase().includes(lowercasedQuery) ||
-            surah.name.toLowerCase().includes(lowercasedQuery) ||
-            surah.englishNameTranslation.toLowerCase().includes(lowercasedQuery) ||
-            String(surah.number).includes(lowercasedQuery)
-        );
+        results = results.filter(s => s.revelationType === 'Medinan');
     }
 
     // Sorting logic
-    return [...filtered].sort((a, b) => {
+    return [...results].sort((a, b) => {
         switch (sort) {
             case 'name':
                 return a.englishName.localeCompare(b.englishName);
@@ -93,7 +99,7 @@ function QuranReaderPage() {
                 return a.number - b.number;
         }
     });
-  }, [surahs, filter, sort, debouncedSearchQuery]);
+  }, [surahs, filter, sort, debouncedSearchQuery, fuse]);
 
   const parentVariants = {
     hidden: { opacity: 0 },
@@ -144,7 +150,7 @@ function QuranReaderPage() {
       
       return (
         <motion.div
-            key={filter + sort} // Re-trigger animation when filter or sort changes
+            key={filter + sort + debouncedSearchQuery}
             variants={parentVariants}
             initial="hidden"
             animate="visible"
