@@ -68,7 +68,7 @@ function getDb() {
 
 
 async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return null;
 
   const entry = await db.get(CACHE_STORE_NAME, key);
@@ -79,7 +79,7 @@ async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
 }
 
 async function setToCache<T>(key: string, data: T): Promise<void> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return;
   
   const entry: CacheEntry<T> = { timestamp: Date.now(), data };
@@ -89,56 +89,48 @@ async function setToCache<T>(key: string, data: T): Promise<void> {
 // --- Core Fetching Logic ---
 async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
     
-  const doFetch = async (url: string): Promise<Response> => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+  const doFetch = async (url: string, isFallback: boolean): Promise<ApiResponse<any>> => {
     try {
-      const response = await fetch(url, { signal: controller.signal });
-      clearTimeout(timeoutId);
-      return response;
-    } catch (error) {
-      clearTimeout(timeoutId);
-      throw error;
-    }
-  };
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+        
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
 
-  const attemptApi = async (url: string, isFallback: boolean): Promise<ApiResponse<any>> => {
-    try {
-      const response = await doFetch(url);
-      if (!response.ok) {
-        return {
-          ok: false,
-          status: response.status,
-          type: 'http',
-          message: `Request failed with status ${response.status}`,
-          fallbackUsed: isFallback,
-        };
-      }
-      const data = await response.json();
-      return { ok: true, data, fallbackUsed: isFallback };
+        if (!response.ok) {
+            return {
+                ok: false,
+                status: response.status,
+                type: 'http',
+                message: `Request failed with status ${response.status}`,
+                fallbackUsed: isFallback,
+            };
+        }
+        const data = await response.json();
+        return { ok: true, data, fallbackUsed: isFallback, isCached: false, isStale: false };
+
     } catch (error: any) {
        let message = "Network request failed. Check your internet connection.";
        if (error.name === 'AbortError') {
            message = "The request timed out.";
-       } else if (error instanceof TypeError) {
-           // TypeError is often thrown for CORS issues or network failures
-           message = "A network error occurred. This could be a CORS issue or a problem with your connection.";
+       } else if (error instanceof TypeError && error.message.includes('CORS')) {
+           message = "Network or server policy prevented obtaining chapters. Please try from another network.";
        }
       return { ok: false, status: 0, type: 'network', message, fallbackUsed: isFallback };
     }
   };
 
   // Try Primary API
-  let result = await attemptApi(`${PRIMARY_API_BASE}/${endpoint}`, false);
+  let result = await doFetch(`${PRIMARY_API_BASE}/${endpoint}`, false);
   
   // If primary fails, try Fallback CDN
   if (!result.ok) {
-    console.warn(`Primary API for "${endpoint}" failed: ${result.message}. Trying fallback.`);
-    const fallbackUrl = `${FALLBACK_API_BASE}/${endpoint}.json`;
-    result = await attemptApi(fallbackUrl, true);
+    console.warn(`Primary API for "${endpoint}" failed. Trying fallback.`);
+    const fallbackUrl = `${FALLBACK_API_BASE}/${endpoint.replace('.json', '')}.json`;
+    result = await doFetch(fallbackUrl, true);
 
     if (!result.ok) {
-        console.error(`Fallback API for "${endpoint}" also failed: ${result.message}`);
+        console.error(`Fallback API for "${endpoint}" also failed.`);
     }
   }
   
@@ -179,7 +171,11 @@ async function handleRequest<T>(endpoint: string, onUpdate?: (result: ApiResult<
     // If fetch fails but we had stale cache, return that.
     if (cached) return cached;
     // Otherwise, propagate the error.
-    throw new Error(networkResult.message);
+    let errorMessage = networkResult.message;
+    if (networkResult.type === 'http') {
+      errorMessage = `The server returned a ${networkResult.status} error. Please try again later.`;
+    }
+    throw new Error(errorMessage);
   }
 }
 
@@ -235,6 +231,9 @@ export async function getReciters(): Promise<ApiResponse<Reciter[]>> {
  * @param surahNo The number of the Surah to prefetch.
  */
 export function prefetchSurah(surahNo: number): void {
+  // This should only run on the client
+  if (typeof window === 'undefined') return;
+
   const cacheKey = `${surahNo}`;
   // Check cache first to avoid unnecessary fetches
   getFromCache(cacheKey).then(cached => {
@@ -247,4 +246,3 @@ export function prefetchSurah(surahNo: number): void {
     }
   });
 }
-
