@@ -45,6 +45,9 @@ function QuranReaderPage() {
             }
         };
 
+        // Reset the surahs array before fetching
+        setSurahs([]);
+        
         await getSurahList(onUpdate);
         
     } catch (err) {
@@ -241,4 +244,5 @@ export default function QuranPage() {
         </Suspense>
     );
 }
+
 
