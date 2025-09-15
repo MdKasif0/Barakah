@@ -140,13 +140,15 @@ function QuranReaderContent() {
   
   const toggleBookmark = (ayahNumberInQuran: number) => {
     const bookmarkId = `${surahNo}:${ayahNumberInQuran}`;
-    const newBookmarks = bookmarks.includes(bookmarkId)
+    const isBookmarkedCurrently = bookmarks.includes(bookmarkId);
+    const newBookmarks = isBookmarkedCurrently
         ? bookmarks.filter(id => id !== bookmarkId)
         : [...bookmarks, bookmarkId];
     setBookmarks(newBookmarks);
     localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(newBookmarks));
     toast({
-        title: bookmarks.includes(bookmarkId) ? 'Bookmark Removed' : 'Bookmark Added',
+        title: isBookmarkedCurrently ? 'Bookmark Removed' : 'Bookmark Added',
+        description: `Verse ${bookmarkId} has been ${isBookmarkedCurrently ? 'removed from' : 'added to'} your bookmarks.`,
     });
   };
 
@@ -406,3 +408,5 @@ export default function QuranReaderPage() {
         </Suspense>
     )
 }
+
+    

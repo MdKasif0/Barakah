@@ -34,11 +34,15 @@ export function VerseCard({
 }: VerseCardProps) {
   const { toast } = useToast();
 
-  const handleCopy = (text: string, type: string) => {
-    navigator.clipboard.writeText(text);
+  const getCopyText = () => {
+      return `${ayah.text.arab}\n\n${ayah.translation.en}\n\n— Quran ${surahNo}:${ayah.number.inSurah}`;
+  }
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(getCopyText());
     toast({
-      title: `${type} Copied`,
-      description: `The ${type.toLowerCase()} for verse ${surahNo}:${ayah.number.inSurah} has been copied.`,
+      title: `Verse Copied`,
+      description: `The verse ${surahNo}:${ayah.number.inSurah} has been copied to your clipboard.`,
     });
   };
 
@@ -51,13 +55,14 @@ export function VerseCard({
         url: window.location.href.split('?')[0] + `#${ayah.number.inSurah}`,
       }).catch((e) => console.error("Share failed", e));
     } else {
-      handleCopy(shareText, 'Verse and Translation');
+      navigator.clipboard.writeText(shareText);
+      toast({
+        title: "Copied to Clipboard",
+        description: "The verse has been copied for you to share."
+      });
     }
   };
   
-  const getCopyText = () => {
-      return `${ayah.text.arab}\n\n${ayah.translation.en}\n\n— Quran ${surahNo}:${ayah.number.inSurah}`;
-  }
 
   return (
     <motion.div 
@@ -79,11 +84,11 @@ export function VerseCard({
           <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share verse">
             <Share2 className="h-5 w-5" />
           </Button>
-           <Button variant="ghost" size="icon" onClick={() => handleCopy(getCopyText(), 'Verse')} aria-label="Copy verse text and translation">
+           <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy verse text and translation">
             <Copy className="h-5 w-5" />
           </Button>
           <Button variant="ghost" size="icon" onClick={onToggleBookmark} aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}>
-            <Bookmark className={cn("h-5 w-5", isBookmarked && "fill-primary text-primary")} />
+            <Bookmark className={cn("h-5 w-5 transition-colors", isBookmarked && "fill-primary text-primary")} />
           </Button>
         </div>
       </div>
@@ -131,3 +136,5 @@ export function VerseCard({
     </motion.div>
   );
 }
+
+    
