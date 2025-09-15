@@ -68,10 +68,10 @@ function getDb() {
 
 
 async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
-  const db = await getDb();
+  const db = getDb();
   if (!db) return null;
 
-  const entry = await db.get(CACHE_STORE_NAME, key);
+  const entry = await (await db).get(CACHE_STORE_NAME, key);
   if (!entry) return null;
 
   const isStale = Date.now() - entry.timestamp > CACHE_TTL;
@@ -79,62 +79,61 @@ async function getFromCache<T>(key: string): Promise<ApiResult<T> | null> {
 }
 
 async function setToCache<T>(key: string, data: T): Promise<void> {
-  const db = await getDb();
+  const db = getDb();
   if (!db) return;
   
   const entry: CacheEntry<T> = { timestamp: Date.now(), data };
-  await db.put(CACHE_STORE_NAME, entry, key);
+  await (await db).put(CACHE_STORE_NAME, entry, key);
 }
 
 // --- Core Fetching Logic ---
 async function fetchWithFallback(endpoint: string): Promise<ApiResponse<any>> {
     
-  const doFetch = async (url: string, isFallback: boolean): Promise<ApiResponse<any>> => {
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
-        
-        const response = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
+    const urls = [
+        `${PRIMARY_API_BASE}/${endpoint}`,
+        `${FALLBACK_API_BASE}/${endpoint.replace('.json', '')}.json`
+    ];
 
-        if (!response.ok) {
-            return {
+    let lastError: ApiError | null = null;
+
+    for (const [index, url] of urls.entries()) {
+        const isFallback = index > 0;
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+            
+            const response = await fetch(url, { signal: controller.signal });
+            clearTimeout(timeoutId);
+
+            if (response.ok) {
+                const data = await response.json();
+                return { ok: true, data, fallbackUsed: isFallback, isCached: false, isStale: false };
+            }
+
+            lastError = {
                 ok: false,
                 status: response.status,
                 type: 'http',
                 message: `Request failed with status ${response.status}`,
                 fallbackUsed: isFallback,
             };
+            if (isFallback) console.warn(`Fallback API for "${endpoint}" failed with status ${response.status}.`);
+
+
+        } catch (error: any) {
+           let message = "Network request failed. Check your internet connection.";
+           if (error.name === 'AbortError') {
+               message = "The request timed out.";
+           } else if (error instanceof TypeError && (error.message.includes('CORS') || error.message.includes('Failed to fetch'))) {
+               message = "Network or server policy prevented obtaining chapters. Please try from another network.";
+           }
+            
+           lastError = { ok: false, status: 0, type: 'network', message, fallbackUsed: isFallback };
+           if (isFallback) console.error(`Fallback API for "${endpoint}" also failed.`, error);
         }
-        const data = await response.json();
-        return { ok: true, data, fallbackUsed: isFallback, isCached: false, isStale: false };
-
-    } catch (error: any) {
-       let message = "Network request failed. Check your internet connection.";
-       if (error.name === 'AbortError') {
-           message = "The request timed out.";
-       } else if (error instanceof TypeError && error.message.includes('CORS')) {
-           message = "Network or server policy prevented obtaining chapters. Please try from another network.";
-       }
-      return { ok: false, status: 0, type: 'network', message, fallbackUsed: isFallback };
     }
-  };
 
-  // Try Primary API
-  let result = await doFetch(`${PRIMARY_API_BASE}/${endpoint}`, false);
-  
-  // If primary fails, try Fallback CDN
-  if (!result.ok) {
-    console.warn(`Primary API for "${endpoint}" failed. Trying fallback.`);
-    const fallbackUrl = `${FALLBACK_API_BASE}/${endpoint.replace('.json', '')}.json`;
-    result = await doFetch(fallbackUrl, true);
-
-    if (!result.ok) {
-        console.error(`Fallback API for "${endpoint}" also failed.`);
-    }
-  }
-  
-  return result;
+    return lastError ?? { ok: false, status: 0, type: 'network', message: 'Unknown fetch error', fallbackUsed: true };
 }
 
 
@@ -187,7 +186,7 @@ async function handleRequest<T>(endpoint: string, onUpdate?: (result: ApiResult<
  * @param onUpdate Optional callback to receive cached data first, then fresh data.
  */
 export async function getSurahList(onUpdate?: (result: ApiResult<Surah[]>) => void): Promise<ApiResult<Surah[]>> {
-  return handleRequest<Surah[]>('surah', onUpdate);
+  return handleRequest<Surah[]>('surah.json', onUpdate);
 }
 
 /**
@@ -197,7 +196,7 @@ export async function getSurahList(onUpdate?: (result: ApiResult<Surah[]>) => vo
  * @param onUpdate Optional callback to receive cached data first, then fresh data.
  */
 export async function getSurah(surahNo: number, onUpdate?: (result: ApiResult<SurahDetail>) => void): Promise<ApiResult<SurahDetail>> {
-  return handleRequest<SurahDetail>(`${surahNo}`, onUpdate);
+  return handleRequest<SurahDetail>(`${surahNo}.json`, onUpdate);
 }
 
 /**
@@ -206,7 +205,7 @@ export async function getSurah(surahNo: number, onUpdate?: (result: ApiResult<Su
  * @param ayahNo The number of the Ayah.
  */
 export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiResponse<Ayah>> {
-  return fetchWithFallback(`${surahNo}/${ayahNo}`);
+  return fetchWithFallback(`${surahNo}/${ayahNo}.json`);
 }
 
 /**
@@ -215,14 +214,14 @@ export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiRespo
  * @param ayahNo The number of the Ayah.
  */
 export async function getTafsir(surahNo: number, ayahNo: number): Promise<ApiResponse<Tafsir>> {
-  return fetchWithFallback(`tafsir/${surahNo}_${ayahNo}`);
+  return fetchWithFallback(`tafsir/${surahNo}_${ayahNo}.json`);
 }
 
 /**
  * Fetches the list of available reciters.
  */
 export async function getReciters(): Promise<ApiResponse<Reciter[]>> {
-  return fetchWithFallback('reciters');
+  return fetchWithFallback('reciters.json');
 }
 
 /**
@@ -234,7 +233,7 @@ export function prefetchSurah(surahNo: number): void {
   // This should only run on the client
   if (typeof window === 'undefined') return;
 
-  const cacheKey = `${surahNo}`;
+  const cacheKey = `${surahNo}.json`;
   // Check cache first to avoid unnecessary fetches
   getFromCache(cacheKey).then(cached => {
     if (!cached || cached.isStale) {
