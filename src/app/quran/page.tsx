@@ -181,9 +181,7 @@ function QuranReaderPage() {
       >
           {sortedAndFilteredSurahs.length > 0 ? (
               sortedAndFilteredSurahs.map((surah) => (
-                  <motion.div key={surah.number} variants={childVariants}>
-                      <ChapterCard surah={surah} />
-                  </motion.div>
+                  <ChapterCard key={surah.number} surah={surah} />
               ))
           ) : (
               <div className="text-center text-muted-foreground py-16 col-span-full">
@@ -243,7 +241,7 @@ function QuranReaderPage() {
   const renderContent = () => {
       if (isLoading && surahs.length === 0) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
+            <div key="loading-skeleton" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
                 {[...Array(12)].map((_, i) => (
                     <Skeleton key={i} className="h-32 w-full rounded-lg" />
                 ))}
@@ -253,7 +251,7 @@ function QuranReaderPage() {
 
       if (error) {
         return (
-            <div className="text-center text-destructive-foreground bg-destructive/80 p-8 rounded-lg max-w-md mx-auto mt-8">
+            <div key="error-view" className="text-center text-destructive-foreground bg-destructive/80 p-8 rounded-lg max-w-md mx-auto mt-8">
                 <AlertCircle className="mx-auto h-12 w-12" />
                 <h2 className="mt-4 text-2xl font-bold">Failed to Load Chapters</h2>
                 <p className="mt-2">{error}</p>
