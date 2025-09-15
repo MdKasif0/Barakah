@@ -51,8 +51,11 @@ function QuranReaderContent() {
     if (result.ok) {
       setSurahData(result.data);
       if (!result.isCached) setIsLoading(false);
+      if (result.isStale) {
+          toast({ title: "Displaying cached data", description: "Fetching the latest version..."});
+      }
     }
-  }, []);
+  }, [toast]);
   
   useEffect(() => {
     if (isNaN(surahNo) || surahNo < 1 || surahNo > 114) {

@@ -158,7 +158,7 @@ async function handleRequest<T>(endpoint: string, onUpdate?: (result: ApiResult<
 
   const urls = [
       `${PRIMARY_API_BASE}/${endpoint}`,
-      `${FALLBACK_API_BASE}/${endpoint}`
+      `${FALLBACK_API_BASE}/v1/surah/${endpoint.replace('.json','')}.json`
   ];
 
   const networkResult = await fetchWithRetries(urls);
@@ -202,7 +202,7 @@ export async function getSurah(surahNo: number, onUpdate?: (result: ApiResult<Su
  * @param ayahNo The number of the Ayah.
  */
 export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiResponse<Ayah>> {
-  const urls = [`${PRIMARY_API_BASE}/${surahNo}/${ayahNo}.json`, `${FALLBACK_API_BASE}/${surahNo}/${ayahNo}.json`];
+  const urls = [`${PRIMARY_API_BASE}/${surahNo}/${ayahNo}.json`, `${FALLBACK_API_BASE}/v1/ayah/${surahNo}:${ayahNo}.json`];
   return fetchWithRetries(urls);
 }
 
@@ -212,7 +212,7 @@ export async function getAyah(surahNo: number, ayahNo: number): Promise<ApiRespo
  * @param ayahNo The number of the Ayah.
  */
 export async function getTafsir(surahNo: number, ayahNo: number): Promise<ApiResponse<Tafsir>> {
-    const urls = [`${PRIMARY_API_BASE}/tafsir/${surahNo}_${ayahNo}.json`, `${FALLBACK_API_BASE}/tafsir/${surahNo}_${ayahNo}.json`];
+    const urls = [`${PRIMARY_API_BASE}/tafsir/${surahNo}_${ayahNo}.json`, `${FALLBACK_API_BASE}/v1/tafsir/en-tafisr-ibn-kathir/${surahNo}/${ayahNo}.json`];
     return fetchWithRetries(urls);
 }
 
@@ -234,7 +234,7 @@ export function prefetchSurah(surahNo: number): void {
   const cacheKey = `${surahNo}.json`;
   getFromCache(cacheKey).then(cached => {
     if (!cached || cached.isStale) {
-      const urls = [`${PRIMARY_API_BASE}/${cacheKey}`, `${FALLBACK_API_BASE}/${cacheKey}`];
+      const urls = [`${PRIMARY_API_BASE}/${cacheKey}`, `${FALLBACK_API_BASE}/v1/surah/${surahNo}.json`];
       fetchWithRetries(urls).then(result => {
         if (result.ok) {
           setToCache(cacheKey, result.data);
