@@ -244,6 +244,3 @@ export default function QuranPage() {
         </Suspense>
     );
 }
-
-
-
