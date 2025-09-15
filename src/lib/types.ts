@@ -5,10 +5,60 @@ export type PrayerTimes = {
   [key in PrayerName]: string;
 };
 
+// Types for the new Quran API
 export interface Ayah {
+  number: {
+    inQuran: number;
+    inSurah: number;
+  };
+  meta: {
+    juz: number;
+    page: number;
+    manzil: number;
+    ruku: number;
+    hizbQuarter: number;
+    sajda: {
+      recommended: boolean;
+      obligatory: boolean;
+    };
+  };
+  text: {
+    arab: string;
+    transliteration: {
+      en: string;
+    };
+  };
+  translation: {
+    en: string;
+    id: string;
+  };
+  audio: {
+    primary: string;
+    secondary: string[];
+  };
+  tafsir: {
+    id: {
+      short: string;
+      long: string;
+    };
+  };
+}
+
+export interface SurahDetail {
   number: number;
-  numberInSurah: number;
-  text: string;
+  name: string;
+  englishName: string;
+  englishNameTranslation: string;
+  revelation: {
+    arab: string;
+    en: string;
+    id: string;
+  };
+  tafsir: {
+    id: string;
+  };
+  preBismillah: string | null;
+  verses: Ayah[];
 }
 
 export interface Surah {
@@ -16,10 +66,11 @@ export interface Surah {
   name: string;
   englishName: string;
   englishNameTranslation: string;
-  revelationType: string;
   numberOfAyahs: number;
-  ayahs: Ayah[];
+  revelationType: string;
 }
+// End of new Quran API types
+
 
 export interface Dua {
   id: string;
@@ -34,5 +85,3 @@ export interface Dua {
   license: string;
   authenticity: 'sahih' | 'hasan' | 'daif' | 'various' | 'unknown';
 }
-
-    
