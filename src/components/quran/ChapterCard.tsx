@@ -13,9 +13,12 @@ interface ChapterCardProps {
 
 const ChapterCard: React.FC<ChapterCardProps> = ({ surah }) => {
   return (
-    <Link href={`/quran/${surah.number}`} legacyBehavior>
-      <motion.a
-        className="block cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xl"
+    <Link
+      href={`/quran/${surah.number}`}
+      className="block cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xl"
+    >
+      <motion.div
+        className="h-full"
         whileHover={{ scale: 1.03, y: -5 }}
         transition={{ type: 'spring', stiffness: 400, damping: 15 }}
       >
@@ -45,10 +48,9 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ surah }) => {
             </div>
           </div>
         </div>
-      </motion.a>
+      </motion.div>
     </Link>
   );
 };
 
 export default ChapterCard;
-
