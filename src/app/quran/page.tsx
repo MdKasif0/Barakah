@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X, BookOpen, AlertCircle, ListFilter, ArrowDownUp, Check, RefreshCcw } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getSurahList, ApiResult, ApiError } from '@/lib/quran-api';
+import { getSurahList, ApiResult } from '@/lib/quran-api';
 import { useDebounce } from '@/hooks/use-debounce';
 import ChapterCard from '@/components/quran/ChapterCard';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -24,46 +24,35 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 function QuranReaderPage() {
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<ApiError | null>(null);
+  const [error, setError] = useState<string | null>(null);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('number');
 
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
-
+  
   const loadChapters = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-        const onUpdate = (result: ApiResult<Surah[]> | ApiError) => {
+        const onUpdate = (result: ApiResult<Surah[]>) => {
             if (result.ok) {
                 setSurahs(result.data);
-                setError(null); // Clear previous errors on successful update
                 if (!result.isCached || result.isStale) {
                    setIsLoading(false);
                 }
-            } else {
-                // This is an error update
-                setError(result);
-                setIsLoading(false);
             }
         };
+
         await getSurahList(onUpdate);
-    } catch (err: any) {
-        // This catches the final error if even stale cache isn't available
-        const finalError: ApiError = {
-          ok: false,
-          status: 500,
-          type: 'network',
-          message: err.message || 'An unknown error occurred.',
-          fallbackUsed: true
-        };
-        setError(finalError);
+        
+    } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred.';
+        setError(`Failed to fetch chapters. ${errorMessage}`);
         setIsLoading(false);
     }
   }, []);
-
 
   useEffect(() => {
     loadChapters();
@@ -72,6 +61,7 @@ function QuranReaderPage() {
   const sortedAndFilteredSurahs = useMemo(() => {
     let filtered = surahs;
     
+    // Filtering logic
     if (filter === 'meccan') {
         filtered = surahs.filter(s => s.revelationType === 'Meccan');
     } else if (filter === 'medinan') {
@@ -88,6 +78,7 @@ function QuranReaderPage() {
         );
     }
 
+    // Sorting logic
     return [...filtered].sort((a, b) => {
         switch (sort) {
             case 'name':
@@ -123,61 +114,53 @@ function QuranReaderPage() {
     },
   };
 
-  const getErrorMessage = (error: ApiError): { title: string, description: string } => {
-      switch (error.type) {
-          case 'network':
-              return { title: 'Network Error', description: 'Cannot reach the Quran API. Please check your internet connection.' };
-          case 'http':
-              if (error.status === 404) {
-                  return { title: 'Not Found', description: 'The requested chapters could not be found on the server.' };
-              }
-              return { title: `Server Error (${error.status})`, description: 'The server returned an error. Please try again later.' };
-          case 'timeout':
-              return { title: 'Request Timed Out', description: 'The request took too long to complete. Please try again.' };
-          case 'cors':
-              return { title: 'Network Policy Error', description: 'A network or server policy prevented fetching chapters. Please try a different network.' };
-          default:
-              return { title: 'An Unknown Error Occurred', description: 'Please try again later.' };
-      }
-  };
-
-
-  if (isLoading && surahs.length === 0) {
-    return (
-        <div className="container mx-auto p-4 pb-24 animate-fade-in">
-            <header className="text-center mb-6">
-                <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
-            </header>
-            <div className="max-w-xl mx-auto mb-8 space-y-4">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-10 w-full" />
-            </div>
+  const renderContent = () => {
+      if (isLoading && surahs.length === 0) {
+        return (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[...Array(12)].map((_, i) => (
                     <Skeleton key={i} className="h-32 w-full rounded-lg" />
                 ))}
             </div>
-        </div>
-    );
-  }
+        );
+      }
 
-  if (error && surahs.length === 0) {
-    const { title, description } = getErrorMessage(error);
-    return (
-        <div className="container mx-auto p-4 pb-24 animate-fade-in">
-            <header className="text-center mb-6">
-                 <h1 className="text-4xl font-headline font-bold text-primary">The Holy Quran</h1>
-            </header>
+      if (error) {
+        return (
             <div className="text-center text-destructive-foreground bg-destructive/80 p-8 rounded-lg max-w-md mx-auto">
                 <AlertCircle className="mx-auto h-12 w-12" />
-                <h2 className="mt-4 text-2xl font-bold">{title}</h2>
-                <p className="mt-2">{description}</p>
-                <Button onClick={loadChapters} className="mt-6" variant="secondary">
-                    <RefreshCcw className="mr-2 h-4 w-4" /> Retry
+                <h2 className="mt-4 text-2xl font-bold">Failed to Load Chapters</h2>
+                <p className="mt-2">{error}</p>
+                 <Button onClick={loadChapters} className="mt-4" variant="secondary">
+                    <RefreshCcw className="mr-2 h-4 w-4" />
+                    Retry
                 </Button>
             </div>
-      </div>
-    );
+        );
+      }
+      
+      return (
+        <motion.div
+            key={filter + sort} // Re-trigger animation when filter or sort changes
+            variants={parentVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+            {sortedAndFilteredSurahs.length > 0 ? (
+                sortedAndFilteredSurahs.map((surah) => (
+                    <motion.div key={surah.number} variants={childVariants}>
+                        <ChapterCard surah={surah} />
+                    </motion.div>
+                ))
+            ) : (
+                <div className="text-center text-muted-foreground py-16 col-span-full">
+                    <p className="text-lg">No chapters found for "{searchQuery}".</p>
+                    <p>Try clearing your search or filters.</p>
+                </div>
+            )}
+        </motion.div>
+      );
   }
 
   return (
@@ -230,26 +213,7 @@ function QuranReaderPage() {
         </div>
       </div>
       
-      <motion.div
-        key={filter + sort} 
-        variants={parentVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-      >
-        {sortedAndFilteredSurahs.map((surah) => (
-            <motion.div key={surah.number} variants={childVariants}>
-                <ChapterCard surah={surah} />
-            </motion.div>
-        ))}
-      </motion.div>
-      
-       {sortedAndFilteredSurahs.length === 0 && !isLoading && (
-            <div className="text-center text-muted-foreground py-16 col-span-full">
-                <p className="text-lg">No chapters found for "{searchQuery}".</p>
-                <p>Try clearing your search or filters.</p>
-            </div>
-        )}
+      {renderContent()}
     </div>
   );
 }
