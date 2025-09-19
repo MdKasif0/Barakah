@@ -206,8 +206,11 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
 
     useEffect(() => {
         if (isLoaded && settings.location) {
-            const times = getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
-            setPrayerTimes(times);
+            const fetchTimes = async () => {
+              const times = await getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
+              setPrayerTimes(times);
+            }
+            fetchTimes();
         }
         setCurrentDate({
             islamic: getHijriDate(new Date()),
@@ -279,15 +282,24 @@ export default function PrayerDashboard() {
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
-  const fetchPrayerTimes = (loc: Location, method: string) => {
+  const fetchPrayerTimes = async (loc: Location, method: string) => {
     setIsLoading(true);
-    const times = getPrayerTimes(new Date(), loc, method);
+    const times = await getPrayerTimes(new Date(), loc, method);
     setPrayerTimes(times);
     updateSettings({ location: loc });
     setIsLoading(false);
   };
 
   const handleGeolocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "Geolocation Not Supported",
+        description: "Your browser does not support geolocation.",
+      });
+      return;
+    }
+    
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -302,9 +314,8 @@ export default function PrayerDashboard() {
         toast({
           variant: "destructive",
           title: "Geolocation Error",
-          description: error.message,
+          description: "Permission denied. Please enter your location manually or enable location services in your browser settings.",
         });
-        setIsLocationModalOpen(true);
       }
     );
   };
@@ -718,19 +729,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
-    
-    
-
-    
-
-
-
-
-
-
-
-
-
-
-
