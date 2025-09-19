@@ -9,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -121,8 +121,11 @@ export default function SettingsPanel() {
       
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Prayer Times</CardTitle>
-          <CardDescription>Adjust how prayer times are calculated.</CardDescription>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Clock className="h-5 w-5" />
+            Prayer Times
+            </CardTitle>
+          <CardDescription>Adjust how prayer times are calculated and displayed.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -140,6 +143,21 @@ export default function SettingsPanel() {
                     {method.label}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+           <div className="space-y-2">
+            <Label htmlFor="time-format">Time Format</Label>
+            <Select
+              value={settings.timeFormat}
+              onValueChange={(value) => updateSettings({ timeFormat: value as '12h' | '24h' })}
+            >
+              <SelectTrigger id="time-format">
+                <SelectValue placeholder="Select a format" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="12h">12-hour</SelectItem>
+                <SelectItem value="24h">24-hour</SelectItem>
               </SelectContent>
             </Select>
           </div>

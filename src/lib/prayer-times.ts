@@ -59,3 +59,11 @@ export function getNextPrayer(prayerTimes: PrayerTimes) {
   const fajrDateTime = add(parse(fajrTime, 'HH:mm', new Date()), { days: 1 });
   return { name: 'Fajr' as PrayerName, time: fajrDateTime };
 }
+
+export function formatPrayerTime(time: string, timeFormat: '12h' | '24h'): string {
+    if (timeFormat === '24h') {
+        return time;
+    }
+    const date = parse(time, 'HH:mm', new Date());
+    return format(date, 'h:mm a');
+}

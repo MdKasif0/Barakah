@@ -5,7 +5,7 @@
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSettings } from "@/hooks/use-settings";
-import { getPrayerTimes, getNextPrayer } from "@/lib/prayer-times";
+import { getPrayerTimes, getNextPrayer, formatPrayerTime } from "@/lib/prayer-times";
 import type { PrayerTimes, PrayerName } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -243,7 +243,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                                     {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
                                 </div>
                                 <p className="font-semibold mt-1">{prayer}</p>
-                                <p className="text-sm font-mono">{prayerTimes[prayer]}</p>
+                                <p className="text-sm font-mono">{formatPrayerTime(prayerTimes[prayer], settings.timeFormat)}</p>
                             </div>
                         )
                     }) : Array.from({length: 5}).map((_, i) => (
@@ -408,7 +408,7 @@ export default function PrayerDashboard() {
       });
       const formattedTime =
         prayer.name in prayerTimes
-          ? prayerTimes[prayer.name as keyof PrayerTimes]
+          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat)
           : "";
       setNextPrayerInfo({
         name: prayer.name,
@@ -424,7 +424,7 @@ export default function PrayerDashboard() {
       clearInterval(interval);
       timeoutIds.forEach(clearTimeout);
     };
-  }, [prayerTimes, settings.notifications, settings.adhanAudio]);
+  }, [prayerTimes, settings.notifications, settings.adhanAudio, settings.timeFormat]);
 
   const handleManualLocationSubmit = () => {
     const lat = parseFloat(manualLocation.lat);

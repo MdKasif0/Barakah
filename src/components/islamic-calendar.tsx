@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { getPrayerTimes } from '@/lib/prayer-times';
+import { getPrayerTimes, formatPrayerTime } from '@/lib/prayer-times';
 import type { PrayerTimes } from '@/lib/types';
 import { useSettings } from '@/hooks/use-settings';
 import { format, isSameDay } from 'date-fns';
@@ -220,7 +220,7 @@ export default function IslamicCalendar() {
                         <span className="text-xl">{prayerIcons[prayer]}</span>
                         <span className="font-semibold">{prayer}</span>
                         </div>
-                        <span className="font-mono font-bold text-lg">{prayerTimes[prayer as keyof PrayerTimes]}</span>
+                        <span className="font-mono font-bold text-lg">{formatPrayerTime(prayerTimes[prayer as keyof PrayerTimes], settings.timeFormat)}</span>
                     </li>
                     ))}
                 </ul>

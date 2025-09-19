@@ -7,7 +7,7 @@ import { ChevronLeft, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun } f
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useSettings } from '@/hooks/use-settings';
-import { getPrayerTimes, getNextPrayer } from '@/lib/prayer-times';
+import { getPrayerTimes, getNextPrayer, formatPrayerTime } from '@/lib/prayer-times';
 import type { PrayerTimes, PrayerName } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHijriDate } from '@/lib/hijri-date';
@@ -73,7 +73,7 @@ export default function PrayerPage() {
 
   const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>) => {
     const details = prayerDetails[prayerName];
-    const time = prayerTimes ? prayerTimes[prayerName] : null;
+    const time = prayerTimes ? formatPrayerTime(prayerTimes[prayerName], settings.timeFormat) : null;
     const isNextPrayer = nextPrayerInfo?.name === prayerName;
 
     return (
