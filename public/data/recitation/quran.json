@@ -1,25 +1,12 @@
-
 [
   {
-    "id": "quran-001",
-    "title": "Surah Al-Fatiha | Mishary Rashid Alafasy",
-    "youtubeUrl": "https://www.youtube.com/watch?v=s2DBZVqG2-A",
+    "id": "quran-recitation-001",
+    "title": "Surah Al-Mulk - Mishary Rashid Alafasy",
+    "youtubeUrl": "https://www.youtube.com/watch?v=sjS8vkvycmw",
     "category": "quran",
-    "description": "Recitation of the first chapter of the Holy Quran, Al-Fatiha, by Sheikh Mishary Rashid Alafasy.",
-    "duration": 47,
-    "tags": ["Al-Fatiha", "Mishary Alafasy", "Murattal"],
-    "thumbnail": "https://i.ytimg.com/vi/s2DBZVqG2-A/hqdefault.jpg",
-    "addedAt": "2024-01-01T10:00:00Z"
-  },
-  {
-    "id": "quran-002",
-    "title": "Surah Al-Baqarah | Mahmoud Khalil Al-Husary",
-    "youtubeUrl": "https://www.youtube.com/watch?v=KtyF51Mv7G8",
-    "category": "quran",
-    "description": "Complete recitation of Surah Al-Baqarah by the legendary Sheikh Mahmoud Khalil Al-Husary.",
-    "duration": 5880,
-    "tags": ["Al-Baqarah", "Al-Husary", "Murattal", "Full Surah"],
-    "thumbnail": "https://i.ytimg.com/vi/KtyF51Mv7G8/hqdefault.jpg",
-    "addedAt": "2024-01-02T11:00:00Z"
+    "description": "A beautiful recitation of Surah Al-Mulk by Sheikh Mishary Rashid Alafasy.",
+    "duration": 360,
+    "tags": ["mishary rashid alafasy", "surah al-mulk", "quran recitation"],
+    "addedAt": "2024-05-22T10:00:00Z"
   }
 ]

@@ -1,14 +1,12 @@
-
 [
-    {
-        "id": "nasheed-001",
-        "title": "Tala' al-Badru 'Alayna",
-        "youtubeUrl": "https://www.youtube.com/watch?v=B_g-c4f5T-A",
-        "category": "nasheeds",
-        "description": "A traditional Islamic song welcoming the Prophet Muhammad to Medina.",
-        "duration": 245,
-        "tags": ["traditional", "prophet muhammad", "welcoming"],
-        "thumbnail": "https://i.ytimg.com/vi/B_g-c4f5T-A/hqdefault.jpg",
-        "addedAt": "2024-02-10T14:00:00Z"
-    }
+  {
+    "id": "nasheed-001",
+    "title": "Rahmatun Lil'Alameen - Maher Zain",
+    "youtubeUrl": "https://www.youtube.com/watch?v=Hvo4NeUxLdc",
+    "category": "nasheeds",
+    "description": "A popular nasheed about the Prophet Muhammad (PBUH) by artist Maher Zain.",
+    "duration": 225,
+    "tags": ["maher zain", "nasheed", "prophet muhammad"],
+    "addedAt": "2024-05-22T10:00:00Z"
+  }
 ]
