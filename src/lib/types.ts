@@ -1,4 +1,5 @@
 
+
 export type PrayerName = 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
 export type PrayerTimes = {
@@ -49,4 +50,25 @@ export interface AudioTimestamp {
     verse_key: string;
     timestamp_from: number;
     timestamp_to: number;
+}
+
+
+// New type for recitation items
+export interface RecitationItem {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  category: string;
+  description?: string;
+  duration?: number;
+  tags: string[];
+  thumbnail?: string;
+  addedAt: string;
+  // Normalized field
+  youtubeId?: string;
+}
+
+// Type for the structured recitation data
+export interface RecitationData {
+  [category: string]: RecitationItem[];
 }
