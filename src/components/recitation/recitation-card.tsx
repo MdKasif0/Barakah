@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { PlayCircle, Clock, ListPlus, Check } from 'lucide-react';
+import { PlayCircle, Clock, ListPlus, Check, Heart } from 'lucide-react';
 import type { RecitationItem } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { usePlaylist } from '@/hooks/use-playlist';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Highlighter from "react-highlight-words";
+import { cn } from '@/lib/utils';
 
 interface RecitationCardProps {
   item: RecitationItem;
@@ -25,7 +26,7 @@ function formatDuration(seconds: number): string {
 }
 
 export function RecitationCard({ item, highlightWords = [] }: RecitationCardProps) {
-  const { playTrack, addToQueue, isInQueue } = usePlaylist();
+  const { playTrack, addToQueue, isInQueue, toggleFavorite, isFavorite } = usePlaylist();
   const { toast } = useToast();
   const fallbackThumbnail = `/default-thumbnail.png`;
   const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
@@ -45,8 +46,15 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
       description: `"${item.title}" has been added to your playlist.`,
     });
   };
+
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(item.id);
+  };
   
   const inQueue = isInQueue(item.id);
+  const favorite = isFavorite(item.id);
 
   return (
     <div 
@@ -75,7 +83,16 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
                 <span>{formatDuration(item.duration)}</span>
             </div>
            )}
-           <div className="absolute top-2 right-2">
+           <div className="absolute top-2 right-2 flex gap-2">
+             <Button
+                variant="secondary"
+                size="icon"
+                className="h-8 w-8 rounded-full bg-black/40 hover:bg-black/60 border-none text-white"
+                onClick={handleToggleFavorite}
+                aria-label={favorite ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
+              >
+               <Heart className={cn("h-4 w-4", favorite ? "fill-red-500 text-red-500" : "")}/>
+            </Button>
             <Button
                 variant="secondary"
                 size="icon"

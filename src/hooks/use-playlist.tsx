@@ -1,20 +1,25 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import type { RecitationItem } from '@/lib/types';
+
+const FAVORITES_KEY = 'recitation-favorites';
 
 interface PlaylistContextType {
   queue: RecitationItem[];
   currentTrack: RecitationItem | null;
   currentTrackIndex: number;
   isPlaying: boolean;
+  favorites: string[];
   addToQueue: (item: RecitationItem) => void;
   playTrack: (item: RecitationItem, index?: number) => void;
   togglePlayPause: () => void;
   playNext: () => void;
   playPrev: () => void;
   isInQueue: (itemId: string) => boolean;
+  toggleFavorite: (itemId: string) => void;
+  isFavorite: (itemId: string) => boolean;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | undefined>(undefined);
@@ -23,6 +28,40 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
   const [queue, setQueue] = useState<RecitationItem[]>([]);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const storedFavorites = localStorage.getItem(FAVORITES_KEY);
+      if (storedFavorites) {
+        setFavorites(JSON.parse(storedFavorites));
+      }
+    } catch (error) {
+      console.error("Failed to load favorites from localStorage", error);
+    }
+  }, []);
+
+  const persistFavorites = (ids: string[]) => {
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+    } catch (error) {
+      console.error("Failed to save favorites to localStorage", error);
+    }
+  };
+
+  const toggleFavorite = useCallback((itemId: string) => {
+    setFavorites(prev => {
+      const newFavorites = prev.includes(itemId)
+        ? prev.filter(id => id !== itemId)
+        : [...prev, itemId];
+      persistFavorites(newFavorites);
+      return newFavorites;
+    });
+  }, []);
+
+  const isFavorite = useCallback((itemId: string) => {
+    return favorites.includes(itemId);
+  }, [favorites]);
 
   const currentTrack = currentTrackIndex !== -1 ? queue[currentTrackIndex] : null;
 
@@ -82,12 +121,15 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
         currentTrack, 
         currentTrackIndex,
         isPlaying, 
+        favorites,
         addToQueue, 
         playTrack, 
         togglePlayPause, 
         playNext, 
         playPrev,
-        isInQueue
+        isInQueue,
+        toggleFavorite,
+        isFavorite,
     }}>
       {children}
     </PlaylistContext.Provider>

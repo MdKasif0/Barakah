@@ -40,6 +40,17 @@ const withPWA = require('next-pwa')({
         rangeRequests: true, // Enable range requests for audio files
       },
     },
+     {
+      urlPattern: /^https:\/\/i\.ytimg\.com\/.*/,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'youtube-thumbnails-cache',
+        expiration: {
+          maxEntries: 50,
+          maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+        },
+      },
+    },
   ],
 });
 

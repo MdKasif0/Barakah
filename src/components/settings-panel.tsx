@@ -9,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -261,6 +261,21 @@ export default function SettingsPanel() {
           </div>
         </CardContent>
       </Card>
+
+       <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Youtube className="h-5 w-5" />
+            Content & Caching
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+            <p className="text-sm text-muted-foreground">
+                This app embeds videos from YouTube for recitations and other content. We do not host or store video files on our servers. To provide a better offline experience, we only cache metadata (like titles and thumbnails) on your device, in compliance with YouTube's Terms of Service.
+            </p>
+        </CardContent>
+      </Card>
+
     </div>
   );
 }

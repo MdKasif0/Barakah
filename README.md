@@ -4,6 +4,10 @@ This is a NextJS starter in Firebase Studio.
 
 To get started, take a look at src/app/page.tsx.
 
+## YouTube Content Notice
+
+This application embeds video content from YouTube. All embedded content is subject to YouTube's Terms of Service. This app does not host, distribute, or cache video or audio streams. For more information on YouTube's policies regarding embedding, please see their official documentation: [YouTube's Guide to Embedding Videos](https://developers.google.com/youtube/player_parameters).
+
 ## Quran Text License and Attribution
 
 The Quranic text used in this application is provided by [Tanzil.net](http://tanzil.net). The text is distributed under the [Creative Commons Attribution 3.0 License](https://creativecommons.org/licenses/by/3.0/).
