@@ -162,7 +162,7 @@ export default function PrayerPage() {
     );
   };
   
-  const handleManualLocationSubmit = () => {
+  const handleManualLocationSubmit = async () => {
     const lat = parseFloat(manualLocation.lat);
     const lon = parseFloat(manualLocation.lon);
 
@@ -175,10 +175,11 @@ export default function PrayerPage() {
       return;
     }
 
+    const cityName = await getCityName(lat, lon);
     const newLocation = {
       latitude: lat,
       longitude: lon,
-      city: "Manual Location",
+      city: cityName,
     };
     updateSettings({ location: newLocation });
     toast({ title: "Location updated successfully!" });
