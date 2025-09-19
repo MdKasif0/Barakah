@@ -34,6 +34,14 @@ const prayerDetails: { [key in Exclude<PrayerName, 'Sunrise'>]: { icon: React.Re
   Isha: { icon: <Moon className="h-8 w-8 text-indigo-400" />, timeOfDay: 'Night' },
 };
 
+const prayerCardColors = [
+  "bg-blue-100/30 border-blue-200/50",
+  "bg-yellow-100/30 border-yellow-200/50",
+  "bg-orange-100/30 border-orange-200/50",
+  "bg-red-100/30 border-red-200/50",
+  "bg-indigo-100/30 border-indigo-200/50",
+];
+
 function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
@@ -186,7 +194,7 @@ export default function PrayerPage() {
     setIsLocationModalOpen(false);
   };
 
-  const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>) => {
+  const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>, index: number) => {
     const details = prayerDetails[prayerName];
     const time = prayerTimes ? formatPrayerTime(prayerTimes[prayerName], settings.timeFormat) : null;
     const isNextPrayer = nextPrayerInfo?.name === prayerName;
@@ -194,7 +202,8 @@ export default function PrayerPage() {
     return (
       <Card key={prayerName} className={cn(
           "shadow-md hover:shadow-lg transition-all duration-300",
-          isNextPrayer && "border-primary ring-2 ring-primary/50"
+          isNextPrayer && "border-primary ring-2 ring-primary/50",
+          prayerCardColors[index % prayerCardColors.length]
       )}>
         <CardContent className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -264,7 +273,7 @@ export default function PrayerPage() {
         )}
 
         <div className="space-y-4">
-          {Object.keys(prayerDetails).map(name => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>))}
+          {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
         </div>
       </main>
 
