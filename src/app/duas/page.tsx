@@ -30,6 +30,19 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
     "Comprehensive and General Supplications": <Star className="h-6 w-6"/>,
 };
 
+const categoryCardColors = [
+    "bg-blue-100/30 border-blue-200/50",
+    "bg-green-100/30 border-green-200/50",
+    "bg-orange-100/30 border-orange-200/50",
+    "bg-purple-100/30 border-purple-200/50",
+    "bg-red-100/30 border-red-200/50",
+    "bg-yellow-100/30 border-yellow-200/50",
+    "bg-pink-100/30 border-pink-200/50",
+    "bg-indigo-100/30 border-indigo-200/50",
+    "bg-cyan-100/30 border-cyan-200/50",
+    "bg-emerald-100/30 border-emerald-200/50",
+];
+
 
 function DuasPageContent() {
   const [allDuaData, setAllDuaData] = useState<{ [key: string]: Dua[] }>({});
@@ -123,12 +136,13 @@ function DuasPageContent() {
             />
           )}
 
-          {filteredCategories.map(categoryKey => (
+          {filteredCategories.map((categoryKey, index) => (
             <DuaCategoryCard
                 key={categoryKey}
                 category={formatCategoryName(categoryKey)}
                 icon={categoryIcons[formatCategoryName(categoryKey)] || <Star className="h-6 w-6"/>}
                 duaCount={allDuaData[categoryKey].length}
+                colorClass={categoryCardColors[index % categoryCardColors.length]}
             />
           ))}
         </div>
