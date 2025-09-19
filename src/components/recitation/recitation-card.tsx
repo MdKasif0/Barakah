@@ -1,0 +1,72 @@
+
+"use client";
+
+import Link from 'next/link';
+import Image from 'next/image';
+import { PlayCircle, Clock } from 'lucide-react';
+import type { RecitationItem } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+interface RecitationCardProps {
+  item: RecitationItem;
+}
+
+function formatDuration(seconds: number): string {
+    if (isNaN(seconds) || seconds < 0) {
+        return "00:00";
+    }
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+}
+
+
+export function RecitationCard({ item }: RecitationCardProps) {
+  const fallbackThumbnail = `/default-thumbnail.png`;
+  const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
+
+  return (
+    <Link 
+      href={`/recitation/${item.category}/${item.id}`} 
+      className="group block focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xl"
+      aria-label={`Play ${item.title}`}
+    >
+      <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
+        <div className="relative aspect-video">
+          <Image
+            src={thumbnail}
+            alt={`Thumbnail for ${item.title}`}
+            fill
+            className="object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
+            onError={(e) => { e.currentTarget.src = fallbackThumbnail; }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <PlayCircle className="h-16 w-16 text-white/80" />
+          </div>
+           {item.duration && (
+            <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-xs font-semibold text-white">
+                <Clock className="h-3 w-3" />
+                <span>{formatDuration(item.duration)}</span>
+            </div>
+           )}
+        </div>
+        <CardContent className="p-4">
+          <h3 className="font-semibold text-base leading-tight truncate text-foreground">{item.title}</h3>
+          {item.description && (
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
+          )}
+           {item.tags && item.tags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1">
+                {item.tags.slice(0, 3).map((tag) => (
+                    <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+                ))}
+            </div>
+           )}
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}

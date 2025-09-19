@@ -1,54 +1,22 @@
-
-import Link from 'next/link';
-import { ChevronLeft, ListMusic } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { redirect } from 'next/navigation';
 import { loadRecitationData } from '@/lib/recitation-loader';
-import { capitalize } from '@/lib/utils'; // Assuming you have a capitalize utility
 
-export default async function RecitationCategoriesPage() {
+export default async function RecitationPage() {
   const recitationData = await loadRecitationData();
   const categories = Object.keys(recitationData);
+  
+  // Redirect to the first available category by default
+  if (categories.length > 0) {
+    redirect(`/recitation/${categories[0]}`);
+  }
 
+  // Fallback if no categories are found
   return (
-    <div className="bg-background min-h-screen pb-24 animate-fade-in">
-      <header className="container mx-auto p-4 flex items-center gap-4">
-        <Link href="/" passHref>
-          <Button variant="ghost" size="icon" aria-label="Go back to Home">
-            <ChevronLeft />
-          </Button>
-        </Link>
-        <h1 className="text-xl font-bold text-foreground">Recitation Categories</h1>
-      </header>
-      <main className="container mx-auto p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.length > 0 ? (
-            categories.map((category) => (
-              <Link key={category} href={`/recitation/${category}`} passHref>
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <ListMusic />
-                        {capitalize(category)}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      {recitationData[category].length} item(s) available
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))
-          ) : (
-            <p className="text-muted-foreground text-center col-span-full">
-              No recitation categories found.
-            </p>
-          )}
-        </div>
-      </main>
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold">Recitations</h1>
+      <p className="text-muted-foreground mt-4">
+        No recitation categories found. Please add data to the recitation directory.
+      </p>
     </div>
   );
 }
-
-

@@ -28,7 +28,7 @@ export default async function RecitationPlayerPage({ params }: { params: { categ
                 </Button>
             </Link>
             <div>
-                <h1 className="text-xl font-bold text-foreground">{item.title}</h1>
+                <h1 className="text-xl font-bold text-foreground truncate">{item.title}</h1>
                 <p className="text-sm text-muted-foreground">Category: {capitalize(category)}</p>
             </div>
         </div>
@@ -36,7 +36,7 @@ export default async function RecitationPlayerPage({ params }: { params: { categ
 
       <main className="container mx-auto p-4 max-w-3xl">
         <YouTubePlayer videoId={item.youtubeId} />
-        <div className="mt-6 p-4 border rounded-lg bg-card">
+        <div className="mt-6 p-4 border rounded-lg bg-card shadow-sm">
             <h2 className="text-2xl font-bold mb-2">{item.title}</h2>
             {item.description && (
                 <p className="text-muted-foreground mb-4">{item.description}</p>
@@ -46,7 +46,7 @@ export default async function RecitationPlayerPage({ params }: { params: { categ
                     <Badge key={tag} variant="secondary">{tag}</Badge>
                 ))}
             </div>
-            <div className="text-xs text-muted-foreground space-y-1">
+            <div className="text-xs text-muted-foreground space-y-1 border-t pt-4 mt-4">
                  {item.duration && <p>Duration: {Math.floor(item.duration / 60)}:{String(item.duration % 60).padStart(2, '0')}</p>}
                 <p>Added: {format(new Date(item.addedAt), 'PPP')}</p>
             </div>

@@ -11,7 +11,7 @@ interface RecitationPlayerProps {
     videoId: string;
 }
 
-export default function RecitationPlayer({ videoId }: RecitationPlayerProps) {
+export default function YouTubePlayer({ videoId }: RecitationPlayerProps) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isLooping, setIsLooping] = useState(false);
     const [isReady, setIsReady] = useState(false);
@@ -42,9 +42,9 @@ export default function RecitationPlayer({ videoId }: RecitationPlayerProps) {
 
     return (
         <div>
-            <div className="relative mb-4 h-0 overflow-hidden rounded-lg shadow-xl" style={{ paddingTop: '56.25%' }}>
+            <div className="relative mb-4 h-0 overflow-hidden rounded-xl shadow-xl aspect-video">
                 {!isReady && (
-                     <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-muted">
+                     <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-muted rounded-xl">
                         <Loader2 className="h-10 w-10 animate-spin text-primary" />
                      </div>
                 )}
