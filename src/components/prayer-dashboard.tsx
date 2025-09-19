@@ -221,14 +221,15 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
     const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
 
     return (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm dark:border-white/10 dark:bg-white/10">
+      <Link href="/prayer">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm dark:border-white/10 dark:bg-white/10 transition-transform hover:scale-[1.02] active:scale-100">
             <div className="text-center">
                 <div className="flex justify-center items-center gap-2 text-sm text-foreground/80 dark:text-foreground/80">
                     <MapPin className="h-4 w-4" />
                     {settings.location ? (
                         <span>{settings.location.city}</span>
                     ) : (
-                        <Button variant="link" className="p-0 h-auto text-sm text-foreground/90 dark:text-foreground/90" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                        <Button variant="link" className="p-0 h-auto text-sm text-foreground/90 dark:text-foreground/90" onClick={(e) => { e.preventDefault(); setIsLocationModalOpen(true);}}>Set Location</Button>
                     )}
                 </div>
                 <h3 className="text-2xl font-bold mt-1 text-foreground dark:text-foreground">Namaz Timings</h3>
@@ -256,6 +257,7 @@ const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: 
                 </div>
             </div>
         </div>
+      </Link>
     )
 }
 
