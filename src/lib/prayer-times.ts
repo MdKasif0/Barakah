@@ -6,6 +6,7 @@ import { PRAYER_NAMES } from './constants';
 
 export async function getPrayerTimes(date: Date, coordinates: { latitude: number; longitude: number }, method: string): Promise<PrayerTimes> {
   const formattedDate = format(date, 'dd-MM-yyyy');
+  // Construct the URL using the user's coordinates and the selected calculation method.
   const url = `https://api.aladhan.com/v1/timingsByAddress?address=${coordinates.latitude},${coordinates.longitude}&method=${method}&date_or_timestamp=${formattedDate}`;
 
   try {
@@ -21,7 +22,7 @@ export async function getPrayerTimes(date: Date, coordinates: { latitude: number
 
     const timings = data.data.timings;
 
-    // The API returns times in HH:mm format, so we can use them directly.
+    // The API returns times in HH:mm format, which is what we need.
     return {
         Fajr: timings.Fajr,
         Sunrise: timings.Sunrise,
@@ -32,6 +33,7 @@ export async function getPrayerTimes(date: Date, coordinates: { latitude: number
     };
   } catch (error) {
     console.error("Error fetching prayer times:", error);
+    // Propagate the error to be handled by the UI component.
     throw error;
   }
 }
