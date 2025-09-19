@@ -3,17 +3,28 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun, LocateFixed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useSettings } from '@/hooks/use-settings';
-import { getPrayerTimes, getNextPrayer, formatPrayerTime } from '@/lib/prayer-times';
+import { getPrayerTimes, getNextPrayer, formatPrayerTime, getCityName } from '@/lib/prayer-times';
 import type { PrayerTimes, PrayerName } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHijriDate } from '@/lib/hijri-date';
 import { format, formatDistanceToNowStrict, parse } from 'date-fns';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useToast } from '@/hooks/use-toast';
 
 const prayerDetails: { [key in Exclude<PrayerName, 'Sunrise'>]: { icon: React.ReactNode; timeOfDay: string } } = {
   Fajr: { icon: <Sunrise className="h-8 w-8 text-blue-400" />, timeOfDay: 'Dawn' },
@@ -23,14 +34,79 @@ const prayerDetails: { [key in Exclude<PrayerName, 'Sunrise'>]: { icon: React.Re
   Isha: { icon: <Moon className="h-8 w-8 text-indigo-400" />, timeOfDay: 'Night' },
 };
 
+function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
+    handleGeolocation: () => void;
+    manualLocation: { lat: string, lon: string };
+    setManualLocation: (loc: { lat: string, lon: string }) => void;
+    handleManualLocationSubmit: () => void;
+}) {
+    return (
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Set Your Location</DialogTitle>
+                    <DialogDescription>
+                        Allow access to your location for accurate prayer times, or enter your coordinates manually.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                    <Button onClick={handleGeolocation} className="w-full">
+                        <LocateFixed className="mr-2 h-4 w-4" />
+                        Use My Current Location
+                    </Button>
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-background px-2 text-muted-foreground">
+                                OR
+                            </span>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                            <Label htmlFor="lat">Latitude</Label>
+                            <Input
+                                id="lat"
+                                placeholder="e.g., 34.0522"
+                                value={manualLocation.lat}
+                                onChange={(e) => setManualLocation({ ...manualLocation, lat: e.target.value })}
+                            />
+                        </div>
+                        <div className="space-y-1">
+                            <Label htmlFor="lon">Longitude</Label>
+                            <Input
+                                id="lon"
+                                placeholder="e.g., -118.2437"
+                                value={manualLocation.lon}
+                                onChange={(e) => setManualLocation({ ...manualLocation, lon: e.target.value })}
+                            />
+                        </div>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button onClick={handleManualLocationSubmit}>Save</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function PrayerPage() {
-  const { settings, isLoaded } = useSettings();
+  const { settings, updateSettings, isLoaded } = useSettings();
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hijriDate, setHijriDate] = useState('');
   const [gregorianDate, setGregorianDate] = useState('');
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: PrayerName; countdown: string } | null>(null);
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
+  const { toast } = useToast();
 
 
   useEffect(() => {
@@ -50,7 +126,8 @@ export default function PrayerPage() {
             setIsLoading(false);
           }
         } else {
-          setError('Your location is not set. Please set it in the settings to see prayer times.');
+          setError('Your location is not set. Please set it to see prayer times.');
+          setIsLocationModalOpen(true);
           setIsLoading(false);
         }
       }
@@ -70,6 +147,43 @@ export default function PrayerPage() {
 
     return () => clearInterval(interval);
   }, [prayerTimes]);
+
+  const handleGeolocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const cityName = await getCityName(latitude, longitude);
+        const newLocation = { latitude, longitude, city: cityName };
+        updateSettings({ location: newLocation });
+        toast({ title: "Location updated successfully!" });
+        setIsLocationModalOpen(false);
+      },
+      (error) => toast({ variant: "destructive", title: "Geolocation Error", description: error.message })
+    );
+  };
+  
+  const handleManualLocationSubmit = () => {
+    const lat = parseFloat(manualLocation.lat);
+    const lon = parseFloat(manualLocation.lon);
+
+    if (isNaN(lat) || isNaN(lon)) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Coordinates",
+        description: "Please enter valid latitude and longitude.",
+      });
+      return;
+    }
+
+    const newLocation = {
+      latitude: lat,
+      longitude: lon,
+      city: "Manual Location",
+    };
+    updateSettings({ location: newLocation });
+    toast({ title: "Location updated successfully!" });
+    setIsLocationModalOpen(false);
+  };
 
   const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>) => {
     const details = prayerDetails[prayerName];
@@ -92,8 +206,10 @@ export default function PrayerPage() {
            <div className="text-right">
              {isLoading ? (
                 <Skeleton className="h-8 w-20" />
-            ) : (
+            ) : time ? (
                 <p className="text-2xl font-bold font-mono text-primary">{time}</p>
+            ) : (
+                <Skeleton className="h-8 w-20" />
             )}
              {isNextPrayer && nextPrayerInfo && (
                 <p className="text-sm font-semibold text-primary animate-pulse">
@@ -118,20 +234,22 @@ export default function PrayerPage() {
       </header>
 
       <main className="container mx-auto max-w-2xl">
-        <Card className="mb-6 bg-accent/30 border-primary/20">
-          <CardHeader>
-            <CardTitle className="text-center text-primary text-2xl font-headline">
-              {gregorianDate || <Skeleton className="h-8 w-64 mx-auto" />}
-            </CardTitle>
-            <CardDescription className="text-center">
-              {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1" />}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4" />
-            <span>{settings.location?.city || 'Location not set'}</span>
-          </CardContent>
-        </Card>
+        {settings.location && (
+          <Card className="mb-6 bg-accent/30 border-primary/20">
+            <CardHeader>
+              <CardTitle className="text-center text-primary text-2xl font-headline">
+                {gregorianDate || <Skeleton className="h-8 w-64 mx-auto" />}
+              </CardTitle>
+              <CardDescription className="text-center">
+                {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1" />}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4" />
+              <span>{settings.location.city}</span>
+            </CardContent>
+          </Card>
+        )}
 
         {error && (
           <Alert variant="destructive" className="mb-6">
@@ -139,11 +257,7 @@ export default function PrayerPage() {
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>
               {error}
-              {error.includes('location') && (
-                <Link href="/settings" passHref>
-                  <Button variant="link" className="p-0 h-auto ml-1">Go to Settings</Button>
-                </Link>
-              )}
+              <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
             </AlertDescription>
           </Alert>
         )}
@@ -152,6 +266,15 @@ export default function PrayerPage() {
           {Object.keys(prayerDetails).map(name => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>))}
         </div>
       </main>
+
+      <LocationDialog 
+        isOpen={isLocationModalOpen} 
+        onOpenChange={setIsLocationModalOpen}
+        handleGeolocation={handleGeolocation}
+        manualLocation={manualLocation}
+        setManualLocation={setManualLocation}
+        handleManualLocationSubmit={handleManualLocationSubmit}
+      />
     </div>
   );
 }
