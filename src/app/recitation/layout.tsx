@@ -7,10 +7,9 @@ type RecitationLayoutProps = {
 
 export default async function RecitationLayout({ children }: RecitationLayoutProps) {
   const recitationData = await loadRecitationData();
-  const categories = Object.keys(recitationData);
   
   return (
-    <RecitationLayoutClient categories={categories}>
+    <RecitationLayoutClient allData={recitationData}>
       {children}
     </RecitationLayoutClient>
   );

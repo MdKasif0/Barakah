@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from 'next/image';
@@ -9,9 +8,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { usePlaylist } from '@/hooks/use-playlist';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import Highlighter from "react-highlight-words";
 
 interface RecitationCardProps {
   item: RecitationItem;
+  highlightWords?: string[];
 }
 
 function formatDuration(seconds: number): string {
@@ -23,7 +24,7 @@ function formatDuration(seconds: number): string {
     return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
-export function RecitationCard({ item }: RecitationCardProps) {
+export function RecitationCard({ item, highlightWords = [] }: RecitationCardProps) {
   const { playTrack, addToQueue, isInQueue } = usePlaylist();
   const { toast } = useToast();
   const fallbackThumbnail = `/default-thumbnail.png`;
@@ -88,9 +89,23 @@ export function RecitationCard({ item }: RecitationCardProps) {
            </div>
         </div>
         <CardContent className="p-4">
-          <h3 className="font-semibold text-base leading-tight truncate text-foreground">{item.title}</h3>
+          <h3 className="font-semibold text-base leading-tight text-foreground">
+             <Highlighter
+                highlightClassName="bg-primary/20 rounded"
+                searchWords={highlightWords}
+                autoEscape={true}
+                textToHighlight={item.title}
+              />
+          </h3>
           {item.description && (
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                 <Highlighter
+                    highlightClassName="bg-primary/20 rounded"
+                    searchWords={highlightWords}
+                    autoEscape={true}
+                    textToHighlight={item.description}
+                  />
+            </p>
           )}
            {item.tags && item.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1">
