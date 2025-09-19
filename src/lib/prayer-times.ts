@@ -1,57 +1,39 @@
+
 import { add, format, parse } from 'date-fns';
 import type { PrayerTimes, PrayerName } from './types';
 import { PRAYER_NAMES } from './constants';
-// import * as adhan from 'adhan';
 
-// Mock adhan library
-const adhan = {
-    CalculationMethod: {
-        MWL: () => ({}),
-        ISNA: () => ({}),
-        Egypt: () => ({}),
-        Makkah: () => ({}),
-        Karachi: () => ({}),
-    },
-    Coordinates: class {
-        constructor(lat: number, lon: number) {}
-    },
-    PrayerTimes: class {
-        fajr: Date;
-        sunrise: Date;
-        dhuhr: Date;
-        asr: Date;
-        maghrib: Date;
-        isha: Date;
 
-        constructor(coordinates: any, date: Date, params: any) {
-            const now = new Date();
-            this.fajr = new Date(now.getTime() + 5 * 60 * 60 * 1000);
-            this.sunrise = new Date(now.getTime() + 6 * 60 * 60 * 1000);
-            this.dhuhr = new Date(now.getTime() + 12 * 60 * 60 * 1000);
-            this.asr = new Date(now.getTime() + 15 * 60 * 60 * 1000);
-            this.maghrib = new Date(now.getTime() + 18 * 60 * 60 * 1000);
-            this.isha = new Date(now.getTime() + 19 * 60 * 60 * 1000);
-        }
+export async function getPrayerTimes(date: Date, coordinates: { latitude: number; longitude: number }, method: string): Promise<PrayerTimes> {
+  const formattedDate = format(date, 'dd-MM-yyyy');
+  const url = `https://api.aladhan.com/v1/timingsByAddress?address=${coordinates.latitude},${coordinates.longitude}&method=${method}&date_or_timestamp=${formattedDate}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch prayer times. Status: ${response.status}`);
     }
-};
+    const data = await response.json();
 
+    if (data.code !== 200) {
+        throw new Error(data.data || 'Failed to retrieve prayer times from API.');
+    }
 
-export function getPrayerTimes(date: Date, coordinates: { latitude: number; longitude: number }, method: string): PrayerTimes {
-  const params = adhan.CalculationMethod[method as keyof typeof adhan.CalculationMethod]();
-  const prayerTimes = new adhan.PrayerTimes(
-    new adhan.Coordinates(coordinates.latitude, coordinates.longitude),
-    date,
-    params
-  );
+    const timings = data.data.timings;
 
-  return {
-    Fajr: format(prayerTimes.fajr, 'HH:mm'),
-    Sunrise: format(prayerTimes.sunrise, 'HH:mm'),
-    Dhuhr: format(prayerTimes.dhuhr, 'HH:mm'),
-    Asr: format(prayerTimes.asr, 'HH:mm'),
-    Maghrib: format(prayerTimes.maghrib, 'HH:mm'),
-    Isha: format(prayerTimes.isha, 'HH:mm'),
-  };
+    // The API returns times in HH:mm format, so we can use them directly.
+    return {
+        Fajr: timings.Fajr,
+        Sunrise: timings.Sunrise,
+        Dhuhr: timings.Dhuhr,
+        Asr: timings.Asr,
+        Maghrib: timings.Maghrib,
+        Isha: timings.Isha,
+    };
+  } catch (error) {
+    console.error("Error fetching prayer times:", error);
+    throw error;
+  }
 }
 
 export function getNextPrayer(prayerTimes: PrayerTimes) {
@@ -60,7 +42,7 @@ export function getNextPrayer(prayerTimes: PrayerTimes) {
   for (const prayer of PRAYER_NAMES) {
     if (prayer === 'Sunrise') continue;
 
-    const prayerTimeStr = prayerTimes[prayer];
+    const prayerTimeStr = prayerTimes[prayer as keyof PrayerTimes];
     if (!prayerTimeStr) continue;
 
     const prayerDateTime = parse(prayerTimeStr, 'HH:mm', now);
