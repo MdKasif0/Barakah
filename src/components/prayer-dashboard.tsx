@@ -5,7 +5,7 @@
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSettings } from "@/hooks/use-settings";
-import { getPrayerTimes, getNextPrayer, formatPrayerTime } from "@/lib/prayer-times";
+import { getPrayerTimes, getNextPrayer, formatPrayerTime, getCityName } from "@/lib/prayer-times";
 import type { PrayerTimes, PrayerName } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -301,10 +301,10 @@ export default function PrayerDashboard() {
     }
     
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
-        // In a real app, you'd use a reverse geocoding service here
-        const newLocation = { latitude, longitude, city: "Current Location" };
+        const cityName = await getCityName(latitude, longitude);
+        const newLocation = { latitude, longitude, city: cityName };
         setLocation(newLocation);
         fetchPrayerTimes(newLocation, settings.calculationMethod);
         toast({ title: "Location updated successfully!" });
@@ -729,3 +729,4 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+

@@ -1,4 +1,5 @@
 
+
 import { add, format, parse } from 'date-fns';
 import type { PrayerTimes, PrayerName } from './types';
 import { PRAYER_NAMES } from './constants';
@@ -38,6 +39,22 @@ export async function getPrayerTimes(date: Date, coordinates: { latitude: number
   }
 }
 
+export async function getCityName(latitude: number, longitude: number): Promise<string> {
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            return "Current Location";
+        }
+        const data = await response.json();
+        return data.city || data.locality || "Current Location";
+    } catch (error) {
+        console.error("Error fetching city name:", error);
+        return "Current Location";
+    }
+}
+
+
 export function getNextPrayer(prayerTimes: PrayerTimes) {
   const now = new Date();
   
@@ -67,3 +84,4 @@ export function formatPrayerTime(time: string, timeFormat: '12h' | '24h'): strin
     const date = parse(time, 'HH:mm', new Date());
     return format(date, 'h:mm a');
 }
+

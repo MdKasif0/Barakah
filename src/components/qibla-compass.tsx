@@ -20,6 +20,7 @@ import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Switch } from './ui/switch';
 import Image from 'next/image';
+import { getCityName } from '@/lib/prayer-times';
 
 
 // Kaaba's coordinates
@@ -184,8 +185,10 @@ export default function QiblaCompass() {
 
   const handleGeolocation = () => {
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const newLocation = { latitude: position.coords.latitude, longitude: position.coords.longitude, city: "Current Location" };
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const cityName = await getCityName(latitude, longitude);
+        const newLocation = { latitude, longitude, city: cityName };
         updateSettings({ location: newLocation });
         toast({ title: "Location updated successfully!" });
         setIsLocationModalOpen(false);
@@ -393,4 +396,3 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
     );
 }
     
-

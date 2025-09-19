@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { LocateFixed } from 'lucide-react';
 import { useSettings } from '@/hooks/use-settings';
 import { useToast } from '@/hooks/use-toast';
+import { getCityName } from '@/lib/prayer-times';
 
 export default function OnboardingStep2() {
   const router = useRouter();
@@ -25,13 +26,14 @@ export default function OnboardingStep2() {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
-        const newLocation = { latitude, longitude, city: "Current Location" };
+        const cityName = await getCityName(latitude, longitude);
+        const newLocation = { latitude, longitude, city: cityName };
         updateSettings({ location: newLocation });
         toast({
             title: "Location Saved",
-            description: "Your location has been saved successfully.",
+            description: `Your location has been set to ${cityName}.`,
         });
         completeOnboarding();
       },
