@@ -18,6 +18,9 @@ export default async function RecitationPlayerPage({ params }: { params: { categ
     notFound();
   }
 
+  const fallbackThumbnail = `/default-thumbnail.png`;
+  const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
+
   return (
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
        <header className="container mx-auto p-4 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-20">
@@ -35,7 +38,7 @@ export default async function RecitationPlayerPage({ params }: { params: { categ
       </header>
 
       <main className="container mx-auto p-4 max-w-3xl">
-        <YouTubePlayer videoId={item.youtubeId} />
+        <YouTubePlayer videoId={item.youtubeId} thumbnail={thumbnail} title={item.title} />
         <div className="mt-6 p-4 border rounded-lg bg-card shadow-sm">
             <h2 className="text-2xl font-bold mb-2">{item.title}</h2>
             {item.description && (
