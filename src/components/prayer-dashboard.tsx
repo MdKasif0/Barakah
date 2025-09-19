@@ -679,15 +679,12 @@ export default function PrayerDashboard() {
         <div className="mt-8">
             <h3 className="text-lg font-bold mb-4">Contact Us</h3>
             <Link href="/contact">
-                <Card className="bg-cyan-100/50 border-cyan-200/80">
-                    <CardContent className="p-4 relative h-32 flex items-center justify-between">
-                        <div>
-                            <h4 className="font-semibold">Get in Touch</h4>
-                            <p className="text-sm text-foreground/70">We'd love to hear from you</p>
-                        </div>
-                        <div className="w-[80px] h-[80px] flex items-center justify-center">
-                             <Image src="/contact-us.png" alt="Contact Us" width={80} height={80} className="rounded-lg" />
-                        </div>
+                <Card className="relative h-32 bg-cyan-100/50 border-cyan-200/80 overflow-hidden group">
+                    <Image src="/contact-us.png" alt="Contact Us" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-black/40" />
+                    <CardContent className="p-4 relative h-full flex flex-col justify-end text-white">
+                        <h4 className="font-semibold text-lg">Get in Touch</h4>
+                        <p className="text-sm text-white/80">We'd love to hear from you</p>
                     </CardContent>
                 </Card>
             </Link>
@@ -748,4 +745,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
