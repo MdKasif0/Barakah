@@ -7,11 +7,11 @@ import { ChevronLeft, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun } f
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useSettings } from '@/hooks/use-settings';
-import { getPrayerTimes } from '@/lib/prayer-times';
+import { getPrayerTimes, getNextPrayer } from '@/lib/prayer-times';
 import type { PrayerTimes, PrayerName } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHijriDate } from '@/lib/hijri-date';
-import { format } from 'date-fns';
+import { format, formatDistanceToNowStrict, parse } from 'date-fns';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 
@@ -30,6 +30,8 @@ export default function PrayerPage() {
   const [error, setError] = useState<string | null>(null);
   const [hijriDate, setHijriDate] = useState('');
   const [gregorianDate, setGregorianDate] = useState('');
+  const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: PrayerName; countdown: string } | null>(null);
+
 
   useEffect(() => {
     const fetchTimes = async () => {
@@ -57,12 +59,28 @@ export default function PrayerPage() {
     fetchTimes();
   }, [settings.location, settings.calculationMethod, isLoaded]);
 
+  useEffect(() => {
+    if (!prayerTimes) return;
+
+    const interval = setInterval(() => {
+      const prayer = getNextPrayer(prayerTimes);
+      const countdown = formatDistanceToNowStrict(prayer.time);
+      setNextPrayerInfo({ name: prayer.name as PrayerName, countdown });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [prayerTimes]);
+
   const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>) => {
     const details = prayerDetails[prayerName];
     const time = prayerTimes ? prayerTimes[prayerName] : null;
+    const isNextPrayer = nextPrayerInfo?.name === prayerName;
 
     return (
-      <Card key={prayerName} className="shadow-md hover:shadow-lg transition-shadow">
+      <Card key={prayerName} className={cn(
+          "shadow-md hover:shadow-lg transition-all duration-300",
+          isNextPrayer && "border-primary ring-2 ring-primary/50"
+      )}>
         <CardContent className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             {details.icon}
@@ -71,11 +89,18 @@ export default function PrayerPage() {
               <p className="text-sm text-muted-foreground">{details.timeOfDay}</p>
             </div>
           </div>
-          {isLoading ? (
-            <Skeleton className="h-8 w-20" />
-          ) : (
-            <p className="text-2xl font-bold font-mono text-primary">{time}</p>
-          )}
+           <div className="text-right">
+             {isLoading ? (
+                <Skeleton className="h-8 w-20" />
+            ) : (
+                <p className="text-2xl font-bold font-mono text-primary">{time}</p>
+            )}
+             {isNextPrayer && nextPrayerInfo && (
+                <p className="text-sm font-semibold text-primary animate-pulse">
+                    in {nextPrayerInfo.countdown}
+                </p>
+            )}
+           </div>
         </CardContent>
       </Card>
     );
@@ -130,3 +155,4 @@ export default function PrayerPage() {
     </div>
   );
 }
+
