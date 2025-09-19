@@ -243,7 +243,7 @@ export default function PrayerPage() {
         <h1 className="text-xl font-bold text-foreground">Prayer Times</h1>
       </header>
 
-      <main className="container mx-auto max-w-2xl">
+      <main className="container mx-auto max-w-xl">
         {settings.location && (
           <Card className="mb-6 bg-accent/30 border-primary/20">
             <CardHeader>
