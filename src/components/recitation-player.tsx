@@ -5,9 +5,8 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import YouTube from 'react-youtube';
 import type { YouTubePlayer as YouTubePlayerType } from 'react-youtube';
-import { Play, Repeat, Loader2 } from 'lucide-react';
+import { Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 
 interface RecitationPlayerProps {
     videoId: string;

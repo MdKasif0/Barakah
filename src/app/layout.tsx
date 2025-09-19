@@ -4,6 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import MainNav from '@/components/main-nav';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SettingsProvider } from '@/hooks/use-settings';
+import { PlaylistProvider } from '@/hooks/use-playlist';
+import MiniPlayer from '@/components/recitation/mini-player';
 
 export const metadata: Metadata = {
   title: 'Barakah',
@@ -31,18 +33,21 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <SettingsProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <div className="flex flex-col min-h-screen">
-              <main className="flex-1">{children}</main>
-              <MainNav />
-            </div>
-            <Toaster />
-          </ThemeProvider>
+          <PlaylistProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <div className="flex flex-col min-h-screen">
+                <main className="flex-1 pb-24">{children}</main>
+                <MiniPlayer />
+                <MainNav />
+              </div>
+              <Toaster />
+            </ThemeProvider>
+          </PlaylistProvider>
         </SettingsProvider>
       </body>
     </html>

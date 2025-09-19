@@ -1,13 +1,14 @@
 
 "use client";
 
-import Link from 'next/link';
 import Image from 'next/image';
-import { PlayCircle, Clock } from 'lucide-react';
+import { PlayCircle, Clock, ListPlus, Check } from 'lucide-react';
 import type { RecitationItem } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { usePlaylist } from '@/hooks/use-playlist';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface RecitationCardProps {
   item: RecitationItem;
@@ -22,15 +23,36 @@ function formatDuration(seconds: number): string {
     return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
-
 export function RecitationCard({ item }: RecitationCardProps) {
+  const { playTrack, addToQueue, isInQueue } = usePlaylist();
+  const { toast } = useToast();
   const fallbackThumbnail = `/default-thumbnail.png`;
   const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
 
+  const handlePlay = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    playTrack(item);
+  };
+  
+  const handleAddToQueue = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToQueue(item);
+    toast({
+      title: 'Added to Queue',
+      description: `"${item.title}" has been added to your playlist.`,
+    });
+  };
+  
+  const inQueue = isInQueue(item.id);
+
   return (
-    <Link 
-      href={`/recitation/${item.category}/${item.id}`} 
-      className="group block focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xl"
+    <div 
+      className="group block focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-xl cursor-pointer"
+      onClick={handlePlay}
+      onKeyDown={(e) => e.key === 'Enter' && handlePlay(e as any)}
+      tabIndex={0}
       aria-label={`Play ${item.title}`}
     >
       <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
@@ -52,6 +74,18 @@ export function RecitationCard({ item }: RecitationCardProps) {
                 <span>{formatDuration(item.duration)}</span>
             </div>
            )}
+           <div className="absolute top-2 right-2">
+            <Button
+                variant="secondary"
+                size="icon"
+                className="h-8 w-8 rounded-full bg-black/40 hover:bg-black/60 border-none text-white"
+                onClick={handleAddToQueue}
+                aria-label={inQueue ? 'Item is in queue' : 'Add to queue'}
+                disabled={inQueue}
+              >
+               {inQueue ? <Check className="h-4 w-4"/> : <ListPlus className="h-4 w-4" />}
+            </Button>
+           </div>
         </div>
         <CardContent className="p-4">
           <h3 className="font-semibold text-base leading-tight truncate text-foreground">{item.title}</h3>
@@ -67,6 +101,6 @@ export function RecitationCard({ item }: RecitationCardProps) {
            )}
         </CardContent>
       </Card>
-    </Link>
+    </div>
   );
 }
