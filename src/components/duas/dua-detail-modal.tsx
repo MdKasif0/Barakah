@@ -48,6 +48,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
       audio.addEventListener('pause', handlePause);
       audio.addEventListener('ended', handleEnded);
 
+      // When the modal closes, pause the audio
       return () => {
         audio.pause();
         audio.removeEventListener('play', handlePlay);
@@ -99,7 +100,9 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
   };
 
   const handleCopyLink = () => {
-    const url = `${window.location.origin}/duas?id=${dua.id}`;
+    // Construct a URL that can be handled by the app to open this specific dua
+    // We assume the main Duas page can handle a query param like `?id=...`
+    const url = `${window.location.origin}/duas/${dua.categories[0] || 'general'}?id=${dua.id}`;
     navigator.clipboard.writeText(url).then(() => {
         toast({
             title: "Link Copied",

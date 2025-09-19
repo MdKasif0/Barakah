@@ -61,6 +61,7 @@ function DuaCategoryPageContent() {
         }
         setCategoryDuas(duasForCategory);
         
+        // Handle deep-linked dua ID from URL
         const duaId = searchParams.get('id');
         if (duaId) {
             const allDuas = Object.values(data).flat();
@@ -89,7 +90,8 @@ function DuaCategoryPageContent() {
     const params = new URLSearchParams(searchParams.toString());
     params.set('id', dua.id);
     const categorySlug = dua.categories[0] || 'general';
-    router.replace(`/duas/${categorySlug}?${params.toString()}`, { scroll: false });
+    // Use replace to avoid polluting browser history, but keep the URL shareable
+    router.replace(`/duas/${categoryUrlSlug}?${params.toString()}`, { scroll: false });
   }
 
   const handleCloseModal = () => {
