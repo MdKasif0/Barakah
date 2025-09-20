@@ -80,18 +80,23 @@ export default function IslamicCalendar() {
 
 
   useEffect(() => {
-    if (settingsLoaded && settings.location && date) {
-      setIsLoadingPrayerTimes(true);
-      try {
-        const times = getPrayerTimes(date, settings.location, settings.calculationMethod);
-        setPrayerTimes(times);
-      } catch (error) {
-        console.error("Error fetching prayer times:", error);
-        setPrayerTimes(null);
-      } finally {
-        setIsLoadingPrayerTimes(false);
-      }
+    async function fetchPrayerTimes() {
+        if (settingsLoaded && settings.location && date) {
+          setIsLoadingPrayerTimes(true);
+          try {
+            const times = await getPrayerTimes(date, settings.location, settings.calculationMethod);
+            setPrayerTimes(times);
+          } catch (error) {
+            console.error("Error fetching prayer times:", error);
+            setPrayerTimes(null);
+          } finally {
+            setIsLoadingPrayerTimes(false);
+          }
+        } else if (settingsLoaded && !settings.location) {
+          setIsLoadingPrayerTimes(false);
+        }
     }
+    fetchPrayerTimes();
   }, [date, settings.location, settings.calculationMethod, settingsLoaded]);
   
   const goToToday = () => {

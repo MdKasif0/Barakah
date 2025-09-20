@@ -77,11 +77,13 @@ export function getNextPrayer(prayerTimes: PrayerTimes) {
   return { name: 'Fajr' as PrayerName, time: fajrDateTime };
 }
 
-export function formatPrayerTime(time: string, timeFormat: '12h' | '24h'): string {
+export function formatPrayerTime(time: string | undefined, timeFormat: '12h' | '24h'): string {
+    if (!time) {
+        return "--:--";
+    }
     if (timeFormat === '24h') {
         return time;
     }
     const date = parse(time, 'HH:mm', new Date());
     return format(date, 'h:mm a');
 }
-
