@@ -621,9 +621,6 @@ export default function PrayerDashboard() {
             </div>
         </div>
         
-        {/* Recitation Highlight Card */}
-        <RecitationHighlightCard />
-
         {/* Quran Card: Conditional */}
         {hasReadQuran ? (
           <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
@@ -697,6 +694,9 @@ export default function PrayerDashboard() {
             </div>
           </div>
         </div>
+        
+        {/* Recitation Highlight Card */}
+        <RecitationHighlightCard />
 
         <NamazTimingsCard setIsLocationModalOpen={setIsLocationModalOpen} />
 
@@ -848,5 +848,7 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
 
     
