@@ -244,7 +244,7 @@ export default function PrayerPage() {
                     className="relative z-10 flex flex-col flex-1 p-4" 
                     style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
                 >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center">
                         <Link href="/" passHref>
                             <Button variant="ghost" size="icon" aria-label="Back to Home" className='bg-black/20 hover:bg-black/40 text-white'>
                                 <ChevronLeft />
@@ -258,7 +258,7 @@ export default function PrayerPage() {
                     <div className="flex-1" />
                     <div className="flex justify-between items-end">
                         <div>
-                            {gregorianDate ? <div className="font-bold text-lg">{gregorianDate}</div> : <div className="font-bold text-lg"><Skeleton className="h-6 w-48 bg-white/20" /></div>}
+                            {gregorianDate ? <div>{gregorianDate}</div> : <div><Skeleton className="h-6 w-48 bg-white/20" /></div>}
                             {hijriDate ? <div className="text-sm text-white/80">{hijriDate}</div> : <div className="text-sm text-white/80"><Skeleton className="h-5 w-32 mt-1 bg-white/20" /></div>}
                         </div>
                         {settings.location && (
