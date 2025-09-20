@@ -1,9 +1,5 @@
 
-import { promises as fs } from 'fs';
-import path from 'path';
 import type { RecitationData, RecitationItem } from './types';
-
-const dataDirectory = path.join(process.cwd(), 'public/data/recitation');
 
 /**
  * Extracts the YouTube video ID from a URL.
@@ -14,10 +10,16 @@ const dataDirectory = path.join(process.cwd(), 'public/data/recitation');
 function extractYouTubeId(url: string): string | null {
   if (!url) return null;
   let videoId: string | null = null;
-  // Standard watch URL
-  const urlParams = new URLSearchParams(new URL(url).search);
-  videoId = urlParams.get('v');
-  if (videoId) return videoId;
+  
+  try {
+    const urlObject = new URL(url);
+    // Standard watch URL
+    const urlParams = new URLSearchParams(urlObject.search);
+    videoId = urlParams.get('v');
+    if (videoId) return videoId;
+  } catch (e) {
+    // Invalid URL, proceed to regex matching
+  }
 
   // Shortened URL
   const shortUrlMatch = url.match(/youtu\.be\/([^&?#]+)/);
@@ -33,8 +35,9 @@ function extractYouTubeId(url: string): string | null {
 let cachedData: RecitationData | null = null;
 
 /**
- * Reads all JSON files from the recitation data directory,
+ * Fetches all JSON files from the public recitation data directory,
  * normalizes the data, and caches it.
+ * This function is designed to run on the client-side.
  * @returns A promise that resolves to the structured recitation data.
  */
 export async function loadRecitationData(): Promise<RecitationData> {
@@ -45,24 +48,39 @@ export async function loadRecitationData(): Promise<RecitationData> {
   const allData: RecitationData = {};
 
   try {
-    const filenames = await fs.readdir(dataDirectory);
-    const jsonFiles = filenames.filter(fn => fn.endsWith('.json'));
-
-    for (const filename of jsonFiles) {
-      const category = path.basename(filename, '.json');
-      const filePath = path.join(dataDirectory, filename);
-      const fileContents = await fs.readFile(filePath, 'utf8');
-      
-      const items: RecitationItem[] = JSON.parse(fileContents);
-      
-      // Normalize each item
-      const normalizedItems = items.map(item => ({
-        ...item,
-        youtubeId: extractYouTubeId(item.youtubeUrl)
-      }));
-
-      allData[category] = normalizedItems;
+    // 1. Fetch the index file to discover categories
+    const indexResponse = await fetch('/data/recitation/index.json');
+    if (!indexResponse.ok) {
+        throw new Error('Failed to fetch recitation index');
     }
+    const { categories } = await indexResponse.json();
+
+    // 2. Fetch the JSON file for each category
+    const categoryPromises = categories.map(async (category: string) => {
+        const response = await fetch(`/data/recitation/${category}.json`);
+        if (!response.ok) {
+            console.warn(`Failed to fetch data for category: ${category}`);
+            return [category, []]; // Return empty array for this category
+        }
+        const items: RecitationItem[] = await response.json();
+        
+        // Normalize each item
+        const normalizedItems = items.map(item => ({
+            ...item,
+            youtubeId: extractYouTubeId(item.youtubeUrl)
+        }));
+
+        return [category, normalizedItems];
+    });
+
+    const results = await Promise.all(categoryPromises);
+    
+    for (const [category, items] of results) {
+        if (category) {
+            allData[category as string] = items as RecitationItem[];
+        }
+    }
+
   } catch (error) {
     console.error('Failed to load recitation data:', error);
     // Return empty object on error to prevent app crash
