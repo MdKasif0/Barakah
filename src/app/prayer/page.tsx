@@ -35,11 +35,11 @@ const prayerDetails: { [key in Exclude<PrayerName, 'Sunrise'>]: { icon: React.Re
 };
 
 const prayerCardColors = [
-  "bg-blue-100/30 border-blue-200/50",
-  "bg-yellow-100/30 border-yellow-200/50",
-  "bg-orange-100/30 border-orange-200/50",
-  "bg-red-100/30 border-red-200/50",
-  "bg-indigo-100/30 border-indigo-200/50",
+  "bg-blue-100/30 border-blue-200/50 dark:bg-blue-900/20 dark:border-blue-800/50",
+  "bg-yellow-100/30 border-yellow-200/50 dark:bg-yellow-900/20 dark:border-yellow-800/50",
+  "bg-orange-100/30 border-orange-200/50 dark:bg-orange-900/20 dark:border-orange-800/50",
+  "bg-red-100/30 border-red-200/50 dark:bg-red-900/20 dark:border-red-800/50",
+  "bg-indigo-100/30 border-indigo-200/50 dark:bg-indigo-900/20 dark:border-indigo-800/50",
 ];
 
 function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
@@ -202,7 +202,7 @@ export default function PrayerPage() {
     return (
       <Card key={prayerName} className={cn(
           "shadow-md hover:shadow-lg transition-all duration-300",
-          isNextPrayer && "border-primary ring-2 ring-primary/50",
+          isNextPrayer && "border-primary ring-2 ring-primary/50 dark:ring-primary",
           prayerCardColors[index % prayerCardColors.length]
       )}>
         <CardContent className="p-4 flex items-center justify-between">
@@ -243,18 +243,18 @@ export default function PrayerPage() {
         <h1 className="text-xl font-bold text-foreground">Prayer Times</h1>
       </header>
 
-      <main className="container mx-auto max-w-sm">
+      <main className="container mx-auto max-w-lg px-4">
         {settings.location && (
-          <Card className="mb-6 bg-accent/30 border-primary/20">
+          <Card className="mb-6 bg-gradient-to-br from-primary/10 to-accent/20 border-primary/20 dark:from-primary/20 dark:to-accent/10">
             <CardHeader>
-              <CardTitle className="text-center text-primary text-2xl font-headline">
+              <CardTitle className="text-center text-primary text-2xl font-bold">
                 {gregorianDate || <Skeleton className="h-8 w-64 mx-auto" />}
               </CardTitle>
-              <CardDescription className="text-center">
+              <CardDescription className="text-center text-foreground/80">
                 {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1" />}
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <CardContent className="flex items-center justify-center gap-2 text-sm text-muted-foreground -mt-4 pb-4">
               <MapPin className="h-4 w-4" />
               <span>{settings.location.city}</span>
             </CardContent>
@@ -288,3 +288,5 @@ export default function PrayerPage() {
     </div>
   );
 }
+
+    
