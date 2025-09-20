@@ -272,22 +272,20 @@ export default function PrayerPage() {
             </Card>
         </header>
 
-      <main className="container mx-auto max-w-lg px-4">
-        <div className='-mt-16'>
-            {error && (
-              <Alert variant="destructive" className="mb-6">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>
-                  {error}
-                  <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
-                </AlertDescription>
-              </Alert>
-            )}
+      <main className="container mx-auto max-w-lg px-4 pt-4">
+        {error && (
+            <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>
+                {error}
+                <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+            </AlertDescription>
+            </Alert>
+        )}
 
-            <div className="space-y-4">
-              {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
-            </div>
+        <div className="space-y-4">
+            {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
         </div>
       </main>
 
