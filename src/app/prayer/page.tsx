@@ -234,37 +234,40 @@ export default function PrayerPage() {
 
   return (
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
-      <header className="container mx-auto p-4 flex items-center gap-4">
-        <Link href="/" passHref>
-          <Button variant="ghost" size="icon" aria-label="Back to Home">
-            <ChevronLeft />
-          </Button>
-        </Link>
-        <h1 className="text-xl font-bold text-foreground">Prayer Times</h1>
-      </header>
-
-      <main className="container mx-auto max-w-lg px-4">
-        {settings.location && (
-          <Card 
-            className="mb-6 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col"
-            style={{ backgroundImage: 'url(/prayer-bg.png)' }}
-          >
-            <div className="absolute inset-0 bg-black/30 z-0" />
-            <div className="relative z-10 flex flex-col flex-1">
-              <div className="flex-1" />
-              <div className="p-4 flex justify-between items-end">
-                  <div>
-                    <p className="font-bold text-lg">{gregorianDate || <Skeleton className="h-6 w-48 bg-white/20" />}</p>
-                    <p className="text-sm text-white/80">{hijriDate || <Skeleton className="h-5 w-32 mt-1 bg-white/20" />}</p>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-white/90">
-                    <MapPin className="h-4 w-4" />
-                    <span>{settings.location.city}</span>
+        <header>
+            <Card 
+                className="mb-6 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl"
+                style={{ backgroundImage: 'url(/prayer-bg.png)' }}
+            >
+                <div className="absolute inset-0 bg-black/30 z-0" />
+                <div className="relative z-10 flex flex-col flex-1 p-4 container mx-auto">
+                    <div className="flex items-center justify-between">
+                        <Link href="/" passHref>
+                            <Button variant="ghost" size="icon" aria-label="Back to Home" className='bg-black/20 hover:bg-black/40 text-white'>
+                                <ChevronLeft />
+                            </Button>
+                        </Link>
+                        <h1 className="text-xl font-bold text-white">Prayer Times</h1>
+                        <div className="w-10 h-10" />
+                    </div>
+                    <div className="flex-1" />
+                    <div className="flex justify-between items-end">
+                        <div>
+                            {gregorianDate ? <div className="font-bold text-lg">{gregorianDate}</div> : <Skeleton className="h-6 w-48 bg-white/20" />}
+                            {hijriDate ? <div className="text-sm text-white/80">{hijriDate}</div> : <Skeleton className="h-5 w-32 mt-1 bg-white/20" />}
+                        </div>
+                        {settings.location && (
+                          <div className="flex items-center gap-2 text-sm text-white/90">
+                            <MapPin className="h-4 w-4" />
+                            <span>{settings.location.city}</span>
+                          </div>
+                        )}
+                    </div>
                 </div>
-              </div>
-            </div>
-          </Card>
-        )}
+            </Card>
+        </header>
+
+      <main className="container mx-auto max-w-lg px-4 -mt-10">
 
         {error && (
           <Alert variant="destructive" className="mb-6">
@@ -292,4 +295,5 @@ export default function PrayerPage() {
       />
     </div>
   );
-}
+    
+    
