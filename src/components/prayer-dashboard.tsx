@@ -290,76 +290,112 @@ const RecitationHighlightCard = () => {
     )
 }
 
-const NamazTimingsCard = ({ setIsLocationModalOpen }: { setIsLocationModalOpen: (isOpen: boolean) => void }) => {
-    const { settings, updateSettings, isLoaded } = useSettings();
-    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
-    const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
-    
-    const prayerCardColors = [
-        "bg-blue-100/50 border border-blue-200/80",
-        "bg-green-100/50 border border-green-200/80",
-        "bg-orange-100/50 border border-orange-200/80",
-        "bg-purple-100/50 border border-purple-200/80",
-        "bg-red-100/50 border border-red-200/80",
-    ];
+const NamazTimingsCard = ({
+  setIsLocationModalOpen,
+  prayerTimes,
+  nextPrayerInfo,
+  currentDate,
+}: {
+  setIsLocationModalOpen: (isOpen: boolean) => void;
+  prayerTimes: PrayerTimes | null;
+  nextPrayerInfo: { name: string; countdown: string; time: string } | null;
+  currentDate: { islamic: string; gregorian: string } | null;
+}) => {
+  const { settings } = useSettings();
+  const prayerNames: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-    useEffect(() => {
-        if (isLoaded && settings.location) {
-            const fetchTimes = async () => {
-              const times = await getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
-              setPrayerTimes(times);
-            }
-            fetchTimes();
-        }
-        setCurrentDate({
-            islamic: getHijriDate(new Date()),
-            gregorian: format(new Date(), "EEEE, MMMM d, yyyy"),
-        });
-    }, [isLoaded, settings.location, settings.calculationMethod]);
+  const prayerNameMapping: { [key: string]: string } = {
+    Fajr: 'Subuh',
+    Dhuhr: 'Dzuhur',
+    Asr: 'Ashar',
+    Maghrib: 'Maghrib',
+    Isha: 'Isya',
+  };
 
-    const prayerEntries = prayerTimes ? (Object.keys(prayerTimes) as PrayerName[]).filter(p => p !== 'Sunrise') : [];
+  return (
+    <div className="mt-6">
+      <div className="flex justify-between items-center mb-2 px-2">
+        <h3 className="text-lg font-bold">Prayer time</h3>
+        <Button variant="ghost" onClick={() => setIsLocationModalOpen(true)} className="flex items-center gap-1">
+          <MapPin className="h-4 w-4 text-red-500" />
+          <span className="font-semibold">{settings.location?.city || 'Set Location'}</span>
+          <ChevronRight className="h-4 w-4 opacity-50" />
+        </Button>
+      </div>
 
-    return (
-      <Link href="/prayer">
-        <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm dark:border-white/10 dark:bg-white/10 transition-transform hover:scale-[1.02] active:scale-100">
-            <div className="text-center">
-                <div className="flex justify-center items-center gap-2 text-sm text-foreground/80 dark:text-foreground/80">
-                    <MapPin className="h-4 w-4" />
-                    {settings.location ? (
-                        <span>{settings.location.city}</span>
-                    ) : (
-                        <Button variant="link" className="p-0 h-auto text-sm text-foreground/90 dark:text-foreground/90" onClick={(e) => { e.preventDefault(); setIsLocationModalOpen(true);}}>Set Location</Button>
-                    )}
+      <div className="rounded-2xl shadow-lg overflow-hidden border border-border/10">
+        {/* Top part */}
+        <div className="relative bg-[#20C997] text-white p-4">
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="absolute bottom-0 right-0 h-32 w-32">
+            <Image src="/namaz-timing.png" alt="Mosque" fill objectFit="contain" />
+          </div>
+          <div className="relative z-10">
+            {currentDate ? (
+              <>
+                <p className="font-bold text-lg">{currentDate.islamic}</p>
+                <p className="text-xs opacity-90">{currentDate.gregorian}</p>
+              </>
+            ) : (
+              <>
+                <Skeleton className="h-7 w-32 bg-white/20" />
+                <Skeleton className="h-4 w-40 mt-1 bg-white/20" />
+              </>
+            )}
+
+            {nextPrayerInfo ? (
+              <div className="mt-4">
+                <p className="text-3xl font-bold">
+                  {prayerNameMapping[nextPrayerInfo.name] || nextPrayerInfo.name}{' '}
+                  {nextPrayerInfo.time}
+                </p>
+                <div className="inline-flex items-center gap-1.5 bg-black/20 rounded-full px-3 py-1 text-xs mt-1">
+                  <Clock className="h-3 w-3" />
+                  <span>in {nextPrayerInfo.countdown}</span>
                 </div>
-                <h3 className="text-2xl font-bold mt-1 text-foreground dark:text-foreground">Namaz Timings</h3>
-                {currentDate && <p className="text-sm text-foreground/80 dark:text-foreground/80">{currentDate.gregorian} | {currentDate.islamic}</p>}
-            </div>
-            <div className="mt-4 -mx-2 px-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
-                <div className="flex gap-2 text-center" style={{minWidth: 'max-content'}}>
-                    {isLoaded && prayerTimes ? prayerEntries.map((prayer, index) => {
-                        return (
-                            <div key={prayer} className={cn("p-2 rounded-lg w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0 text-foreground", prayerCardColors[index % prayerCardColors.length])}>
-                                <div className="flex justify-center">
-                                    {prayerIcons[prayer as Exclude<PrayerName, 'Sunrise'>]}
-                                </div>
-                                <p className="font-semibold mt-1">{prayer}</p>
-                                <p className="text-sm font-mono">{formatPrayerTime(prayerTimes[prayer], settings.timeFormat)}</p>
-                            </div>
-                        )
-                    }) : Array.from({length: 5}).map((_, i) => (
-                        <div key={i} className={cn("p-2 rounded-lg flex flex-col items-center gap-2 w-[calc((100vw-2rem-1rem-1rem)/3.2)] flex-shrink-0", prayerCardColors[i % prayerCardColors.length])}>
-                            <Skeleton className="h-6 w-6 rounded-full bg-black/20 dark:bg-white/20"/>
-                            <Skeleton className="h-5 w-12 bg-black/20 dark:bg-white/20"/>
-                            <Skeleton className="h-4 w-10 bg-black/20 dark:bg-white/20"/>
-                        </div>
-                    ))}
-                </div>
-            </div>
+              </div>
+            ) : (
+              <div className="mt-4">
+                <Skeleton className="h-9 w-48 bg-white/20" />
+                <Skeleton className="h-5 w-24 mt-2 bg-white/20 rounded-full" />
+              </div>
+            )}
+          </div>
         </div>
-      </Link>
-    )
-}
 
+        {/* Bottom part */}
+        <div className="bg-background p-3">
+          <div className="flex justify-around text-center">
+            {prayerTimes ? (
+              prayerNames.map((prayer) => {
+                const isNext = prayer === nextPrayerInfo?.name;
+                const displayName = prayerNameMapping[prayer] || prayer;
+                return (
+                  <div key={prayer} className="flex flex-col items-center">
+                    <p className={cn("text-sm", isNext ? 'text-red-500 font-bold' : 'text-muted-foreground')}>
+                      {displayName}
+                    </p>
+                    <p className={cn("font-mono font-semibold", isNext ? 'text-red-500' : 'text-foreground')}>
+                      {formatPrayerTime(prayerTimes[prayer], '24h')}
+                    </p>
+                    {isNext && <div className="mt-1 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-red-500"></div>}
+                  </div>
+                );
+              })
+            ) : (
+              Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <Skeleton className="h-4 w-10 bg-muted" />
+                  <Skeleton className="h-5 w-12 bg-muted" />
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 
 export default function PrayerDashboard() {
@@ -505,15 +541,15 @@ export default function PrayerDashboard() {
     const updateCountdown = () => {
       const prayer = getNextPrayer(prayerTimes);
       const newCountdown = formatDistanceToNowStrict(prayer.time, {
-        addSuffix: true,
+        addSuffix: false, // "in" prefix is added manually
       });
       const formattedTime =
         prayer.name in prayerTimes
-          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat)
+          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], '24h')
           : "";
       setNextPrayerInfo({
         name: prayer.name,
-        countdown: newCountdown.replace("in ", ""),
+        countdown: newCountdown.replace(/(\d+)\s(\w)\w+/g, '$1$2'), // "10 minutes" -> "10m"
         time: formattedTime,
       });
     };
@@ -694,11 +730,16 @@ export default function PrayerDashboard() {
             </div>
           </div>
         </div>
+
+        <NamazTimingsCard
+          setIsLocationModalOpen={setIsLocationModalOpen}
+          prayerTimes={prayerTimes}
+          nextPrayerInfo={nextPrayerInfo}
+          currentDate={currentDate}
+        />
         
         {/* Recitation Highlight Card */}
         <RecitationHighlightCard />
-
-        <NamazTimingsCard setIsLocationModalOpen={setIsLocationModalOpen} />
 
         {/* Learning Access */}
         <div className="mt-8">
@@ -848,7 +889,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
-    
-
-    
