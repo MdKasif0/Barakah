@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane, Feather, BookHeart, User, HeartPulse, ShieldQuestion, CalendarPlus, HandCoins } from 'lucide-react';
+import { ChevronLeft, Search, X, Heart, Star, Sun, Moon, Shield, Bed, Coffee, Home, BookOpen, Utensils, Plane, Feather } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Dua } from '@/lib/types';
@@ -18,16 +18,16 @@ const formatCategoryName = (key: string) => {
 };
 
 const categoryIcons: { [key: string]: React.ReactNode } = {
-    "Core Tenets of Faith": <BookHeart className="h-6 w-6"/>,
-    "Daily Routines and Activities": <Sun className="h-6 w-6"/>,
-    "Salah (Prayer) and Worship": <User className="h-6 w-6"/>,
-    "Seeking Knowledge and Guidance": <ShieldQuestion className="h-6 w-6"/>,
-    "Social Interactions and Etiquette": <HandCoins className="h-6 w-6"/>,
-    "Times of Difficulty, Distress, and Relief": <HeartPulse className="h-6 w-6"/>,
-    "Special Occasions and Events": <CalendarPlus className="h-6 w-6"/>,
-    "Seeking Protection": <Shield className="h-6 w-6"/>,
-    "Expressions of Gratitude and Praise": <Feather className="h-6 w-6"/>,
-    "Comprehensive and General Supplications": <Star className="h-6 w-6"/>,
+  "Morning": <Sun className="h-6 w-6" />,
+  "Evening": <Moon className="h-6 w-6" />,
+  "Daily": <Coffee className="h-6 w-6" />,
+  "Sleep": <Bed className="h-6 w-6" />,
+  "Food & Drink": <Utensils className="h-6 w-6" />,
+  "Home & Family": <Home className="h-6 w-6" />,
+  "Travel": <Plane className="h-6 w-6" />,
+  "Protection": <Shield className="h-6 w-6" />,
+  "Knowledge": <BookOpen className="h-6 w-6" />,
+  "General": <Feather className="h-6 w-6" />,
 };
 
 const categoryCardColors = [
