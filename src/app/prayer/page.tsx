@@ -236,7 +236,7 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl"
+                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
                 <div className="absolute inset-0 bg-black/30 z-0" />
@@ -253,8 +253,8 @@ export default function PrayerPage() {
                     <div className="flex-1" />
                     <div className="flex justify-between items-end">
                         <div>
-                            {gregorianDate ? <div className="font-bold text-lg">{gregorianDate}</div> : <Skeleton className="h-6 w-48 bg-white/20" />}
-                            {hijriDate ? <div className="text-sm text-white/80">{hijriDate}</div> : <Skeleton className="h-5 w-32 mt-1 bg-white/20" />}
+                            {gregorianDate ? <div className="font-bold text-lg">{gregorianDate}</div> : <div className="font-bold text-lg"><Skeleton className="h-6 w-48 bg-white/20" /></div>}
+                            {hijriDate ? <div className="text-sm text-white/80">{hijriDate}</div> : <div className="text-sm text-white/80"><Skeleton className="h-5 w-32 mt-1 bg-white/20" /></div>}
                         </div>
                         {settings.location && (
                           <div className="flex items-center gap-2 text-sm text-white/90">
@@ -296,3 +296,5 @@ export default function PrayerPage() {
     </div>
   );
 }
+
+    
