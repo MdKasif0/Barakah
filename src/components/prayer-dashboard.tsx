@@ -305,11 +305,11 @@ const NamazTimingsCard = ({
   const prayerNames: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
   const prayerNameMapping: { [key: string]: string } = {
-    Fajr: 'Subuh',
-    Dhuhr: 'Dzuhur',
-    Asr: 'Ashar',
+    Fajr: 'Fajr',
+    Dhuhr: 'Dhuhr',
+    Asr: 'Asr',
     Maghrib: 'Maghrib',
-    Isha: 'Isya',
+    Isha: 'Isha',
   };
 
   return (
@@ -325,42 +325,42 @@ const NamazTimingsCard = ({
 
       <div className="rounded-2xl shadow-lg overflow-hidden border border-border/10">
         {/* Top part */}
-        <div className="relative bg-[#20C997] text-white p-4">
-          <div className="absolute inset-0 bg-black/10"></div>
-          <div className="absolute bottom-0 right-0 h-32 w-32">
-            <Image src="/namaz-timing.png" alt="Mosque" fill objectFit="contain" />
-          </div>
-          <div className="relative z-10">
-            {currentDate ? (
-              <>
-                <p className="font-bold text-lg">{currentDate.islamic}</p>
-                <p className="text-xs opacity-90">{currentDate.gregorian}</p>
-              </>
-            ) : (
-              <>
-                <Skeleton className="h-7 w-32 bg-white/20" />
-                <Skeleton className="h-4 w-40 mt-1 bg-white/20" />
-              </>
-            )}
+        <div className="relative text-white p-4 h-48 flex flex-col justify-between">
+            <Image src="/namaz-timing.png" alt="Mosque background" layout="fill" objectFit="cover" className="z-0" />
+            <div className="absolute inset-0 bg-black/30 z-0"></div>
+            <div className="relative z-10">
+                {currentDate ? (
+                <>
+                    <p className="font-bold text-base">{currentDate.islamic}</p>
+                    <p className="text-xs opacity-90">{currentDate.gregorian}</p>
+                </>
+                ) : (
+                <>
+                    <Skeleton className="h-6 w-32 bg-white/20" />
+                    <Skeleton className="h-4 w-40 mt-1 bg-white/20" />
+                </>
+                )}
+            </div>
 
-            {nextPrayerInfo ? (
-              <div className="mt-4">
-                <p className="text-3xl font-bold">
-                  {prayerNameMapping[nextPrayerInfo.name] || nextPrayerInfo.name}{' '}
-                  {nextPrayerInfo.time}
-                </p>
-                <div className="inline-flex items-center gap-1.5 bg-black/20 rounded-full px-3 py-1 text-xs mt-1">
-                  <Clock className="h-3 w-3" />
-                  <span>in {nextPrayerInfo.countdown}</span>
+            <div className="relative z-10">
+                {nextPrayerInfo ? (
+                <div className="mt-4">
+                    <p className="text-2xl font-bold">
+                    {prayerNameMapping[nextPrayerInfo.name] || nextPrayerInfo.name}{' '}
+                    {nextPrayerInfo.time}
+                    </p>
+                    <div className="inline-flex items-center gap-1.5 bg-black/20 rounded-full px-3 py-1 text-xs mt-1">
+                    <Clock className="h-3 w-3" />
+                    <span>in {nextPrayerInfo.countdown}</span>
+                    </div>
                 </div>
-              </div>
-            ) : (
-              <div className="mt-4">
-                <Skeleton className="h-9 w-48 bg-white/20" />
-                <Skeleton className="h-5 w-24 mt-2 bg-white/20 rounded-full" />
-              </div>
-            )}
-          </div>
+                ) : (
+                <div className="mt-4">
+                    <Skeleton className="h-8 w-48 bg-white/20" />
+                    <Skeleton className="h-5 w-24 mt-2 bg-white/20 rounded-full" />
+                </div>
+                )}
+            </div>
         </div>
 
         {/* Bottom part */}
@@ -372,10 +372,10 @@ const NamazTimingsCard = ({
                 const displayName = prayerNameMapping[prayer] || prayer;
                 return (
                   <div key={prayer} className="flex flex-col items-center">
-                    <p className={cn("text-sm", isNext ? 'text-red-500 font-bold' : 'text-muted-foreground')}>
+                    <p className={cn("text-xs", isNext ? 'text-red-500 font-bold' : 'text-muted-foreground')}>
                       {displayName}
                     </p>
-                    <p className={cn("font-mono font-semibold", isNext ? 'text-red-500' : 'text-foreground')}>
+                    <p className={cn("font-mono font-semibold text-sm", isNext ? 'text-red-500' : 'text-foreground')}>
                       {formatPrayerTime(prayerTimes[prayer], '24h')}
                     </p>
                     {isNext && <div className="mt-1 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-red-500"></div>}
@@ -889,3 +889,5 @@ export default function PrayerDashboard() {
     </div>
   );
 }
+
+    
