@@ -3,12 +3,11 @@
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { ChevronLeft, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DuaCard } from '@/components/duas/dua-card';
-import { DuaDetailModal } from '@/components/duas/dua-detail-modal';
 import type { Dua } from '@/lib/types';
 import Fuse from 'fuse.js';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -26,11 +25,9 @@ function DuaCategoryPageContent() {
   const [categoryDuas, setCategoryDuas] = useState<Dua[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDua, setSelectedDua] = useState<Dua | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
-  const searchParams = useSearchParams();
   const router = useRouter();
   const params = useParams();
   const categoryUrlSlug = decodeURIComponent(params.category as string);
@@ -60,14 +57,6 @@ function DuaCategoryPageContent() {
             }
         }
         setCategoryDuas(duasForCategory);
-        
-        // Handle deep-linked dua ID from URL
-        const duaId = searchParams.get('id');
-        if (duaId) {
-            const allDuas = Object.values(data).flat();
-            const duaToOpen = allDuas.find((d: Dua) => d.id === duaId);
-            if (duaToOpen) setSelectedDua(duaToOpen);
-        }
 
       } catch (error) {
         console.error(error);
@@ -82,23 +71,11 @@ function DuaCategoryPageContent() {
     if (storedFavorites) {
       setFavorites(JSON.parse(storedFavorites));
     }
-  }, [categoryUrlSlug, searchParams]);
+  }, [categoryUrlSlug]);
 
 
   const handleSelectDua = (dua: Dua) => {
-    setSelectedDua(dua);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('id', dua.id);
-    const categorySlug = dua.categories[0] || 'general';
-    // Use replace to avoid polluting browser history, but keep the URL shareable
-    router.replace(`/duas/${categoryUrlSlug}?${params.toString()}`, { scroll: false });
-  }
-
-  const handleCloseModal = () => {
-    setSelectedDua(null);
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('id');
-    router.replace(`/duas/${categoryUrlSlug}?${params.toString()}`, { scroll: false });
+    router.push(`/duas/view/${dua.id}`);
   }
 
   const handleToggleFavorite = (duaId: string) => {
@@ -227,16 +204,6 @@ function DuaCategoryPageContent() {
           </div>
         )}
       </main>
-
-      {selectedDua && (
-        <DuaDetailModal
-          dua={selectedDua}
-          isOpen={!!selectedDua}
-          onClose={handleCloseModal}
-          isFavorite={favorites.includes(selectedDua.id)}
-          onToggleFavorite={() => handleToggleFavorite(selectedDua.id)}
-        />
-      )}
     </div>
   );
 }

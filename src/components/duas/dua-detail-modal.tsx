@@ -70,7 +70,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
   
   const handleShare = async () => {
     const shareText = `Dua: "${dua.title}"\n\n${dua.arabic}\n\nTranslation: ${dua.translation}\n\nSource: ${dua.source}`;
-    const shareUrl = `${window.location.origin}/duas?id=${dua.id}`;
+    const shareUrl = `${window.location.origin}/duas/view/${dua.id}`;
     
     if (navigator.share) {
       try {
@@ -100,9 +100,7 @@ export function DuaDetailModal({ dua, isOpen, onClose, isFavorite, onToggleFavor
   };
 
   const handleCopyLink = () => {
-    // Construct a URL that can be handled by the app to open this specific dua
-    // We assume the main Duas page can handle a query param like `?id=...`
-    const url = `${window.location.origin}/duas/${dua.categories[0] || 'general'}?id=${dua.id}`;
+    const url = `${window.location.origin}/duas/view/${dua.id}`;
     navigator.clipboard.writeText(url).then(() => {
         toast({
             title: "Link Copied",
