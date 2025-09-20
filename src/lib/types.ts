@@ -65,7 +65,7 @@ export interface RecitationItem {
   thumbnail?: string;
   addedAt: string;
   // Normalized field
-  youtubeId?: string;
+  youtubeId: string | null;
 }
 
 // Type for the structured recitation data
