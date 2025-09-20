@@ -246,23 +246,22 @@ export default function PrayerPage() {
       <main className="container mx-auto max-w-lg px-4">
         {settings.location && (
           <Card 
-            className="mb-6 relative overflow-hidden bg-cover bg-center text-white"
+            className="mb-6 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col"
             style={{ backgroundImage: 'url(/prayer-bg.png)' }}
           >
             <div className="absolute inset-0 bg-black/40 z-0" />
-            <div className="relative z-10">
-              <CardHeader>
-                <CardTitle className="text-center text-2xl font-bold">
-                  {gregorianDate || <Skeleton className="h-8 w-64 mx-auto bg-white/20" />}
-                </CardTitle>
-                <CardDescription className="text-center text-white/80">
-                  {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1 bg-white/20" />}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex items-center justify-center gap-2 text-sm text-white/90 -mt-4 pb-4">
-                <MapPin className="h-4 w-4" />
-                <span>{settings.location.city}</span>
-              </CardContent>
+            <div className="relative z-10 flex flex-col flex-1">
+              <div className="flex-1" />
+              <div className="p-4 flex justify-between items-end">
+                  <div>
+                    <p className="font-bold text-lg">{gregorianDate || <Skeleton className="h-6 w-48 bg-white/20" />}</p>
+                    <p className="text-sm text-white/80">{hijriDate || <Skeleton className="h-5 w-32 mt-1 bg-white/20" />}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-white/90">
+                    <MapPin className="h-4 w-4" />
+                    <span>{settings.location.city}</span>
+                </div>
+              </div>
             </div>
           </Card>
         )}
