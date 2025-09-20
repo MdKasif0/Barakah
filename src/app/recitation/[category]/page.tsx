@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { loadRecitationData } from '@/lib/recitation-loader';
 import { RecitationListItem } from '@/components/recitation/recitation-list-item';
 import { Input } from '@/components/ui/input';
@@ -10,8 +10,9 @@ import { Search } from 'lucide-react';
 import type { RecitationData, RecitationItem } from '@/lib/types';
 import Fuse from 'fuse.js';
 
-function RecitationCategoryPageContent({ params }: { params: { category: string } }) {
-  const { category } = params;
+function RecitationCategoryPageContent() {
+  const params = useParams();
+  const category = params.category as string;
   const [allData, setAllData] = useState<RecitationData | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -98,10 +99,10 @@ function RecitationCategoryPageContent({ params }: { params: { category: string 
   );
 }
 
-export default function RecitationCategoryPage({ params }: { params: { category: string } }) {
+export default function RecitationCategoryPage() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <RecitationCategoryPageContent params={params} />
+      <RecitationCategoryPageContent />
     </Suspense>
   )
 }
