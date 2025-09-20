@@ -249,7 +249,7 @@ export default function PrayerPage() {
             className="mb-6 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col"
             style={{ backgroundImage: 'url(/prayer-bg.png)' }}
           >
-            <div className="absolute inset-0 bg-black/40 z-0" />
+            <div className="absolute inset-0 bg-black/30 z-0" />
             <div className="relative z-10 flex flex-col flex-1">
               <div className="flex-1" />
               <div className="p-4 flex justify-between items-end">
