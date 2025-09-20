@@ -61,7 +61,7 @@ export default function ContactPage() {
         <h1 className="text-xl font-bold text-foreground">Contact Us</h1>
       </header>
       <main className="container mx-auto p-4">
-        <Card className="max-w-2xl mx-auto shadow-lg">
+        <Card className="max-w-2xl mx-auto shadow-lg aspect-[4/3] flex flex-col">
             <CardHeader className="text-center items-center gap-4 p-4 md:p-6">
                 <Avatar className='w-24 h-24 border-4 border-primary/20'>
                     <AvatarImage src="/barakah-logo.png" alt="Barakah App" />
@@ -69,7 +69,7 @@ export default function ContactPage() {
                 </Avatar>
                 <CardTitle className="text-2xl font-bold">Get in Touch</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 p-4 md:p-6">
+            <CardContent className="space-y-4 p-4 md:p-6 flex-1 flex flex-col justify-center">
                 {contactOptions.map((option) => (
                     <div key={option.title} className="p-4 border rounded-lg bg-accent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
