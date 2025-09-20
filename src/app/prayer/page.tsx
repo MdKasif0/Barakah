@@ -250,7 +250,9 @@ export default function PrayerPage() {
                                 <ChevronLeft />
                             </Button>
                         </Link>
-                        <h1 className="text-xl font-bold text-white">Prayer Times</h1>
+                        <div className="flex-grow text-center">
+                            <h1 className="text-xl font-bold text-white">Prayer Times</h1>
+                        </div>
                         <div className="w-10 h-10" />
                     </div>
                     <div className="flex-1" />
