@@ -750,8 +750,8 @@ export default function PrayerDashboard() {
               <ChevronRight className="h-5 w-5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Link href="/books">
+          <div className="flex gap-4 overflow-x-auto pb-2 -mx-2 px-2" style={{ scrollbarWidth: 'none' }}>
+            <Link href="/books" className="w-[48%] flex-shrink-0">
                 <Card className="bg-blue-100/50 border-blue-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">Books</h4>
@@ -762,7 +762,7 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
-            <Link href="/history">
+            <Link href="/history" className="w-[48%] flex-shrink-0">
                 <Card className="bg-orange-100/50 border-orange-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">History</h4>
@@ -773,7 +773,7 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
-            <Link href="/teaching">
+            <Link href="/teaching" className="w-[48%] flex-shrink-0">
                 <Card className="bg-green-100/50 border-green-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">Teaching</h4>
@@ -784,7 +784,7 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
-            <Link href="/sunnah">
+            <Link href="/sunnah" className="w-[48%] flex-shrink-0">
                 <Card className="bg-purple-100/50 border-purple-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">Sunnah</h4>
@@ -795,7 +795,7 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
-             <Link href="/haram-things">
+             <Link href="/haram-things" className="w-[48%] flex-shrink-0">
                 <Card className="bg-red-100/50 border-red-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">Haram Things</h4>
@@ -806,7 +806,7 @@ export default function PrayerDashboard() {
                 </CardContent>
                 </Card>
             </Link>
-             <Link href="/duas">
+             <Link href="/duas" className="w-[48%] flex-shrink-0">
                 <Card className="bg-emerald-100/50 border-emerald-200/80">
                 <CardContent className="p-4 relative h-32">
                     <h4 className="font-semibold">Duas</h4>
