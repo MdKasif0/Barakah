@@ -746,7 +746,7 @@ export default function PrayerDashboard() {
         <div className="mt-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold">Learning access</h3>
-            <Link href="/features" className="text-sm font-semibold text-primary">
+            <Link href="/learning" className="text-sm font-semibold text-primary">
               <ChevronRight className="h-5 w-5" />
             </Link>
           </div>
@@ -895,3 +895,6 @@ export default function PrayerDashboard() {
 
     
 
+
+
+    
