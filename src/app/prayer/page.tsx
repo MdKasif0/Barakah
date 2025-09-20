@@ -236,11 +236,13 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-48 flex flex-col rounded-b-3xl rounded-t-none"
+                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-56 flex flex-col rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
-                <div className="absolute inset-0 bg-black/30 z-0" />
-                <div className="relative z-10 flex flex-col flex-1 p-4 container mx-auto">
+                <div 
+                    className="relative z-10 flex flex-col flex-1 p-4" 
+                    style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
+                >
                     <div className="flex items-center justify-between">
                         <Link href="/" passHref>
                             <Button variant="ghost" size="icon" aria-label="Back to Home" className='bg-black/20 hover:bg-black/40 text-white'>
@@ -267,7 +269,7 @@ export default function PrayerPage() {
             </Card>
         </header>
 
-      <main className="container mx-auto max-w-lg px-4 -mt-10">
+      <main className="container mx-auto max-w-lg px-4 -mt-20">
 
         {error && (
           <Alert variant="destructive" className="mb-6">
