@@ -331,7 +331,7 @@ const NamazTimingsCard = ({
                 <div className="relative z-10">
                     {currentDate ? (
                     <>
-                        <p className="font-bold text-base">{currentDate.islamic}</p>
+                        <p className="font-bold text-lg">{currentDate.islamic}</p>
                         <p className="text-xs opacity-90">{currentDate.gregorian}</p>
                     </>
                     ) : (
@@ -821,7 +821,7 @@ export default function PrayerDashboard() {
         </div>
         
         {/* Contact Us Card */}
-        <div className="mt-8">
+        <div className="mt-8 max-w-md mx-auto">
             <h3 className="text-lg font-bold mb-4">Contact Us</h3>
             <Link href="/contact">
                 <Card className="relative aspect-[4/3] bg-cyan-100/50 border-cyan-200/80 overflow-hidden group">
@@ -894,3 +894,4 @@ export default function PrayerDashboard() {
     
 
     
+
