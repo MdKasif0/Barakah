@@ -236,7 +236,7 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl rounded-t-none"
+                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-48 flex flex-col rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
                 <div className="absolute inset-0 bg-black/30 z-0" />
@@ -296,5 +296,3 @@ export default function PrayerPage() {
     </div>
   );
 }
-
-    
