@@ -245,19 +245,25 @@ export default function PrayerPage() {
 
       <main className="container mx-auto max-w-lg px-4">
         {settings.location && (
-          <Card className="mb-6 bg-gradient-to-br from-primary/10 to-accent/20 border-primary/20 dark:from-primary/20 dark:to-accent/10">
-            <CardHeader>
-              <CardTitle className="text-center text-primary text-2xl font-bold">
-                {gregorianDate || <Skeleton className="h-8 w-64 mx-auto" />}
-              </CardTitle>
-              <CardDescription className="text-center text-foreground/80">
-                {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1" />}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center justify-center gap-2 text-sm text-muted-foreground -mt-4 pb-4">
-              <MapPin className="h-4 w-4" />
-              <span>{settings.location.city}</span>
-            </CardContent>
+          <Card 
+            className="mb-6 relative overflow-hidden bg-cover bg-center text-white"
+            style={{ backgroundImage: 'url(/prayer-bg.png)' }}
+          >
+            <div className="absolute inset-0 bg-black/40 z-0" />
+            <div className="relative z-10">
+              <CardHeader>
+                <CardTitle className="text-center text-2xl font-bold">
+                  {gregorianDate || <Skeleton className="h-8 w-64 mx-auto bg-white/20" />}
+                </CardTitle>
+                <CardDescription className="text-center text-white/80">
+                  {hijriDate || <Skeleton className="h-5 w-40 mx-auto mt-1 bg-white/20" />}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center justify-center gap-2 text-sm text-white/90 -mt-4 pb-4">
+                <MapPin className="h-4 w-4" />
+                <span>{settings.location.city}</span>
+              </CardContent>
+            </div>
           </Card>
         )}
 
@@ -288,5 +294,3 @@ export default function PrayerPage() {
     </div>
   );
 }
-
-    
