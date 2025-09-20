@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -236,7 +237,7 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="mb-8 relative overflow-hidden bg-cover bg-center text-white h-56 flex flex-col rounded-b-3xl rounded-t-none"
+                className="relative overflow-hidden bg-cover bg-center text-white h-56 flex flex-col rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
                 <div 
@@ -269,21 +270,22 @@ export default function PrayerPage() {
             </Card>
         </header>
 
-      <main className="container mx-auto max-w-lg px-4 -mt-20">
+      <main className="container mx-auto max-w-lg px-4">
+        <div className='-mt-16'>
+            {error && (
+              <Alert variant="destructive" className="mb-6">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>
+                  {error}
+                  <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                </AlertDescription>
+              </Alert>
+            )}
 
-        {error && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>
-              {error}
-              <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <div className="space-y-4">
-          {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
+            <div className="space-y-4">
+              {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
+            </div>
         </div>
       </main>
 
