@@ -230,7 +230,7 @@ export default function PrayerPage() {
             <p className="text-lg">{prayerName}</p>
         </div>
         <div className="flex items-center gap-4">
-            <p className="font-mono text-lg">{time || <Skeleton className="h-6 w-20" />}</p>
+            <div className="font-mono text-lg">{time || <Skeleton className="h-6 w-20" />}</div>
             <Button
                 size="icon"
                 variant="ghost"
@@ -267,7 +267,7 @@ export default function PrayerPage() {
             </Card>
         </header>
 
-      <main className="container mx-auto max-w-xl px-4 -mt-16">
+      <main className="container mx-auto max-w-xl px-4 pt-4">
         <div className="flex items-center justify-between p-4">
             <Button variant="ghost" size="icon" onClick={() => changeDate('prev')}>
                 <ChevronLeft className="h-6 w-6 text-orange-400" />
@@ -386,5 +386,7 @@ export default function PrayerPage() {
     </div>
   );
 }
+
+    
 
     
