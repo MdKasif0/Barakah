@@ -248,7 +248,7 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl rounded-t-none"
+                className="relative overflow-hidden bg-cover bg-center text-white h-60 flex flex-col justify-between rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
                 <div 
@@ -264,6 +264,26 @@ export default function PrayerPage() {
                          <h1 className="text-xl font-bold text-white">Prayer Times</h1>
                     </div>
                 </div>
+
+                <Card className="m-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
+                    <div className="p-4 flex items-center justify-around">
+                        <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-white" /></Button>
+                        <div className="text-center">
+                            <div className="text-sm">Suhoor</div>
+                            <div className="font-bold text-lg">
+                                {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                            </div>
+                        </div>
+                        <div className="h-10 w-px bg-white/30"></div>
+                        <div className="text-center">
+                            <div className="text-sm">Iftaar</div>
+                            <div className="font-bold text-lg">
+                                {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                            </div>
+                        </div>
+                        <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-white/70" /></Button>
+                    </div>
+                </Card>
             </Card>
         </header>
 
@@ -295,26 +315,6 @@ export default function PrayerPage() {
                 <div className="text-xs mt-2 opacity-70">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
             </Card>
         </div>
-
-         <Card className="p-4 rounded-2xl shadow-lg">
-            <div className="flex items-center justify-around">
-                <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-orange-400" /></Button>
-                <div className="text-center">
-                    <div className="text-sm text-muted-foreground">Suhoor</div>
-                    <div className="font-bold text-lg">
-                        {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20" />}
-                    </div>
-                </div>
-                <div className="h-10 w-px bg-orange-200/50"></div>
-                <div className="text-center">
-                    <div className="text-sm text-muted-foreground">Iftaar</div>
-                     <div className="font-bold text-lg">
-                        {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
-                    </div>
-                </div>
-                <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-muted-foreground" /></Button>
-            </div>
-        </Card>
 
         {error && (
             <Alert variant="destructive" className="my-6">
@@ -380,3 +380,5 @@ export default function PrayerPage() {
     </div>
   );
 }
+
+    
