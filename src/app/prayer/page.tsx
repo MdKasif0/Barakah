@@ -1,10 +1,9 @@
 
-
 "use client";
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun, LocateFixed } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, AlertCircle, Sunrise, Sunset, Clock, Moon, Sun, LocateFixed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useSettings } from '@/hooks/use-settings';
@@ -12,7 +11,7 @@ import { getPrayerTimes, getNextPrayer, formatPrayerTime, getCityName } from '@/
 import type { PrayerTimes, PrayerName } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHijriDate } from '@/lib/hijri-date';
-import { format, formatDistanceToNowStrict, parse } from 'date-fns';
+import { format, formatDistanceToNowStrict, parse, addDays, subDays } from 'date-fns';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import {
@@ -26,22 +25,16 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from '@/hooks/use-toast';
+import { PrayerIcon, BellIcon, BellOffIcon } from '@/components/ui/icons';
 
 const prayerDetails: { [key in Exclude<PrayerName, 'Sunrise'>]: { icon: React.ReactNode; timeOfDay: string } } = {
-  Fajr: { icon: <Sunrise className="h-8 w-8 text-blue-400" />, timeOfDay: 'Dawn' },
-  Dhuhr: { icon: <Sun className="h-8 w-8 text-yellow-500" />, timeOfDay: 'Noon' },
-  Asr: { icon: <Clock className="h-8 w-8 text-orange-500" />, timeOfDay: 'Afternoon' },
-  Maghrib: { icon: <Sunset className="h-8 w-8 text-red-500" />, timeOfDay: 'Sunset' },
-  Isha: { icon: <Moon className="h-8 w-8 text-indigo-400" />, timeOfDay: 'Night' },
+  Fajr: { icon: <PrayerIcon prayer="Fajr" />, timeOfDay: 'Dawn' },
+  Dhuhr: { icon: <PrayerIcon prayer="Dhuhr" />, timeOfDay: 'Noon' },
+  Asr: { icon: <PrayerIcon prayer="Asr" />, timeOfDay: 'Afternoon' },
+  Maghrib: { icon: <PrayerIcon prayer="Maghrib" />, timeOfDay: 'Sunset' },
+  Isha: { icon: <PrayerIcon prayer="Isha" />, timeOfDay: 'Night' },
 };
 
-const prayerCardColors = [
-  "bg-blue-100/30 border-blue-200/50 dark:bg-blue-900/20 dark:border-blue-800/50",
-  "bg-yellow-100/30 border-yellow-200/50 dark:bg-yellow-900/20 dark:border-yellow-800/50",
-  "bg-orange-100/30 border-orange-200/50 dark:bg-orange-900/20 dark:border-orange-800/50",
-  "bg-red-100/30 border-red-200/50 dark:bg-red-900/20 dark:border-red-800/50",
-  "bg-indigo-100/30 border-indigo-200/50 dark:bg-indigo-900/20 dark:border-indigo-800/50",
-];
 
 function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
     isOpen: boolean;
@@ -107,12 +100,14 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
 
 export default function PrayerPage() {
   const { settings, updateSettings, isLoaded } = useSettings();
+  const [date, setDate] = useState(new Date());
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hijriDate, setHijriDate] = useState('');
   const [gregorianDate, setGregorianDate] = useState('');
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: PrayerName; countdown: string } | null>(null);
+  const [currentPrayer, setCurrentPrayer] = useState<PrayerName | null>(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
   const { toast } = useToast();
@@ -125,10 +120,10 @@ export default function PrayerPage() {
           try {
             setError(null);
             setIsLoading(true);
-            const times = await getPrayerTimes(new Date(), settings.location, settings.calculationMethod);
+            const times = await getPrayerTimes(date, settings.location, settings.calculationMethod);
             setPrayerTimes(times);
-            setHijriDate(getHijriDate(new Date()));
-            setGregorianDate(format(new Date(), 'EEEE, d MMMM yyyy'));
+            setHijriDate(getHijriDate(date));
+            setGregorianDate(format(date, 'EEE, d MMMM yyyy'));
           } catch (e: any) {
             setError(e.message || 'An unexpected error occurred.');
           } finally {
@@ -143,15 +138,34 @@ export default function PrayerPage() {
     };
 
     fetchTimes();
-  }, [settings.location, settings.calculationMethod, isLoaded]);
+  }, [date, settings.location, settings.calculationMethod, isLoaded]);
 
   useEffect(() => {
     if (!prayerTimes) return;
 
     const interval = setInterval(() => {
-      const prayer = getNextPrayer(prayerTimes);
+      const now = new Date();
+      const prayer = getNextPrayer(prayerTimes, now);
       const countdown = formatDistanceToNowStrict(prayer.time);
       setNextPrayerInfo({ name: prayer.name as PrayerName, countdown });
+
+      // Determine current prayer
+      let current: PrayerName | null = null;
+      const prayerEntries = Object.entries(prayerTimes) as [PrayerName, string][];
+      for (let i = prayerEntries.length - 1; i >= 0; i--) {
+        const [name, timeStr] = prayerEntries[i];
+        if (name === 'Sunrise') continue;
+        const prayerTime = parse(timeStr, 'HH:mm', now);
+        if (now >= prayerTime) {
+          current = name;
+          break;
+        }
+      }
+      if (!current) {
+        current = 'Isha'; // Before Fajr, it's still Isha time
+      }
+      setCurrentPrayer(current);
+
     }, 1000);
 
     return () => clearInterval(interval);
@@ -194,42 +208,39 @@ export default function PrayerPage() {
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
   };
+  
+  const changeDate = (direction: 'next' | 'prev') => {
+      setDate(currentDate => direction === 'next' ? addDays(currentDate, 1) : subDays(currentDate, 1));
+  }
 
-  const renderPrayerCard = (prayerName: Exclude<PrayerName, 'Sunrise'>, index: number) => {
+  const renderPrayerRow = (prayerName: Exclude<PrayerName, 'Sunrise'>) => {
     const details = prayerDetails[prayerName];
     const time = prayerTimes ? formatPrayerTime(prayerTimes[prayerName], settings.timeFormat) : null;
+    const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
+    const isNotificationOn = settings.notifications[prayerKey];
     const isNextPrayer = nextPrayerInfo?.name === prayerName;
 
     return (
-      <Card key={prayerName} className={cn(
-          "shadow-md hover:shadow-lg transition-all duration-300",
-          isNextPrayer && "border-primary ring-2 ring-primary/50 dark:ring-primary",
-          prayerCardColors[index % prayerCardColors.length]
+      <div key={prayerName} className={cn(
+          "flex items-center justify-between py-3 border-b border-orange-200/50",
+          isNextPrayer && "text-orange-500 font-bold"
       )}>
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
             {details.icon}
-            <div>
-              <p className="font-bold text-lg text-foreground">{prayerName}</p>
-              <p className="text-sm text-muted-foreground">{details.timeOfDay}</p>
-            </div>
-          </div>
-           <div className="text-right">
-             {isLoading ? (
-                <Skeleton className="h-8 w-20" />
-            ) : time ? (
-                <p className="text-2xl font-bold font-mono text-primary">{time}</p>
-            ) : (
-                <Skeleton className="h-8 w-20" />
-            )}
-             {isNextPrayer && nextPrayerInfo && (
-                <p className="text-sm font-semibold text-primary animate-pulse">
-                    in {nextPrayerInfo.countdown}
-                </p>
-            )}
-           </div>
-        </CardContent>
-      </Card>
+            <p className="text-lg">{prayerName}</p>
+        </div>
+        <div className="flex items-center gap-4">
+            <p className="text-lg font-mono">{time || <Skeleton className="h-6 w-20" />}</p>
+            <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={() => updateSettings({ notifications: { ...settings.notifications, [prayerKey]: !isNotificationOn }})}
+            >
+                {isNotificationOn ? <BellIcon className="h-6 w-6 text-orange-400" /> : <BellOffIcon className="h-6 w-6 text-muted-foreground" />}
+            </Button>
+        </div>
+      </div>
     );
   };
 
@@ -237,56 +248,131 @@ export default function PrayerPage() {
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
         <header>
             <Card 
-                className="relative overflow-hidden bg-cover bg-center text-white h-56 flex flex-col rounded-b-3xl rounded-t-none"
+                className="relative overflow-hidden bg-cover bg-center text-white h-40 flex flex-col rounded-b-3xl rounded-t-none"
                 style={{ backgroundImage: 'url(/prayer-bg.png)' }}
             >
                 <div 
                     className="relative z-10 flex flex-col flex-1 p-4" 
                     style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
                 >
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-4">
                         <Link href="/" passHref>
                             <Button variant="ghost" size="icon" aria-label="Back to Home" className='bg-black/20 hover:bg-black/40 text-white'>
                                 <ChevronLeft />
                             </Button>
                         </Link>
-                        <div className="flex-grow text-center">
-                            <h1 className="text-xl font-bold text-white">Prayer Times</h1>
-                        </div>
-                        <div className="w-10 h-10" />
-                    </div>
-                    <div className="flex-1" />
-                    <div className="flex justify-between items-end">
-                        <div>
-                            {gregorianDate ? <div>{gregorianDate}</div> : <div><Skeleton className="h-6 w-48 bg-white/20" /></div>}
-                            {hijriDate ? <div className="text-sm text-white/80">{hijriDate}</div> : <div className="text-sm text-white/80"><Skeleton className="h-5 w-32 mt-1 bg-white/20" /></div>}
-                        </div>
-                        {settings.location && (
-                          <div className="flex items-center gap-2 text-sm text-white/90">
-                            <MapPin className="h-4 w-4" />
-                            <span>{settings.location.city}</span>
-                          </div>
-                        )}
+                         <h1 className="text-xl font-bold text-white">Prayer Times</h1>
                     </div>
                 </div>
             </Card>
         </header>
 
-      <main className="container mx-auto max-w-lg px-4 pt-4">
+      <main className="container mx-auto max-w-xl px-4 -mt-16">
+        <div className="flex items-center justify-between p-4">
+            <Button variant="ghost" size="icon" onClick={() => changeDate('prev')}>
+                <ChevronLeft className="h-6 w-6 text-orange-400" />
+            </Button>
+            <div className="text-center">
+                <p className="font-bold text-lg text-foreground">{hijriDate || <Skeleton className="h-6 w-32" />}</p>
+                <p className="text-sm text-muted-foreground">{gregorianDate || <Skeleton className="h-5 w-40" />}</p>
+            </div>
+             <Button variant="ghost" size="icon" onClick={() => changeDate('next')}>
+                <ChevronRight className="h-6 w-6 text-orange-400" />
+            </Button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 my-4">
+            <Card className="bg-gradient-to-br from-orange-100 to-amber-200 text-amber-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
+                <p className="text-sm">Now time is</p>
+                <p className="text-xl font-bold text-orange-600">{currentPrayer || <Skeleton className="h-7 w-20" />}</p>
+                {currentPrayer && prayerTimes ? <p className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</p> : <Skeleton className="h-9 w-32 mt-1" />}
+                <p className="text-xs mt-2 opacity-70">Uad time - 5:30pm</p>
+                <div className="absolute -bottom-2 -right-2 opacity-20">
+                    <PrayerIcon prayer="Dhuhr" className="w-24 h-24" />
+                </div>
+            </Card>
+             <Card className="bg-white p-4 rounded-2xl shadow-lg relative overflow-hidden">
+                <p className="text-sm text-muted-foreground">Next prayer is</p>
+                <p className="text-xl font-bold text-orange-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</p>
+                 {nextPrayerInfo && prayerTimes ? <p className="text-3xl font-bold">{formatPrayerTime(prayerTimes[nextPrayerInfo.name], settings.timeFormat)}</p> : <Skeleton className="h-9 w-32 mt-1" />}
+                <p className="text-xs mt-2 text-muted-foreground">Azan - {nextPrayerInfo?.countdown}</p>
+                 <div className="absolute -bottom-4 -right-4 opacity-10">
+                    <PrayerIcon prayer="Dhuhr" className="w-28 h-28" />
+                </div>
+            </Card>
+        </div>
+
+         <Card className="p-4 rounded-2xl shadow-lg">
+            <div className="flex items-center justify-around">
+                <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-orange-400" /></Button>
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Suhoor</p>
+                    <p className="font-bold text-lg">
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20" />}
+                    </p>
+                </div>
+                <div className="h-10 w-px bg-orange-200/50"></div>
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Iftaar</p>
+                     <p className="font-bold text-lg">
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
+                    </p>
+                </div>
+                <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-muted-foreground" /></Button>
+            </div>
+        </Card>
+
         {error && (
-            <Alert variant="destructive" className="mb-6">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>
-                {error}
-                <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
-            </AlertDescription>
+            <Alert variant="destructive" className="my-6">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>
+                    {error}
+                    <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                </AlertDescription>
             </Alert>
         )}
 
-        <div className="space-y-4">
-            {Object.keys(prayerDetails).map((name, index) => renderPrayerCard(name as Exclude<PrayerName, 'Sunrise'>, index))}
-        </div>
+        <Card className="p-4 mt-4 rounded-2xl shadow-lg">
+            <CardHeader className="p-2">
+                <div className="flex items-center gap-2">
+                    <MapPin className="h-6 w-6 text-orange-500" />
+                    <div>
+                        <CardTitle className="text-lg">Al Masjid an Nabawi</CardTitle>
+                        <CardDescription>{settings.location?.city || 'Medina, Saudi Arabia'}</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="px-2 pb-0">
+                {Object.keys(prayerDetails).map((name) => renderPrayerRow(name as Exclude<PrayerName, 'Sunrise'>))}
+            </CardContent>
+        </Card>
+
+        <Card className="p-4 mt-4 rounded-2xl shadow-lg">
+            <div className="flex items-center justify-around">
+                 <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Sunrise</p>
+                    <p className="font-bold text-lg">
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Sunrise'], '12h') : <Skeleton className="h-6 w-20" />}
+                    </p>
+                </div>
+                <div className="h-10 w-px bg-orange-200/50"></div>
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Mid Day</p>
+                     <p className="font-bold text-lg">
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Dhuhr'], '12h') : <Skeleton className="h-6 w-20" />}
+                    </p>
+                </div>
+                 <div className="h-10 w-px bg-orange-200/50"></div>
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Sunset</p>
+                     <p className="font-bold text-lg">
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
+                    </p>
+                </div>
+            </div>
+        </Card>
+
       </main>
 
       <LocationDialog 

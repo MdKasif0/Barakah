@@ -55,8 +55,8 @@ export async function getCityName(latitude: number, longitude: number): Promise<
 }
 
 
-export function getNextPrayer(prayerTimes: PrayerTimes) {
-  const now = new Date();
+export function getNextPrayer(prayerTimes: PrayerTimes, fromDate: Date = new Date()) {
+  const now = fromDate;
   
   for (const prayer of PRAYER_NAMES) {
     if (prayer === 'Sunrise') continue;
@@ -81,9 +81,9 @@ export function formatPrayerTime(time: string | undefined, timeFormat: '12h' | '
     if (!time) {
         return "--:--";
     }
-    if (timeFormat === '24h') {
-        return time;
-    }
     const date = parse(time, 'HH:mm', new Date());
+    if (timeFormat === '24h') {
+        return format(date, 'HH:mm');
+    }
     return format(date, 'h:mm a');
 }
