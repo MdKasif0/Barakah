@@ -54,4 +54,3 @@ export const BellOffIcon = (props: React.SVGProps<SVGSVGElement>) => (
         <path d="m2 2 20 20" />
     </svg>
 );
-

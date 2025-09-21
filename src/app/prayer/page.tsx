@@ -287,18 +287,12 @@ export default function PrayerPage() {
                 <div className="text-xl font-bold text-orange-600">{currentPrayer || <Skeleton className="h-7 w-20" />}</div>
                 {currentPrayer && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
                 <p className="text-xs mt-2 opacity-70">Uad time - 5:30pm</p>
-                <div className="absolute -bottom-2 -right-2 opacity-20">
-                    <PrayerIcon prayer="Dhuhr" className="w-24 h-24" />
-                </div>
             </Card>
              <Card className="bg-white p-4 rounded-2xl shadow-lg relative overflow-hidden">
                 <p className="text-sm text-muted-foreground">Next prayer is</p>
                 <div className="text-xl font-bold text-orange-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
                  {nextPrayerInfo && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[nextPrayerInfo.name], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
                 <div className="text-xs mt-2 text-muted-foreground">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
-                 <div className="absolute -bottom-4 -right-4 opacity-10">
-                    <PrayerIcon prayer="Dhuhr" className="w-28 h-28" />
-                </div>
             </Card>
         </div>
 
@@ -386,7 +380,3 @@ export default function PrayerPage() {
     </div>
   );
 }
-
-    
-
-    
