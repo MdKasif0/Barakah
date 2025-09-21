@@ -277,7 +277,6 @@ export default function PrayerPage() {
                 {showRamadanCard ? (
                     <Card className="absolute bottom-4 left-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
                         <div className="p-4 flex items-center justify-around">
-                            <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-white" /></Button>
                             <div className="text-center">
                                 <div className="text-sm">Suhoor</div>
                                 <div className="font-bold text-lg">
@@ -291,17 +290,18 @@ export default function PrayerPage() {
                                     {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
                                 </div>
                             </div>
-                            <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-white/70" /></Button>
                         </div>
                     </Card>
                 ) : (
                     <Card className="absolute bottom-4 left-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
                         <div className="p-4 text-center">
-                           <div className="text-sm">Countdown to Ramadan</div>
+                           <div className="text-sm font-semibold">Countdown to Ramadan</div>
                             {ramadanCountdown !== null ? (
-                                <div className="font-bold text-lg">{ramadanCountdown} days remaining</div>
+                                <div className="font-bold text-2xl mt-1">
+                                    <span className="text-orange-300">{ramadanCountdown}</span> days
+                                </div>
                             ) : (
-                                <Skeleton className="h-6 w-32 mx-auto mt-1 bg-white/30" />
+                                <Skeleton className="h-8 w-24 mx-auto mt-1 bg-white/30" />
                             )}
                         </div>
                     </Card>
