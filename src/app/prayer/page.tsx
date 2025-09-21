@@ -288,11 +288,11 @@ export default function PrayerPage() {
                 {currentPrayer && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
                 <p className="text-xs mt-2 opacity-70">Uad time - 5:30pm</p>
             </Card>
-             <Card className="bg-gradient-to-br from-sky-100 to-cyan-200 text-sky-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
-                <p className="text-sm text-muted-foreground">Next prayer is</p>
-                <div className="text-xl font-bold text-sky-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
+             <Card className="bg-gradient-to-br from-orange-100 to-amber-200 text-amber-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
+                <p className="text-sm">Next prayer is</p>
+                <div className="text-xl font-bold text-orange-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
                  {nextPrayerInfo && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[nextPrayerInfo.name], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
-                <div className="text-xs mt-2 text-muted-foreground">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
+                <div className="text-xs mt-2 opacity-70">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
             </Card>
         </div>
 
