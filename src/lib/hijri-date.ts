@@ -1,4 +1,9 @@
+
 // A simple implementation of Hijri Date, as the library has CJS/ESM issues with Next.js
+import i18n from 'moment-hijri';
+
+i18n.locale('en');
+
 class HijriDate {
   private date: Date;
   private hijriMonths = [
@@ -60,6 +65,29 @@ export function getHijriDate(date: Date): string {
   const hijri = new HijriDate(date);
   return hijri.toFormat('d MMMM yyyy');
 }
+
+export function isRamadan(date: Date): boolean {
+    return i18n(date).iMonth() + 1 === 9;
+}
+
+export function getCountdownToRamadan(date: Date): number {
+    const hijri = i18n(date);
+    const currentHijriYear = hijri.iYear();
+    
+    // Ramadan of the current Hijri year
+    let nextRamadan = i18n(`${currentHijriYear}/9/1`, 'iYYYY/iM/iD');
+
+    // If Ramadan for this year has already passed
+    if (hijri.isAfter(nextRamadan)) {
+        nextRamadan = i18n(`${currentHijriYear + 1}/9/1`, 'iYYYY/iM/iD');
+    }
+
+    const today = i18n(date).startOf('day');
+    const daysUntilRamadan = nextRamadan.diff(today, 'days');
+
+    return daysUntilRamadan;
+}
+
 
 export function getRamadanSchedule() {
     // This function will need a more robust implementation for accurate Ramadan dates.

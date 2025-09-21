@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -10,7 +11,7 @@ import { useSettings } from '@/hooks/use-settings';
 import { getPrayerTimes, getNextPrayer, formatPrayerTime, getCityName } from '@/lib/prayer-times';
 import type { PrayerTimes, PrayerName } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getHijriDate } from '@/lib/hijri-date';
+import { getHijriDate, isRamadan, getCountdownToRamadan } from '@/lib/hijri-date';
 import { format, formatDistanceToNowStrict, parse, addDays, subDays } from 'date-fns';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
@@ -111,9 +112,17 @@ export default function PrayerPage() {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState({ lat: "", lon: "" });
   const { toast } = useToast();
+  const [showRamadanCard, setShowRamadanCard] = useState(false);
+  const [ramadanCountdown, setRamadanCountdown] = useState<number | null>(null);
 
 
   useEffect(() => {
+    const today = new Date();
+    setShowRamadanCard(isRamadan(today));
+    if (!isRamadan(today)) {
+        setRamadanCountdown(getCountdownToRamadan(today));
+    }
+
     const fetchTimes = async () => {
       if (isLoaded) {
         if (settings.location) {
@@ -265,25 +274,38 @@ export default function PrayerPage() {
                     </div>
                 </div>
 
-                <Card className="m-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
-                    <div className="p-4 flex items-center justify-around">
-                        <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-white" /></Button>
-                        <div className="text-center">
-                            <div className="text-sm">Suhoor</div>
-                            <div className="font-bold text-lg">
-                                {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                {showRamadanCard ? (
+                    <Card className="absolute bottom-4 left-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
+                        <div className="p-4 flex items-center justify-around">
+                            <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-white" /></Button>
+                            <div className="text-center">
+                                <div className="text-sm">Suhoor</div>
+                                <div className="font-bold text-lg">
+                                    {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                                </div>
                             </div>
-                        </div>
-                        <div className="h-10 w-px bg-white/30"></div>
-                        <div className="text-center">
-                            <div className="text-sm">Iftaar</div>
-                            <div className="font-bold text-lg">
-                                {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                            <div className="h-10 w-px bg-white/30"></div>
+                            <div className="text-center">
+                                <div className="text-sm">Iftaar</div>
+                                <div className="font-bold text-lg">
+                                    {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                                </div>
                             </div>
+                            <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-white/70" /></Button>
                         </div>
-                        <Button variant="ghost" size="icon"><BellOffIcon className="w-7 h-7 text-white/70" /></Button>
-                    </div>
-                </Card>
+                    </Card>
+                ) : (
+                    <Card className="absolute bottom-4 left-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl shadow-lg">
+                        <div className="p-4 text-center">
+                           <div className="text-sm">Countdown to Ramadan</div>
+                            {ramadanCountdown !== null ? (
+                                <div className="font-bold text-lg">{ramadanCountdown} days remaining</div>
+                            ) : (
+                                <Skeleton className="h-6 w-32 mx-auto mt-1 bg-white/30" />
+                            )}
+                        </div>
+                    </Card>
+                )}
             </Card>
         </header>
 
@@ -380,5 +402,3 @@ export default function PrayerPage() {
     </div>
   );
 }
-
-    
