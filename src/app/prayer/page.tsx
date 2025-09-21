@@ -227,7 +227,7 @@ export default function PrayerPage() {
       )}>
         <div className="flex items-center gap-4">
             {details.icon}
-            <p className="text-lg">{prayerName}</p>
+            <div className="text-lg">{prayerName}</div>
         </div>
         <div className="flex items-center gap-4">
             <div className="font-mono text-lg">{time || <Skeleton className="h-6 w-20" />}</div>
@@ -288,9 +288,9 @@ export default function PrayerPage() {
                 {currentPrayer && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
                 <p className="text-xs mt-2 opacity-70">Uad time - 5:30pm</p>
             </Card>
-             <Card className="bg-white p-4 rounded-2xl shadow-lg relative overflow-hidden">
+             <Card className="bg-gradient-to-br from-sky-100 to-cyan-200 text-sky-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
                 <p className="text-sm text-muted-foreground">Next prayer is</p>
-                <div className="text-xl font-bold text-orange-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
+                <div className="text-xl font-bold text-sky-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
                  {nextPrayerInfo && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[nextPrayerInfo.name], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
                 <div className="text-xs mt-2 text-muted-foreground">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
             </Card>
@@ -300,14 +300,14 @@ export default function PrayerPage() {
             <div className="flex items-center justify-around">
                 <Button variant="ghost" size="icon"><BellIcon className="w-7 h-7 text-orange-400" /></Button>
                 <div className="text-center">
-                    <p className="text-sm text-muted-foreground">Suhoor</p>
+                    <div className="text-sm text-muted-foreground">Suhoor</div>
                     <div className="font-bold text-lg">
                         {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
                 <div className="h-10 w-px bg-orange-200/50"></div>
                 <div className="text-center">
-                    <p className="text-sm text-muted-foreground">Iftaar</p>
+                    <div className="text-sm text-muted-foreground">Iftaar</div>
                      <div className="font-bold text-lg">
                         {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
                     </div>
@@ -345,21 +345,21 @@ export default function PrayerPage() {
         <Card className="p-4 mt-4 rounded-2xl shadow-lg">
             <div className="flex items-center justify-around">
                  <div className="text-center">
-                    <p className="text-sm text-muted-foreground">Sunrise</p>
+                    <div className="text-sm text-muted-foreground">Sunrise</div>
                     <div className="font-bold text-lg">
                         {prayerTimes ? formatPrayerTime(prayerTimes['Sunrise'], '12h') : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
                 <div className="h-10 w-px bg-orange-200/50"></div>
                 <div className="text-center">
-                    <p className="text-sm text-muted-foreground">Mid Day</p>
+                    <div className="text-sm text-muted-foreground">Mid Day</div>
                      <div className="font-bold text-lg">
                         {prayerTimes ? formatPrayerTime(prayerTimes['Dhuhr'], '12h') : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
                  <div className="h-10 w-px bg-orange-200/50"></div>
                 <div className="text-center">
-                    <p className="text-sm text-muted-foreground">Sunset</p>
+                    <div className="text-sm text-muted-foreground">Sunset</div>
                      <div className="font-bold text-lg">
                         {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
                     </div>
