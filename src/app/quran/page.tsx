@@ -1,28 +1,52 @@
 "use client";
 
 import Link from 'next/link';
-import { ChevronLeft, Headphones, Search } from 'lucide-react';
+import { ChevronLeft, Headphones, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import QuranReader from '@/components/quran-reader';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 export default function QuranPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
+
   return (
     <div className="bg-background min-h-screen animate-fade-in pb-24">
        <header className="container mx-auto p-4 flex items-center gap-4 sticky top-0 bg-background/80 backdrop-blur-md z-10">
-        <h1 className="text-2xl font-bold text-foreground">Quran</h1>
-        <div className="relative flex-1 max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search surah..."
-              className="pl-9 h-10 rounded-full bg-muted/50"
-            />
+        <div className={cn("flex items-center gap-2 transition-all duration-300", isSearchVisible ? 'opacity-0 -translate-x-4' : 'opacity-100 translate-x-0')}>
+            <h1 className="text-2xl font-bold text-foreground">Quran</h1>
         </div>
-        <Button variant="ghost" size="icon">
-          <Headphones className="h-6 w-6 text-foreground" />
-        </Button>
+        
+        <div className="flex-1 flex justify-end">
+            <div className={cn("relative flex items-center transition-all duration-300", isSearchVisible ? "w-full max-w-sm" : "w-10")}>
+                <Search className={cn("absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-opacity cursor-pointer", isSearchVisible && 'opacity-0')} onClick={() => setIsSearchVisible(true)}/>
+                <Input
+                    placeholder="Search surah by name..."
+                    className={cn(
+                        "pl-10 h-10 rounded-full bg-muted/50 transition-all duration-300 w-full",
+                        isSearchVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    )}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+            </div>
+        </div>
+
+        <div className={cn("flex items-center gap-2 transition-all duration-300", isSearchVisible ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0')}>
+            <Button variant="ghost" size="icon">
+                <Headphones className="h-6 w-6 text-foreground" />
+            </Button>
+        </div>
+        {isSearchVisible && (
+            <Button variant="ghost" onClick={() => { setIsSearchVisible(false); setSearchQuery(''); }} className="transition-all duration-300">
+                Cancel
+            </Button>
+        )}
       </header>
+
       <main className="container mx-auto p-4">
          <Tabs defaultValue="sura" className="w-full mb-6">
             <TabsList className="grid w-full max-w-xs grid-cols-2">
@@ -31,7 +55,7 @@ export default function QuranPage() {
             </TabsList>
         </Tabs>
         <h2 className="text-xl font-bold text-foreground mb-4">Sura list</h2>
-        <QuranReader />
+        <QuranReader searchQuery={searchQuery} />
       </main>
     </div>
   );

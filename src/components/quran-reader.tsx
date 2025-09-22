@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -40,21 +39,18 @@ function SurahListItem({ surah, surahNumber }: { surah: SurahMetadata; surahNumb
   );
 }
 
-export default function QuranReader() {
+export default function QuranReader({ searchQuery }: { searchQuery: string }) {
   const [surahs, setSurahs] = useState<SurahMetadata[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const debouncedSearchQuery = useDebounce(searchQuery, 200);
 
   useEffect(() => {
-    // suraMetadata is 1-indexed (index 0 is empty), so we slice from 1
     setSurahs(suraMetadata.slice(1));
     setIsLoading(false);
   }, []);
 
   const fuse = useMemo(() => {
     if (!surahs.length) return null;
-    // We add the original index to each surah object to link back correctly after filtering
     const indexedSurahs = surahs.map((surah, index) => ({...surah, originalIndex: index + 1}));
     return new Fuse(indexedSurahs, {
       keys: ['tname', 'ename', 'name'],
@@ -65,12 +61,10 @@ export default function QuranReader() {
 
   const filteredSurahs = useMemo(() => {
     if (!debouncedSearchQuery) {
-        // Return original surahs with their correct index + 1 as surahNumber
         return surahs.map((surah, index) => ({ item: surah, surahNumber: index + 1 }));
     }
     if (!fuse) return [];
     
-    // fuse.search returns results with the item and its original index
     return fuse.search(debouncedSearchQuery).map((result) => ({
       item: result.item,
       surahNumber: result.item.originalIndex,
