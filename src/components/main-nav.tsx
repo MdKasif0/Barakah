@@ -97,8 +97,10 @@ const navItems = [
 export default function MainNav() {
   const pathname = usePathname();
   
-  // Don't show nav on onboarding pages or the AI chat page
-  if (pathname.startsWith('/onboarding') || pathname === '/' || pathname === '/ai') {
+  const isQuranReadingPage = /^\/quran\/\d+$/.test(pathname);
+
+  // Don't show nav on onboarding pages, AI chat, or Quran reading pages
+  if (pathname.startsWith('/onboarding') || pathname === '/' || pathname === '/ai' || isQuranReadingPage) {
     return null;
   }
 
