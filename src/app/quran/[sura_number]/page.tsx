@@ -4,31 +4,63 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Info, Settings, Play, Check, Bookmark, Copy, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { suraMetadata } from '@/lib/quran-metadata';
 import { getSurah } from '@/lib/quran-loader';
 import type { FullSurah, Verse } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
+import Highlighter from "react-highlight-words";
+import { Badge } from '@/components/ui/badge';
+
+// Helper to convert numbers to Arabic numerals
+const toArabicNumber = (n: number) => {
+  const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return String(n).split('').map(digit => arabicNumbers[parseInt(digit)]).join('');
+};
 
 function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: number }) {
   return (
-    <div className="py-6 border-b border-border/50">
-      <p className="mb-4 text-muted-foreground text-sm font-semibold">{surahNumber}:{verse.numberInSurah}</p>
-      <p className="text-3xl font-arabic leading-loose text-right mb-6 text-primary" dir="rtl">
-        {verse.arabicText}
-      </p>
-       <div className="space-y-2 mb-6">
-        <h3 className="text-base font-semibold text-muted-foreground">Transliteration</h3>
-        <p
-          className="italic text-muted-foreground leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: verse.transliteration }}
-        />
+    <div className="py-6">
+      <div className='flex justify-between items-center mb-6'>
+         <p className="font-semibold">{surahNumber}:{verse.numberInSurah}</p>
+         <p className="text-3xl font-arabic leading-loose text-right text-primary" dir="rtl">
+            {verse.arabicText}
+             <span className="text-xl px-2">
+                &#xFD3F;{toArabicNumber(verse.numberInSurah)}&#xFD3E;
+            </span>
+        </p>
       </div>
-      <p className="text-lg leading-relaxed text-foreground/80">
-        {verse.englishText}
-      </p>
+
+      <div className="space-y-4 mb-6">
+          <Highlighter
+            highlightClassName="bg-transparent text-primary font-bold"
+            searchWords={["Allah"]}
+            autoEscape={true}
+            textToHighlight={verse.transliteration}
+            className="italic text-muted-foreground leading-relaxed text-lg"
+          />
+          <Highlighter
+            highlightClassName="bg-transparent text-primary font-bold"
+            searchWords={["Allah"]}
+            autoEscape={true}
+            textToHighlight={verse.englishText}
+            className="leading-relaxed text-lg text-foreground/90"
+          />
+      </div>
+
+       <div className="flex justify-between items-center mt-4 border-t border-border/50 pt-4">
+            <Badge variant="outline">{surahNumber}:{verse.numberInSurah}</Badge>
+            <div className="flex items-center gap-2 text-muted-foreground">
+                <Button variant="ghost" size="icon"><Play className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon"><Check className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon"><Bookmark className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon"><Copy className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon"><MoreHorizontal className="h-5 w-5" /></Button>
+            </div>
+       </div>
+
     </div>
   );
 }
@@ -52,7 +84,6 @@ function SurahPageContent() {
         setSurah(surahData);
       } catch (error) {
         console.error("Failed to load surah:", error);
-        // Handle error state if needed
       } finally {
         setIsLoading(false);
       }
@@ -90,25 +121,40 @@ function SurahPageContent() {
   }
 
   return (
-    <div className="bg-background min-h-screen pb-24">
-      <header className="container mx-auto p-4 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-10">
+    <div className="bg-background min-h-screen">
+      <header className="container mx-auto p-4 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-10 border-b border-border/50">
         <Link href="/quran" passHref>
           <Button variant="ghost" size="icon">
             <ChevronLeft />
           </Button>
         </Link>
         <div className="text-center">
-            <h1 className="text-xl font-bold font-arabic text-primary">{surah.name}</h1>
-            <p className="text-sm text-muted-foreground">{surah.tname} ({surah.ename})</p>
+            <div className="flex items-center gap-2 justify-center">
+                <h1 className="text-lg font-bold text-foreground">{suraNumber}. {surah.tname}</h1>
+                <ChevronDown className="h-4 w-4" />
+            </div>
+            <p className="text-xs text-muted-foreground">{surah.ename}</p>
         </div>
-        <div className="w-10 text-right font-bold">
-            {suraNumber}
+        <div className='flex items-center gap-2'>
+            <Button variant="ghost" size="icon"><Info className="h-5 w-5"/></Button>
+            <Button variant="ghost" size="icon"><Settings className="h-5 w-5"/></Button>
         </div>
       </header>
 
       <main className="container mx-auto p-4">
+         <div className="flex justify-between items-center py-4">
+            <p className="text-sm font-semibold text-muted-foreground">{surah.tname} ({surah.ename})</p>
+            <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-primary" />
+                <p className="text-sm font-semibold text-muted-foreground">0 / {surah.ayas}</p>
+            </div>
+        </div>
+
         {surah.verses.map((verse, index) => (
-          <VerseDisplay key={index} verse={verse} surahNumber={suraNumber} />
+            <div key={index}>
+                <VerseDisplay verse={verse} surahNumber={suraNumber} />
+                 {index < surah.verses.length - 1 && <Separator />}
+            </div>
         ))}
       </main>
     </div>
@@ -118,7 +164,7 @@ function SurahPageContent() {
 
 export default function SurahPage() {
     return (
-        <Suspense fallback={<div>Loading surah...</div>}>
+        <Suspense fallback={<div className="text-center py-20">Loading surah...</div>}>
             <SurahPageContent />
         </Suspense>
     )
