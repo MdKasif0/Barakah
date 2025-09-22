@@ -11,7 +11,8 @@ import type { SurahMetadata, JuzMetadata, SajdaMetadata } from './types';
  */
 
 export const suraMetadata: SurahMetadata[] = [
-	// [start, ayas, order, rukus, name, tname, ename, type]
+	// The first element is empty to make the array 1-indexed for Surahs
+	{} as SurahMetadata, 
 	{ start: 0, ayas: 7, order: 5, rukus: 1, name: 'الفاتحة', tname: "Al-Faatiha", ename: 'The Opening', type: 'Meccan' },
 	{ start: 7, ayas: 286, order: 87, rukus: 40, name: 'البقرة', tname: "Al-Baqara", ename: 'The Cow', type: 'Medinan' },
 	{ start: 293, ayas: 200, order: 89, rukus: 20, name: 'آل عمران', tname: "Aal-i-Imraan", ename: 'The Family of Imraan', type: 'Medinan' },
@@ -158,7 +159,7 @@ export const sajdaMetadata: SajdaMetadata[] = [
 // Helper to get Sura Name by number
 export function getSuraName(suraNumber: number): string {
     if (suraNumber > 0 && suraNumber <= 114) {
-        return suraMetadata[suraNumber - 1].tname;
+        return suraMetadata[suraNumber].tname;
     }
     return '';
 }
