@@ -52,7 +52,7 @@ export const suraMetadata: SurahMetadata[] = [
 	{ start: 3970, ayas: 88, order: 38, rukus: 5, name: 'ص', tname: "Saad", ename: 'The letter Saad', type: 'Meccan' },
 	{ start: 4058, ayas: 75, order: 59, rukus: 8, name: 'الزمر', tname: "Az-Zumar", ename: 'The Groups', type: 'Meccan' },
 	{ start: 4133, ayas: 85, order: 60, rukus: 9, name: 'غافر', tname: "Al-Ghaafir", ename: 'The Forgiver', type: 'Meccan' },
-	{ start: 4218, ayas: 54, order: 61, rukus: 6, name: 'فصلت', tname: "Fussilat", ename: 'Explained in detail', 'Meccan' },
+	{ start: 4218, ayas: 54, order: 61, rukus: 6, name: 'فصلت', tname: "Fussilat", ename: 'Explained in detail', type: 'Meccan' },
 	{ start: 4272, ayas: 53, order: 62, rukus: 5, name: 'الشورى', tname: "Ash-Shura", ename: 'Consultation', type: 'Meccan' },
 	{ start: 4325, ayas: 89, order: 63, rukus: 7, name: 'الزخرف', tname: "Az-Zukhruf", ename: 'Ornaments of gold', type: 'Meccan' },
 	{ start: 4414, ayas: 59, order: 64, rukus: 3, name: 'الدخان', tname: "Ad-Dukhaan", ename: 'The Smoke', type: 'Meccan' },
@@ -162,3 +162,5 @@ export function getSuraName(suraNumber: number): string {
     }
     return '';
 }
+
+    
