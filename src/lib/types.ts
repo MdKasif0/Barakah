@@ -1,6 +1,3 @@
-
-
-
 export type PrayerName = 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
 export type PrayerTimes = {
@@ -104,4 +101,14 @@ export interface SajdaMetadata {
   sura: number;
   aya: number;
   type: 'recommended' | 'obligatory';
+}
+
+export interface Verse {
+    numberInSurah: number;
+    arabicText: string;
+    englishText: string;
+}
+
+export interface FullSurah extends SurahMetadata {
+    verses: Verse[];
 }
