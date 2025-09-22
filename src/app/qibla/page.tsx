@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 
 export default function QiblaPage() {
   return (
-    <div className="bg-background min-h-screen animate-fade-in">
+    <div 
+      className="min-h-screen animate-fade-in"
+      style={{ background: 'radial-gradient(ellipse at center, #FDF5E6, #FFE4B5)'}}
+    >
        <header className="container mx-auto p-4 flex items-center gap-4">
         <Link href="/" passHref>
             <Button variant="ghost" size="icon">
