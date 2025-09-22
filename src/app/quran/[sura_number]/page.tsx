@@ -41,12 +41,9 @@ function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: numbe
       </div>
 
       <div className="space-y-4 mb-6">
-          <Highlighter
-            highlightClassName="bg-transparent text-primary font-bold"
-            searchWords={["Allah"]}
-            autoEscape={true}
-            textToHighlight={verse.transliteration}
+          <p
             className="italic text-muted-foreground leading-relaxed text-lg"
+            dangerouslySetInnerHTML={{ __html: verse.transliteration }}
           />
           <Highlighter
             highlightClassName="bg-transparent text-primary font-bold"
