@@ -4,7 +4,7 @@
 import { useState, useEffect, Suspense, useRef } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft, ChevronDown, Info, Settings, Play, Check, Bookmark, Copy, MoreHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Settings, Play, Check, Bookmark, Copy, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { suraMetadata } from '@/lib/quran-metadata';
@@ -20,6 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 // Helper to convert numbers to Arabic numerals
 const toArabicNumber = (n: number) => {
@@ -27,10 +29,43 @@ const toArabicNumber = (n: number) => {
   return String(n).split('').map(digit => arabicNumbers[parseInt(digit)]).join('');
 };
 
-function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: number }) {
+function VerseDisplay({ verse, surahNumber, isBookmarked, onToggleBookmark }: { verse: Verse, surahNumber: number, isBookmarked: boolean, onToggleBookmark: () => void }) {
+  const { toast } = useToast();
+
+  const handleCopy = () => {
+    const textToCopy = `
+Sura ${surahNumber}:${verse.numberInSurah}
+${verse.arabicText}
+Transliteration: ${verse.transliteration.replace(/<[^>]+>/g, '')}
+Translation: ${verse.englishText}
+    `;
+    navigator.clipboard.writeText(textToCopy.trim());
+    toast({ title: 'Copied to Clipboard' });
+  };
+
+  const handleShare = async () => {
+    const shareText = `Quran ${surahNumber}:${verse.numberInSurah}\n"${verse.englishText}"`;
+    const shareUrl = window.location.href.split('#')[0] + `#verse-${verse.numberInSurah}`;
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: `Quran ${surahNumber}:${verse.numberInSurah}`,
+                text: shareText,
+                url: shareUrl,
+            });
+        } catch (error) {
+            console.error('Error sharing:', error);
+        }
+    } else {
+        navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+        toast({ title: 'Link Copied', description: 'Share link copied to clipboard.' });
+    }
+  };
+
   return (
     <div className="py-6" id={`verse-${verse.numberInSurah}`}>
-      <div className='flex justify-between items-center mb-6'>
+       <div className='flex justify-between items-center mb-6'>
          <div className="w-16"></div>
          <p className="text-3xl font-arabic leading-loose text-right text-primary" dir="rtl">
             {verse.arabicText}
@@ -58,10 +93,11 @@ function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: numbe
             <Badge variant="outline">{surahNumber}:{verse.numberInSurah}</Badge>
             <div className="flex items-center gap-2 text-muted-foreground">
                 <Button variant="ghost" size="icon"><Play className="h-5 w-5" /></Button>
-                <Button variant="ghost" size="icon"><Check className="h-5 w-5" /></Button>
-                <Button variant="ghost" size="icon"><Bookmark className="h-5 w-5" /></Button>
-                <Button variant="ghost" size="icon"><Copy className="h-5 w-5" /></Button>
-                <Button variant="ghost" size="icon"><MoreHorizontal className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" onClick={onToggleBookmark}>
+                    <Bookmark className={cn("h-5 w-5", isBookmarked && 'fill-primary text-primary')} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleCopy}><Copy className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" onClick={handleShare}><Share2 className="h-5 w-5" /></Button>
             </div>
        </div>
 
@@ -74,6 +110,8 @@ function SurahPageContent() {
   const suraNumber = parseInt(params.sura_number as string, 10);
   const [surah, setSurah] = useState<FullSurah | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (isNaN(suraNumber) || suraNumber < 1 || suraNumber > 114) {
@@ -92,9 +130,26 @@ function SurahPageContent() {
         setIsLoading(false);
       }
     }
+    
+    const storedBookmarks = localStorage.getItem('quran-bookmarks');
+    if (storedBookmarks) {
+        setBookmarks(JSON.parse(storedBookmarks));
+    }
 
     loadSurah();
   }, [suraNumber]);
+
+  const handleToggleBookmark = (verseKey: string) => {
+    const newBookmarks = bookmarks.includes(verseKey)
+      ? bookmarks.filter(b => b !== verseKey)
+      : [...bookmarks, verseKey];
+      
+    setBookmarks(newBookmarks);
+    localStorage.setItem('quran-bookmarks', JSON.stringify(newBookmarks));
+    toast({
+        title: bookmarks.includes(verseKey) ? 'Bookmark Removed' : 'Bookmark Added',
+    });
+  };
   
   const scrollToVerse = (verseNumber: number) => {
     const element = document.getElementById(`verse-${verseNumber}`);
@@ -150,8 +205,8 @@ function SurahPageContent() {
                     <p className="text-xs text-muted-foreground">{surah.ename}</p>
                 </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56">
-                <ScrollArea className="h-72">
+            <DropdownMenuContent className="w-64">
+                <ScrollArea className="h-80">
                  {surah.verses.map(verse => (
                     <DropdownMenuItem key={verse.numberInSurah} onSelect={() => scrollToVerse(verse.numberInSurah)}>
                         Verse {verse.numberInSurah}
@@ -175,12 +230,20 @@ function SurahPageContent() {
             </div>
         </div>
 
-        {surah.verses.map((verse, index) => (
-            <div key={index}>
-                <VerseDisplay verse={verse} surahNumber={suraNumber} />
-                 {index < surah.verses.length - 1 && <Separator />}
-            </div>
-        ))}
+        {surah.verses.map((verse, index) => {
+            const verseKey = `${suraNumber}:${verse.numberInSurah}`;
+            return (
+              <div key={index}>
+                  <VerseDisplay 
+                      verse={verse} 
+                      surahNumber={suraNumber} 
+                      isBookmarked={bookmarks.includes(verseKey)}
+                      onToggleBookmark={() => handleToggleBookmark(verseKey)}
+                  />
+                   {index < surah.verses.length - 1 && <Separator />}
+              </div>
+            )
+        })}
       </main>
     </div>
   );
