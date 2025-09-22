@@ -162,7 +162,6 @@ function SurahPageContent() {
         </DropdownMenu>
 
         <div className='flex items-center gap-2'>
-            <Button variant="ghost" size="icon"><Info className="h-5 w-5"/></Button>
             <Button variant="ghost" size="icon"><Settings className="h-5 w-5"/></Button>
         </div>
       </header>
