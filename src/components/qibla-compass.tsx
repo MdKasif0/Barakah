@@ -207,16 +207,21 @@ export default function QiblaCompass() {
         }
         setIsLocationModalOpen(false);
       },
-      (error) => {
-          console.error("Geolocation Error:", error.message);
+      (geoError) => {
+          console.error("Geolocation Error:", geoError.message);
+          
           if (!silentFail || !settings.location) {
              setIsLocationModalOpen(true);
           }
           if (!silentFail) {
+            const description = geoError.code === geoError.PERMISSION_DENIED 
+                ? "Location access was denied. Please enable it in your browser or device settings."
+                : "Unable to retrieve your location. Please check your device's location services.";
+
             toast({ 
                 variant: "destructive", 
                 title: "Could Not Get Location",
-                description: "Please ensure your device's location service is enabled and grant permission."
+                description: description
             });
           }
       }
@@ -235,15 +240,16 @@ export default function QiblaCompass() {
   
   if (!settings.location && !isLocationModalOpen) {
     return (
-        <div className='pb-24 flex items-center justify-center h-screen'>
+        <div className='flex flex-col gap-4 items-center justify-center min-h-[50vh] p-4 text-center'>
+             <Compass className="h-16 w-16 text-primary" />
             <Alert>
                 <Compass className="h-4 w-4" />
-                <AlertTitle>Location needed</AlertTitle>
+                <AlertTitle>Location Needed</AlertTitle>
                 <AlertDescription>
-                    Please set your location to use the Qibla compass.
-                    <Button variant="link" className="p-0 h-auto ml-1" onClick={() => handleGeolocation()}>Get Location</Button>
+                    To provide an accurate Qibla direction, please enable location services.
                 </AlertDescription>
             </Alert>
+            <Button onClick={() => handleGeolocation()}>Enable Location</Button>
         </div>
     )
   }
@@ -420,4 +426,6 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
+    
+
     
