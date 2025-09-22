@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { ChevronLeft, Headphones, Search, X } from 'lucide-react';
+import { Headphones, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import QuranReader from '@/components/quran-reader';
 import { Input } from '@/components/ui/input';
@@ -22,11 +22,6 @@ export default function QuranPage() {
         </div>
         
         <div className={cn("flex-1 flex justify-end items-center transition-all duration-300")}>
-            {!isSearchVisible && (
-                <Button variant="ghost" size="icon" onClick={() => setIsSearchVisible(true)} className="flex-shrink-0">
-                    <Search className="h-6 w-6 text-foreground" />
-                </Button>
-            )}
             <div className={cn("relative w-full flex items-center transition-all duration-300", isSearchVisible ? 'opacity-100' : 'opacity-0 pointer-events-none')}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
@@ -42,9 +37,14 @@ export default function QuranPage() {
         </div>
 
         <div className={cn("flex items-center gap-2 transition-all duration-300", isSearchVisible ? 'opacity-0 translate-x-4 pointer-events-none w-0' : 'opacity-100 translate-x-0 w-auto')}>
-            <Button variant="ghost" size="icon">
-                <Headphones className="h-6 w-6 text-foreground" />
+            <Button variant="ghost" size="icon" onClick={() => setIsSearchVisible(true)} className="flex-shrink-0">
+                <Search className="h-6 w-6 text-foreground" />
             </Button>
+            <Link href="/recitation" passHref>
+              <Button variant="ghost" size="icon">
+                  <Headphones className="h-6 w-6 text-foreground" />
+              </Button>
+            </Link>
         </div>
         
       </header>
