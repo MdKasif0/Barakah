@@ -163,5 +163,3 @@ export function getSuraName(suraNumber: number): string {
     }
     return '';
 }
-
-    
