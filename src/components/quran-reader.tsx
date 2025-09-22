@@ -42,13 +42,16 @@ export default function QuranReader() {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
+    // suraMetadata is 1-indexed (index 0 is empty), so we slice from 1
     setSurahs(suraMetadata.slice(1));
     setIsLoading(false);
   }, []);
 
   const fuse = useMemo(() => {
     if (!surahs.length) return null;
-    return new Fuse(surahs, {
+    // We add the original index to each surah object to link back correctly after filtering
+    const indexedSurahs = surahs.map((surah, index) => ({...surah, originalIndex: index + 1}));
+    return new Fuse(indexedSurahs, {
       keys: ['tname', 'ename', 'name'],
       includeScore: true,
       threshold: 0.3,
@@ -56,9 +59,17 @@ export default function QuranReader() {
   }, [surahs]);
 
   const filteredSurahs = useMemo(() => {
-    if (!debouncedSearchQuery) return surahs;
+    if (!debouncedSearchQuery) {
+        // Return original surahs with their correct index + 1 as surahNumber
+        return surahs.map((surah, index) => ({ item: surah, surahNumber: index + 1 }));
+    }
     if (!fuse) return [];
-    return fuse.search(debouncedSearchQuery).map((result) => result.item);
+    
+    // fuse.search returns results with the item and its original index
+    return fuse.search(debouncedSearchQuery).map((result) => ({
+      item: result.item,
+      surahNumber: result.item.originalIndex,
+    }));
   }, [debouncedSearchQuery, fuse, surahs]);
 
   if (isLoading) {
@@ -83,10 +94,9 @@ export default function QuranReader() {
         />
       </div>
       <div className="space-y-3">
-        {filteredSurahs.map((surah, index) => {
-          const surahNumber = suraMetadata.findIndex(s => s.tname === surah.tname);
-          return <SurahListItem key={surahNumber} surah={surah} surahNumber={surahNumber} />;
-        })}
+        {filteredSurahs.map(({ item, surahNumber }) => (
+          <SurahListItem key={surahNumber} surah={item} surahNumber={surahNumber} />
+        ))}
       </div>
       {filteredSurahs.length === 0 && (
         <div className="text-center text-muted-foreground py-16">
