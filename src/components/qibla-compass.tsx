@@ -354,7 +354,7 @@ export default function QiblaCompass() {
             </Alert>
         )}
         
-        <div className="flex flex-col gap-4 p-4 rounded-lg bg-accent/50 w-full">
+        <div className="flex flex-col gap-4 p-4 rounded-lg bg-background/30 backdrop-blur-sm border w-full">
             <p className="text-lg font-semibold">
                 Qibla is at <span className="font-bold text-primary">{qiblaDirection.toFixed(1)}°</span> from North
             </p>
