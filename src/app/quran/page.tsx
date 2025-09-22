@@ -31,15 +31,13 @@ export default function QuranPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                     placeholder="Search surah by name..."
-                    className="pl-10 h-10 rounded-full bg-muted/50 w-full"
+                    className="pl-10 pr-10 h-10 rounded-full bg-muted/50 w-full"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
-                {searchQuery && (
-                    <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full" onClick={() => setSearchQuery('')}>
-                        <X className="h-4 w-4" />
-                    </Button>
-                )}
+                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full" onClick={() => { setIsSearchVisible(false); setSearchQuery(''); }}>
+                    <X className="h-4 w-4" />
+                </Button>
             </div>
         </div>
 
@@ -49,11 +47,6 @@ export default function QuranPage() {
             </Button>
         </div>
         
-        {isSearchVisible && (
-            <Button variant="ghost" onClick={() => { setIsSearchVisible(false); setSearchQuery(''); }}>
-                Cancel
-            </Button>
-        )}
       </header>
 
       <main className="container mx-auto p-4">
