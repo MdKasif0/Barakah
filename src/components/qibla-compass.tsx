@@ -275,7 +275,7 @@ export default function QiblaCompass() {
             <Alert className="mt-4">
                 <Compass className="h-4 w-4" />
                 <AlertTitle>How to use</AlertTitle>
-                <AlertDescription>Turn your phone until the dial points North and the Kaaba icon aligns with the top arrow.</AlertDescription>
+                <AlertDescription>Turn your phone until the dial points to the Kaaba icon</AlertDescription>
             </Alert>
         </div>
     )
