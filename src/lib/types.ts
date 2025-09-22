@@ -1,5 +1,6 @@
 
 
+
 export type PrayerName = 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
 export type PrayerTimes = {
@@ -71,4 +72,36 @@ export interface RecitationItem {
 // Type for the structured recitation data
 export interface RecitationData {
   [category: string]: RecitationItem[];
+}
+
+
+// Quran Metadata Types
+export interface SurahMetadata {
+  /** The absolute starting verse index of the sura. */
+  start: number;
+  /** The number of verses in the sura. */
+  ayas: number;
+  /** The revelation order of the sura. */
+  order: number;
+  /** The number of rukus in the sura. */
+  rukus: number;
+  /** The Arabic name of the sura. */
+  name: string;
+  /** The transliterated name of the sura. */
+  tname: string;
+  /** The English name of the sura. */
+  ename: string;
+  /** The type of the sura (Meccan or Medinan). */
+  type: 'Meccan' | 'Medinan';
+}
+
+export interface JuzMetadata {
+  sura: number;
+  aya: number;
+}
+
+export interface SajdaMetadata {
+  sura: number;
+  aya: number;
+  type: 'recommended' | 'obligatory';
 }
