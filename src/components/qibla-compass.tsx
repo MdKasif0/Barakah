@@ -315,7 +315,6 @@ export default function QiblaCompass() {
                 <div className='w-8 h-8 rounded-full bg-white dark:bg-zinc-800 border-2 border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-lg'>
                      <Image src="/kaaba-logo.png" alt="Kaaba" width={20} height={20} />
                 </div>
-                 <div className='w-0 h-0 border-x-4 border-x-transparent border-t-[8px] border-t-orange-500 mt-1' />
             </div>
 
             {/* The rotating compass dial */}
@@ -330,10 +329,6 @@ export default function QiblaCompass() {
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-2xl font-bold">W</span>
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-2xl font-bold">E</span>
 
-                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(45deg) translateX(-100px) ' }} />
-                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(135deg) translateX(-100px) ' }} />
-                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(225deg) translateX(-100px) ' }} />
-                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(315deg) translateX(-100px) ' }} />
                 </div>
             </div>
             
