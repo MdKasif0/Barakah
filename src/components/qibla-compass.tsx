@@ -215,7 +215,7 @@ export default function QiblaCompass() {
           }
           if (!silentFail) {
             const description = geoError.code === geoError.PERMISSION_DENIED 
-                ? "Location access was denied. Please enable it in your browser or device settings."
+                ? "Location access was denied. You can enter your location manually."
                 : "Unable to retrieve your location. Please check your device's location services.";
 
             toast({ 
@@ -426,6 +426,8 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
+    
+
     
 
     
