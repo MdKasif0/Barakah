@@ -91,12 +91,16 @@ export default function QiblaCompass() {
   }, []);
   
   useEffect(() => {
-    if (isLoaded && settings.location) {
-      calculateQibla(settings.location.latitude, settings.location.longitude);
-    } else if (isLoaded && !settings.location) {
-        setIsLocationModalOpen(true);
+    if (isLoaded) {
+      handleGeolocation(true); // Attempt to get location on component mount
     }
-  }, [settings.location, isLoaded, calculateQibla]);
+  }, [isLoaded]);
+
+  useEffect(() => {
+    if (settings.location) {
+        calculateQibla(settings.location.latitude, settings.location.longitude);
+    }
+  }, [settings.location, calculateQibla]);
   
   const wasAligned = useRef(false);
 
@@ -168,7 +172,7 @@ export default function QiblaCompass() {
     };
   }, []);
 
-  const handleManualLocationSubmit = () => {
+  const handleManualLocationSubmit = async () => {
     const lat = parseFloat(manualLocation.lat);
     const lon = parseFloat(manualLocation.lon);
 
@@ -177,23 +181,45 @@ export default function QiblaCompass() {
       return;
     }
 
-    const newLocation = { latitude: lat, longitude: lon, city: "Manual Location" };
+    const cityName = await getCityName(lat, lon);
+    const newLocation = { latitude: lat, longitude: lon, city: cityName };
     updateSettings({ location: newLocation });
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
   };
 
-  const handleGeolocation = () => {
+  const handleGeolocation = (silentFail = false) => {
+    if (!navigator.geolocation) {
+        if (!silentFail) {
+            toast({ variant: "destructive", title: "Geolocation Not Supported" });
+        }
+        setIsLocationModalOpen(true);
+        return;
+    }
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
         const cityName = await getCityName(latitude, longitude);
         const newLocation = { latitude, longitude, city: cityName };
         updateSettings({ location: newLocation });
-        toast({ title: "Location updated successfully!" });
+        if (!silentFail) {
+            toast({ title: "Location updated successfully!" });
+        }
         setIsLocationModalOpen(false);
       },
-      (error) => toast({ variant: "destructive", title: "Geolocation Error", description: error.message })
+      (error) => {
+          console.error("Geolocation Error:", error.message);
+          if (!silentFail || !settings.location) {
+             setIsLocationModalOpen(true);
+          }
+          if (!silentFail) {
+            toast({ 
+                variant: "destructive", 
+                title: "Could Not Get Location",
+                description: "Please ensure your device's location service is enabled and grant permission."
+            });
+          }
+      }
     );
   };
   
@@ -207,18 +233,17 @@ export default function QiblaCompass() {
     )
   }
   
-  if (!settings.location) {
+  if (!settings.location && !isLocationModalOpen) {
     return (
-        <div className='pb-24'>
+        <div className='pb-24 flex items-center justify-center h-screen'>
             <Alert>
                 <Compass className="h-4 w-4" />
                 <AlertTitle>Location needed</AlertTitle>
                 <AlertDescription>
                     Please set your location to use the Qibla compass.
-                    <Button variant="link" className="p-0 h-auto ml-1" onClick={() => setIsLocationModalOpen(true)}>Set Location</Button>
+                    <Button variant="link" className="p-0 h-auto ml-1" onClick={() => handleGeolocation()}>Get Location</Button>
                 </AlertDescription>
             </Alert>
-            <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}}/>
         </div>
     )
   }
@@ -248,7 +273,7 @@ export default function QiblaCompass() {
         <div className='flex flex-col gap-2'>
             <div className='flex items-center justify-center gap-2 text-lg font-semibold text-foreground'>
                 <MapPin className="h-5 w-5 text-primary"/>
-                <p>{settings.location.city}</p>
+                <p>{settings.location?.city || 'Unknown Location'}</p>
             </div>
              {isAligned ? (
                 <div className="flex items-center justify-center gap-2 text-2xl font-bold text-green-500 animate-pulse">
@@ -257,7 +282,7 @@ export default function QiblaCompass() {
                 </div>
             ) : (
                 <p className="text-2xl font-bold text-muted-foreground">
-                    {distance.toFixed(0)} KM to Ka'bah
+                    {distance > 0 ? `${distance.toFixed(0)} KM to Ka'bah` : 'Calculating...'}
                 </p>
             )}
         </div>
@@ -328,7 +353,7 @@ export default function QiblaCompass() {
             </div>
         </div>
 
-         <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}} />
+         <LocationDialog isOpen={isLocationModalOpen} onOpenChange={setIsLocationModalOpen} {...{handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit}}/>
     </div>
   );
 }
@@ -337,7 +362,7 @@ export default function QiblaCompass() {
 function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    handleGeolocation: () => void;
+    handleGeolocation: (silentFail?: boolean) => void;
     manualLocation: { lat: string, lon: string };
     setManualLocation: (loc: { lat: string, lon: string }) => void;
     handleManualLocationSubmit: () => void;
@@ -348,11 +373,11 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
                 <DialogHeader>
                     <DialogTitle>Set Your Location</DialogTitle>
                     <DialogDescription>
-                        Allow access to your location for accurate Qibla direction, or enter coordinates manually.
+                        For an accurate Qibla direction, please enable location services or enter your coordinates manually.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
-                    <Button onClick={handleGeolocation} className="w-full">
+                    <Button onClick={() => handleGeolocation(false)} className="w-full">
                         <LocateFixed className="mr-2 h-4 w-4" />
                         Use My Current Location
                     </Button>
