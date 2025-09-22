@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -22,7 +21,7 @@ function SurahListItem({ surah, surahNumber }: { surah: SurahMetadata; surahNumb
           </div>
            <div className="flex items-center gap-4 z-10">
             <div className="flex flex-col">
-              <p className="font-bold text-lg text-foreground">{surah.tname}</p>
+              <p className="font-serif text-lg text-foreground font-bold">{surah.tname}</p>
               <p className="text-sm text-muted-foreground">{surah.ename}</p>
                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                 <CheckCircle2 className="h-3 w-3" />

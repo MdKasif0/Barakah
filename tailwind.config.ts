@@ -1,4 +1,3 @@
-
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -15,6 +14,7 @@ export default {
         headline: ['Poppins', 'sans-serif'],
         arabic: ['Noto Naskh Arabic', 'serif'],
         code: ['monospace'],
+        serif: ['"Times New Roman"', 'serif'],
       },
       colors: {
         background: 'hsl(var(--background))',
