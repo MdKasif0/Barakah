@@ -4,30 +4,34 @@ import { useState, useEffect, useMemo } from 'react';
 import { suraMetadata } from '@/lib/quran-metadata';
 import type { SurahMetadata } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
-import { ChevronRight } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { CheckCircle2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebounce } from '@/hooks/use-debounce';
 import Fuse from 'fuse.js';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 function SurahListItem({ surah, surahNumber }: { surah: SurahMetadata; surahNumber: number }) {
   return (
     <Link href={`/quran/${surahNumber}`} passHref>
-      <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary font-bold">
-              {surahNumber}
-            </div>
-            <div>
-              <p className="font-bold text-lg">{surah.tname}</p>
+      <Card className="hover:bg-accent/50 transition-colors cursor-pointer group bg-card">
+        <CardContent className="p-4 flex items-center justify-between relative">
+          <div className="absolute left-4 text-5xl font-bold text-foreground/5 group-hover:text-foreground/10 transition-colors -z-0">
+            {surahNumber}
+          </div>
+           <div className="flex items-center gap-4 z-10">
+            <div className="flex flex-col">
+              <p className="font-bold text-lg text-foreground">{surah.tname}</p>
               <p className="text-sm text-muted-foreground">{surah.ename}</p>
+               <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                <CheckCircle2 className="h-3 w-3" />
+                <span>0 / {surah.ayas} Aya</span>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <p className="font-arabic text-2xl text-primary">{surah.name}</p>
-            <ChevronRight className="h-6 w-6 text-muted-foreground" />
+          <div className="flex flex-col items-end text-right z-10">
+            <p className="font-arabic text-3xl text-primary">{surah.name}</p>
+            <p className="text-xs text-muted-foreground">{surah.ayas} Verses</p>
           </div>
         </CardContent>
       </Card>
@@ -75,9 +79,8 @@ export default function QuranReader() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-12 w-full" />
-        {[...Array(10)].map((_, i) => (
-          <Skeleton key={i} className="h-20 w-full" />
+        {[...Array(5)].map((_, i) => (
+          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
         ))}
       </div>
     );
@@ -85,14 +88,6 @@ export default function QuranReader() {
 
   return (
     <div>
-      <div className="mb-8 max-w-xl mx-auto">
-        <Input
-          placeholder="Search for a Surah by name..."
-          className="h-12 text-base"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
       <div className="space-y-3">
         {filteredSurahs.map(({ item, surahNumber }) => (
           <SurahListItem key={surahNumber} surah={item} surahNumber={surahNumber} />
