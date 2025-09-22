@@ -77,9 +77,10 @@ export async function getSurah(surahNumber: number): Promise<FullSurah | null> {
   }
 
   try {
-    const [arabicVerses, englishVerses] = await Promise.all([
+    const [arabicVerses, englishVerses, transliterationVerses] = await Promise.all([
       getParsedVerses('/data/quran-data/arabic-quran.txt'),
       getParsedVerses('/data/quran-data/english-quran.txt'),
+      getParsedVerses('/data/quran-data/quran-transliteration.txt'),
     ]);
 
     const verses: Verse[] = [];
@@ -89,6 +90,7 @@ export async function getSurah(surahNumber: number): Promise<FullSurah | null> {
         numberInSurah: i,
         arabicText: arabicVerses[key] || '',
         englishText: englishVerses[key] || '',
+        transliteration: transliterationVerses[key] || '',
       });
     }
 

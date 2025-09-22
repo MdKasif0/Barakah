@@ -109,6 +109,7 @@ export interface Verse {
     numberInSurah: number;
     arabicText: string;
     englishText: string;
+    transliteration: string;
 }
 
 export interface FullSurah extends SurahMetadata {

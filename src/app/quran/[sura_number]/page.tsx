@@ -19,6 +19,13 @@ function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: numbe
       <p className="text-3xl font-arabic leading-loose text-right mb-6 text-primary" dir="rtl">
         {verse.arabicText}
       </p>
+       <div className="space-y-2 mb-6">
+        <h3 className="text-base font-semibold text-muted-foreground">Transliteration</h3>
+        <p
+          className="italic text-muted-foreground leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: verse.transliteration }}
+        />
+      </div>
       <p className="text-lg leading-relaxed text-foreground/80">
         {verse.englishText}
       </p>
