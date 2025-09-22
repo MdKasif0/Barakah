@@ -6,7 +6,7 @@ import { useSettings } from '@/hooks/use-settings';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
-import { Compass, LocateFixed, MapPin, CheckCircle, Volume2, VolumeX, ArrowUp } from 'lucide-react';
+import { Compass, LocateFixed, MapPin, CheckCircle, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -94,7 +94,7 @@ export default function QiblaCompass() {
     if (isLoaded) {
       handleGeolocation(true); // Attempt to get location on component mount
     }
-  }, [isLoaded]);
+  }, [isLoaded, calculateQibla]);
 
   useEffect(() => {
     if (settings.location) {
@@ -188,7 +188,7 @@ export default function QiblaCompass() {
     setIsLocationModalOpen(false);
   };
 
-  const handleGeolocation = (silentFail = false) => {
+  const handleGeolocation = useCallback((silentFail = false) => {
     if (!navigator.geolocation) {
         if (!silentFail) {
             toast({ variant: "destructive", title: "Geolocation Not Supported" });
@@ -205,6 +205,7 @@ export default function QiblaCompass() {
         if (!silentFail) {
             toast({ title: "Location updated successfully!" });
         }
+        calculateQibla(latitude, longitude);
         setIsLocationModalOpen(false);
       },
       (geoError) => {
@@ -234,7 +235,7 @@ export default function QiblaCompass() {
           }
       }
     );
-  };
+  }, [updateSettings, calculateQibla, settings.location, toast]);
   
   if (!isLoaded) {
     return (
@@ -274,7 +275,7 @@ export default function QiblaCompass() {
             <Alert className="mt-4">
                 <Compass className="h-4 w-4" />
                 <AlertTitle>How to use</AlertTitle>
-                <AlertDescription>Turn your phone until the Kaaba icon aligns with the arrow at the top.</AlertDescription>
+                <AlertDescription>Turn your phone until the dial points North and the Kaaba icon aligns with the top arrow.</AlertDescription>
             </Alert>
         </div>
     )
@@ -301,44 +302,53 @@ export default function QiblaCompass() {
             )}
         </div>
 
-        <div className="relative w-64 h-64 md:w-80 md:h-80">
-            {/* The static arrow at the top */}
-            <div className='absolute -top-4 left-1/2 -translate-x-1/2 flex flex-col items-center z-10'>
-                <ArrowUp className={cn(
-                    'h-8 w-8 text-primary transition-colors duration-300 drop-shadow-lg',
-                    isAligned && 'text-green-400'
-                )} />
+        <div className="relative w-72 h-72 md:w-80 md:h-80">
+            {/* The static marker at the top */}
+            <div 
+                className='absolute -top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-10'
+                style={{
+                    transform: `translateX(-50%) rotate(${qiblaDirection - (heading ?? 0)}deg)`,
+                    transformOrigin: '50% 160px', // Center of compass
+                    transition: 'transform 0.2s linear'
+                }}
+            >
+                <div className='w-8 h-8 rounded-full bg-white dark:bg-zinc-800 border-2 border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-lg'>
+                     <Image src="/kaaba-logo.png" alt="Kaaba" width={20} height={20} />
+                </div>
+                 <div className='w-0 h-0 border-x-4 border-x-transparent border-t-[8px] border-t-orange-500 mt-1' />
             </div>
 
             {/* The rotating compass dial */}
             <div 
-                className='w-full h-full bg-muted/20 rounded-full transition-transform duration-200 ease-linear border-4 border-muted/30'
+                className='w-full h-full transition-transform duration-200 ease-linear'
                 style={{ transform: `rotate(${-heading}deg)`}}
             >
-                {/* Kaaba Icon on the dial */}
-                <div
-                    className={cn(
-                        'absolute w-full h-full transition-all duration-300',
-                         isAligned && 'drop-shadow-[0_0_15px_hsl(var(--primary))]'
-                    )}
-                    style={{ transform: `rotate(${qiblaDirection}deg)` }}
-                >
-                    <div className={cn(
-                        'absolute top-1 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full flex items-center justify-center bg-primary/80 text-primary-foreground p-1',
-                        isAligned && 'bg-green-400'
-                    )}>
-                        <Image src="/kaaba-logo.png" alt="Kaaba" width={24} height={24} />
-                    </div>
-                </div>
+                <div className="relative w-full h-full border-[3px] border-orange-200 dark:border-orange-800/50 rounded-full">
+                    {/* Cardinal and intercardinal markers */}
+                    <span className="absolute top-3 left-1/2 -translate-x-1/2 text-2xl font-bold">N</span>
+                    <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-2xl font-bold">S</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-2xl font-bold">W</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-2xl font-bold">E</span>
 
-                {/* Cardinal direction markers */}
-                <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-foreground">
-                    <span className="absolute -top-1">N</span>
-                    <span className="absolute -bottom-1">S</span>
-                    <span className="absolute -left-1">W</span>
-                    <span className="absolute -right-1">E</span>
+                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(45deg) translateX(-100px) ' }} />
+                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(135deg) translateX(-100px) ' }} />
+                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(225deg) translateX(-100px) ' }} />
+                    <div className="absolute top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-300 dark:bg-orange-700/50" style={{ transform: 'translateX(100px) rotate(315deg) translateX(-100px) ' }} />
                 </div>
             </div>
+            
+            {/* The static center needle */}
+            <div className="absolute inset-0 flex justify-center items-center">
+                 <div 
+                    className="w-4 h-24 bg-orange-500 rounded-t-full" 
+                    style={{ 
+                        clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
+                        transform: 'translateY(-50%)'
+                    }}
+                 />
+                 <div className="absolute w-8 h-8 bg-orange-500 rounded-full border-2 border-white dark:border-zinc-800 shadow-inner" />
+            </div>
+
         </div>
 
         {error && (
