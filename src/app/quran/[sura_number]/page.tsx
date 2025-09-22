@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useRef } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, ChevronDown, Info, Settings, Play, Check, Bookmark, Copy, MoreHorizontal } from 'lucide-react';
@@ -13,6 +13,13 @@ import type { FullSurah, Verse } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import Highlighter from "react-highlight-words";
 import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 // Helper to convert numbers to Arabic numerals
 const toArabicNumber = (n: number) => {
@@ -22,9 +29,9 @@ const toArabicNumber = (n: number) => {
 
 function VerseDisplay({ verse, surahNumber }: { verse: Verse, surahNumber: number }) {
   return (
-    <div className="py-6">
+    <div className="py-6" id={`verse-${verse.numberInSurah}`}>
       <div className='flex justify-between items-center mb-6'>
-         <p className="font-semibold">{surahNumber}:{verse.numberInSurah}</p>
+         <div className="w-16"></div>
          <p className="text-3xl font-arabic leading-loose text-right text-primary" dir="rtl">
             {verse.arabicText}
              <span className="text-xl px-2">
@@ -91,6 +98,14 @@ function SurahPageContent() {
 
     loadSurah();
   }, [suraNumber]);
+  
+  const scrollToVerse = (verseNumber: number) => {
+    const element = document.getElementById(`verse-${verseNumber}`);
+    if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
 
   if (isLoading) {
     return (
@@ -128,13 +143,27 @@ function SurahPageContent() {
             <ChevronLeft />
           </Button>
         </Link>
-        <div className="text-center">
-            <div className="flex items-center gap-2 justify-center">
-                <h1 className="text-lg font-bold text-foreground">{suraNumber}. {surah.tname}</h1>
-                <ChevronDown className="h-4 w-4" />
-            </div>
-            <p className="text-xs text-muted-foreground">{surah.ename}</p>
-        </div>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <div className="text-center cursor-pointer">
+                    <div className="flex items-center gap-2 justify-center">
+                        <h1 className="text-lg font-bold text-foreground">{suraNumber}. {surah.tname}</h1>
+                        <ChevronDown className="h-4 w-4" />
+                    </div>
+                    <p className="text-xs text-muted-foreground">{surah.ename}</p>
+                </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56">
+                <ScrollArea className="h-72">
+                 {surah.verses.map(verse => (
+                    <DropdownMenuItem key={verse.numberInSurah} onSelect={() => scrollToVerse(verse.numberInSurah)}>
+                        Verse {verse.numberInSurah}
+                    </DropdownMenuItem>
+                 ))}
+                </ScrollArea>
+            </DropdownMenuContent>
+        </DropdownMenu>
+
         <div className='flex items-center gap-2'>
             <Button variant="ghost" size="icon"><Info className="h-5 w-5"/></Button>
             <Button variant="ghost" size="icon"><Settings className="h-5 w-5"/></Button>
