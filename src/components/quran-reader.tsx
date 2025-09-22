@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -88,7 +89,7 @@ export default function QuranReader() {
 
   return (
     <div>
-      <div className="space-y-3">
+      <div className="space-y-4">
         {filteredSurahs.map(({ item, surahNumber }) => (
           <SurahListItem key={surahNumber} surah={item} surahNumber={surahNumber} />
         ))}
