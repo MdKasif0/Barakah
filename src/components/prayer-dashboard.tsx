@@ -587,6 +587,33 @@ export default function PrayerDashboard() {
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
   };
+  
+  const handleShareApp = async () => {
+    const shareData = {
+      title: 'Barakah: Your Islamic Lifestyle Companion',
+      text: 'Check out Barakah, a beautiful app for prayer times, Quran, duas, and more. A modern spiritual experience awaits!',
+      url: 'https://barakah-v3.netlify.app/',
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        // Fallback for desktop or browsers without share API
+        await navigator.clipboard.writeText(shareData.url);
+        toast({
+          title: 'Link Copied!',
+          description: 'App link copied to your clipboard. Share it with your friends and family!',
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Sharing Failed',
+        description: 'Could not share the app at this time.',
+      });
+    }
+  };
 
   return (
     <div className="relative min-h-screen">
@@ -820,19 +847,31 @@ export default function PrayerDashboard() {
           </div>
         </div>
         
-        {/* Contact Us Card */}
-        <div className="mt-8 max-w-md mx-auto">
-            <h3 className="text-lg font-bold mb-4">Contact Us</h3>
-            <Link href="/contact">
-                <Card className="relative aspect-[4/3] bg-cyan-100/50 border-cyan-200/80 overflow-hidden group">
-                    <Image src="/contact-us.png" alt="Contact Us" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-black/40" />
-                    <CardContent className="p-4 relative h-full flex flex-col justify-end text-white">
-                        <h4 className="font-semibold text-lg">Get in Touch</h4>
-                        <p className="text-sm text-white/80">We'd love to hear from you</p>
-                    </CardContent>
-                </Card>
-            </Link>
+        {/* Contact Us & Share Cards */}
+        <div className="mt-8 max-w-md mx-auto space-y-6">
+            <div>
+              <h3 className="text-lg font-bold mb-4">Get in Touch</h3>
+              <Link href="/contact">
+                  <Card className="relative aspect-[3/2] bg-cyan-100/50 border-cyan-200/80 overflow-hidden group">
+                      <Image src="/contact-us.png" alt="Contact Us" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
+                      <div className="absolute inset-0 bg-black/40" />
+                      <CardContent className="p-4 relative h-full flex flex-col justify-end text-white">
+                          <h4 className="font-semibold text-lg">Contact Us</h4>
+                          <p className="text-sm text-white/80">We'd love to hear from you</p>
+                      </CardContent>
+                  </Card>
+              </Link>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-bold mb-4">Share Barakah</h3>
+               <Card 
+                  onClick={handleShareApp}
+                  className="relative aspect-[3/2] overflow-hidden group cursor-pointer"
+               >
+                  <Image src="/share-barakah.png" alt="Share Barakah" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
+              </Card>
+            </div>
         </div>
 
       </div>
@@ -896,5 +935,7 @@ export default function PrayerDashboard() {
     
 
 
+
+    
 
     
