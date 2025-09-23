@@ -1,3 +1,4 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -7,14 +8,42 @@ import { SettingsProvider } from '@/hooks/use-settings';
 import { PlaylistProvider } from '@/hooks/use-playlist';
 import MiniPlayer from '@/components/recitation/mini-player';
 
+const APP_NAME = "Barakah";
+const APP_URL = "https://barakah-v3.netlify.app/";
+const APP_DESCRIPTION = "Barakah is a premium Islamic lifestyle web app offering Quran reading, Sunnah guidance, Prayer times, Duas, Tasbih, Meditation, and Recitations — beautifully designed for a modern spiritual experience.";
+
 export const metadata: Metadata = {
-  title: 'Barakah',
-  description: 'An app for prayer times, Qibla, and Quran.',
+  applicationName: APP_NAME,
+  title: {
+    default: APP_NAME,
+    template: `%s - ${APP_NAME}`,
+  },
+  description: APP_DESCRIPTION,
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Barakah',
+    title: APP_NAME,
+  },
+  openGraph: {
+    type: 'website',
+    siteName: APP_NAME,
+    title: {
+      default: APP_NAME,
+      template: `%s - ${APP_NAME}`,
+    },
+    description: APP_DESCRIPTION,
+    url: APP_URL,
+    images: [`${APP_URL}barakah-cover.png`],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: {
+      default: APP_NAME,
+      template: `%s - ${APP_NAME}`,
+    },
+    description: APP_DESCRIPTION,
+    images: [`${APP_URL}barakah-cover.png`],
   },
 };
 
