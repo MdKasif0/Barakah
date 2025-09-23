@@ -1,0 +1,14 @@
+
+[
+  {
+    "id": "recite-quran-001",
+    "title": "Surah Al-Fatihah",
+    "youtubeUrl": "https://www.youtube.com/watch?v=k-K29L5Vv-A",
+    "category": "quran",
+    "description": "A beautiful recitation of The Opening by Mishary Rashid Alafasy.",
+    "duration": 65,
+    "tags": ["mishary", "alafasy", "fatiha", "quran"],
+    "thumbnail": "https://i.ytimg.com/vi/k-K29L5Vv-A/hqdefault.jpg",
+    "addedAt": "2024-01-01T00:00:00Z"
+  }
+]

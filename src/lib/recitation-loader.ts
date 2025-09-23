@@ -77,7 +77,8 @@ export async function loadRecitationData(): Promise<RecitationData> {
     
     for (const [category, items] of results) {
         if (category) {
-            allData[category as string] = items as RecitationItem[];
+            const categoryName = category.replace('-audio', '');
+            allData[categoryName] = items as RecitationItem[];
         }
     }
 
