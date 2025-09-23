@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "discover-weekly",
+      "description": "A woman with headphones looking up, bathed in purple and blue light.",
+      "imageUrl": "https://images.unsplash.com/photo-1641465431157-4fa4f99580e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3b21hbiUyMGhlYWRwaG9uZXN8ZW58MHx8fHwxNzU4NjQyNzUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman headphones"
+    },
+    {
+      "id": "playlist-1",
+      "description": "A person with orange hair and headphones looking aside.",
+      "imageUrl": "https://images.unsplash.com/photo-1665152454292-f3c9384e082c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b21hbiUyMGhlYWRwaG9uZXN8ZW58MHx8fHwxNzU4NjQyNzUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman headphones"
+    },
+    {
+      "id": "playlist-2",
+      "description": "A person with closed eyes wearing large headphones.",
+      "imageUrl": "https://images.unsplash.com/photo-1555794169-ab97ac773948?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMG11c2ljfGVufDB8fHx8MTc1ODY1MTI1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman music"
+    },
+    {
+      "id": "playlist-3",
+      "description": "A person in a beanie listening to music.",
+      "imageUrl": "https://images.unsplash.com/photo-1545538331-78f76ca06830?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYW4lMjBtdXNpY3xlbnwwfHx8fDE3NTg1OTcyOTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man music"
+    }
+  ]
 }
