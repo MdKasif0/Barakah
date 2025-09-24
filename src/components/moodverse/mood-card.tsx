@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Mood, MoodVerse } from '@/hooks/use-moodverse';
-import { Share2, Copy, Heart } from 'lucide-react';
+import { Share2, Copy, Heart, RefreshCw, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -15,6 +15,8 @@ interface MoodCardProps {
   mood: Mood;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onMoreLikeThis: () => void;
+  isDailyVerse: boolean;
 }
 
 const moodGradients: Record<Mood, string> = {
@@ -30,7 +32,7 @@ const moodGradients: Record<Mood, string> = {
     surprise: 'from-pink-300 to-purple-400 dark:from-pink-900/50 dark:to-purple-800/50'
 };
 
-export function MoodCard({ verse, mood, isFavorite, onToggleFavorite }: MoodCardProps) {
+export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
   const { toast } = useToast();
 
   const handleCopy = () => {
@@ -53,16 +55,9 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite }: MoodCard
     }
   };
 
-  const handleShareImage = () => {
-    toast({
-        title: "Coming Soon!",
-        description: "The ability to share verses as beautiful images is on its way."
-    })
-  }
-
   return (
     <Card className={cn(
-        "w-full aspect-video rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 relative bg-gradient-to-br",
+        "w-full aspect-video rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 relative bg-gradient-to-br animate-fade-in",
         moodGradients[mood] || moodGradients.hopeful
     )}>
         <Image
@@ -72,6 +67,12 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite }: MoodCard
             className="object-cover opacity-20 dark:opacity-10 mix-blend-multiply dark:mix-blend-screen"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
+        {isDailyVerse && (
+            <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/20 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
+                <Star className="h-3 w-3" />
+                Verse of the Day
+            </div>
+        )}
         <div className="relative h-full flex flex-col justify-center items-center text-center p-6 md:p-12 space-y-6 text-background/80 dark:text-foreground">
             <div dir="rtl" className="space-y-4">
                 <p className="font-arabic text-3xl md:text-5xl leading-tight font-bold text-white text-shadow-lg" style={{textShadow: '1px 1px 10px rgba(0,0,0,0.3)'}}>
@@ -92,13 +93,16 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite }: MoodCard
         </div>
 
         <div className="absolute bottom-4 right-4 flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleShareImage}>
+             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="More like this">
+                <RefreshCw className="h-5 w-5" />
+            </Button>
+             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleShare} title="Share">
                 <Share2 className="h-5 w-5" />
             </Button>
-             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleCopy}>
+             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleCopy} title="Copy text">
                 <Copy className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onToggleFavorite}>
+            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onToggleFavorite} title="Favorite">
                 <Heart className={cn("h-5 w-5", isFavorite && "fill-white")} />
             </Button>
         </div>

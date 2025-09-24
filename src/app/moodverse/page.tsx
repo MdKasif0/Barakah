@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Gift, Sparkles, Wand2 } from 'lucide-react';
+import { ChevronLeft, Gift, Sparkles, Wand2, Star, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMoodVerse, Mood } from '@/hooks/use-moodverse';
@@ -20,7 +20,7 @@ import {
 
 const moodEmojis: Record<Mood, React.ReactNode> = {
   sad: <span role="img" aria-label="Sad">😔</span>,
-  stress: <span role="img"aria-label="Stressed">😫</span>,
+  stress: <span role="img" aria-label="Stressed">😫</span>,
   demotivated: <span role="img" aria-label="Demotivated">📉</span>,
   hopeful: <span role="img" aria-label="Hopeful">✨</span>,
   grateful: <span role="img" aria-label="Grateful">😊</span>,
@@ -53,20 +53,13 @@ export default function MoodVersePage() {
     isLoading,
     isFavorite,
     toggleFavorite,
-    getRandomVerse,
+    getAnotherVerse,
+    verseSelectionMode,
+    setVerseSelectionMode
   } = useMoodVerse();
 
   const moods = useMemo(() => Object.keys(moodEmojis) as Mood[], []);
-
-  const handleSelectMood = (mood: Mood) => {
-    if (mood === 'surprise') {
-      getRandomVerse();
-    } else {
-      setActiveMood(mood);
-    }
-  };
   
-
   return (
     <div className="bg-background min-h-screen pb-24 animate-fade-in">
       <header className="container mx-auto p-4 flex items-center justify-between">
@@ -81,15 +74,12 @@ export default function MoodVersePage() {
                 MoodVerse
             </h1>
         </div>
-        <Tabs defaultValue="moodverse" className="hidden md:block">
+        <Tabs value={verseSelectionMode} onValueChange={(value) => setVerseSelectionMode(value as 'daily' | 'random')}>
           <TabsList>
-            <TabsTrigger value="moodverse">MoodVerse</TabsTrigger>
-            <TabsTrigger value="random" onClick={() => handleSelectMood('surprise')}>Random</TabsTrigger>
+            <TabsTrigger value="daily"><Star className="h-4 w-4 mr-2" /> Verse of the Day</TabsTrigger>
+            <TabsTrigger value="random"><Wand2 className="h-4 w-4 mr-2" /> Random</TabsTrigger>
           </TabsList>
         </Tabs>
-         <Button variant="ghost" size="icon" onClick={() => handleSelectMood('surprise')} className="md:hidden">
-            <Wand2 />
-        </Button>
       </header>
       
       <main className="container mx-auto p-4 flex flex-col md:flex-row gap-8">
@@ -106,7 +96,7 @@ export default function MoodVersePage() {
                         "flex-shrink-0 w-full justify-start gap-3",
                         activeMood === mood && "ring-2 ring-primary ring-offset-2"
                       )}
-                      onClick={() => handleSelectMood(mood)}
+                      onClick={() => setActiveMood(mood)}
                     >
                       {moodEmojis[mood]}
                       <span className="capitalize">{mood === 'grateful' ? 'Happy/Grateful' : mood}</span>
@@ -128,16 +118,19 @@ export default function MoodVersePage() {
             </div>
           ) : currentVerse ? (
             <MoodCard
+              key={currentVerse.id}
               verse={currentVerse}
               mood={activeMood}
               isFavorite={isFavorite(currentVerse.id)}
               onToggleFavorite={() => toggleFavorite(currentVerse.id)}
+              onMoreLikeThis={getAnotherVerse}
+              isDailyVerse={verseSelectionMode === 'daily'}
             />
           ) : (
             <div className="w-full aspect-video flex flex-col items-center justify-center text-center bg-muted/50 rounded-2xl p-8">
                 <Gift className="h-16 w-16 text-muted-foreground mb-4" />
-                <h3 className="text-xl font-semibold text-foreground">No verse selected</h3>
-                <p className="text-muted-foreground">Select a mood to see a verse that resonates with you.</p>
+                <h3 className="text-xl font-semibold text-foreground">No verse found</h3>
+                <p className="text-muted-foreground">Select a different mood or try again.</p>
             </div>
           )}
         </section>
@@ -145,3 +138,4 @@ export default function MoodVersePage() {
     </div>
   );
 }
+
