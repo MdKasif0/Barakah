@@ -6,7 +6,6 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import html2canvas from 'html2canvas';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
@@ -33,54 +32,33 @@ const truncateText = (text: string, maxLines: number) => {
 };
 
 // This is the preview component, now self-contained within the page file.
-const ShareImagePreview = React.forwardRef<HTMLDivElement, { verse: MoodVerse; name: string; gradient: string }>(
-    ({ verse, name, gradient }, ref) => {
-        const arabicFontSize = useMemo(() => {
-            const length = verse.arabic.length;
-            if (length > 200) return 'text-6xl';
-            if (length > 100) return 'text-7xl';
-            return 'text-8xl';
-        }, [verse.arabic]);
+const ShareImagePreview = React.forwardRef<HTMLDivElement, { verse: MoodVerse; gradient: string }>(
+    ({ verse, gradient }, ref) => {
 
         const truncatedTranslation = useMemo(() => {
-            return truncateText(verse.translation, 4);
+            // A bit more generous for the main content
+            return truncateText(verse.translation, 6);
         }, [verse.translation]);
 
         return (
             <div
                 ref={ref}
-                className={cn('relative w-[1200px] h-[1200px] flex flex-col justify-between p-20 text-white bg-gradient-to-br', gradient)}
+                className={cn('relative w-[1200px] h-[1200px] flex flex-col justify-center items-center p-20 text-white bg-gradient-to-br', gradient)}
             >
                 <div 
                     className="absolute inset-0 w-full h-full opacity-[0.04]"
                     style={{ backgroundImage: 'url(/noise.png)', backgroundSize: '200px 200px' }}
                 />
-                 <div className="text-center z-10">
-                    {name && (
-                        <p className="text-4xl font-semibold opacity-80 uppercase tracking-widest" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                            {name}
-                        </p>
-                    )}
-                </div>
+                 
                 <div className="text-center space-y-12 my-auto z-10">
-                    <p 
-                        className={cn("font-arabic leading-tight text-white", arabicFontSize)} 
-                        dir="rtl"
-                        style={{ textShadow: '2px 2px 20px rgba(0,0,0,0.3)'}}
-                    >
-                        {verse.arabic}
-                    </p>
-                    <p className="text-4xl leading-snug opacity-90 max-w-5xl mx-auto" style={{ fontFamily: 'Poppins, sans-serif', fontStyle: 'italic' }}>
+                    <p className="text-6xl leading-snug opacity-90 max-w-5xl mx-auto" style={{ fontFamily: 'Poppins, sans-serif', fontStyle: 'italic' }}>
                         "{truncatedTranslation}"
                     </p>
-                    <p className="text-3xl font-semibold opacity-70" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                    <p className="text-4xl font-semibold opacity-70" style={{ fontFamily: 'Poppins, sans-serif' }}>
                         - {verse.ref} -
                     </p>
                 </div>
-                <div className="flex justify-between items-center z-10">
-                    <p className="text-2xl opacity-60" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Translation: Sahih International
-                    </p>
+                <div className="absolute bottom-20 right-20 flex justify-between items-center z-10">
                     <div className="flex items-center gap-4">
                         <p className="text-3xl font-bold" style={{ fontFamily: 'Poppins, sans-serif' }}>Barakah</p>
                         <div className="relative w-[80px] h-[80px]">
@@ -102,7 +80,6 @@ function SharePageContent() {
     const verseId = params.id as string;
 
     const [verse, setVerse] = useState<MoodVerse | null>(null);
-    const [name, setName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [activeTheme, setActiveTheme] = useState(themes['dusk-blue']);
@@ -126,9 +103,6 @@ function SharePageContent() {
             }
         }
         fetchVerse();
-
-        const storedName = localStorage.getItem('userName') || 'A Seeker';
-        setName(storedName);
     }, [verseId, toast]);
 
     const generateImage = async () => {
@@ -259,11 +233,6 @@ function SharePageContent() {
 
                 {/* Customization Section */}
                 <div className="space-y-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="share-name">Your Name (Optional)</Label>
-                        <Input id="share-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., A Seeker" />
-                    </div>
-                    
                     <div className="space-y-3">
                          <Label>Theme</Label>
                         <RadioGroup value={activeTheme} onValueChange={(value) => setActiveTheme(value)} className="grid grid-cols-2 gap-2">
@@ -302,7 +271,7 @@ function SharePageContent() {
 
             {/* Hidden element for html2canvas to render */}
             <div className="absolute -left-[9999px] -top-[9999px]">
-                <ShareImagePreview ref={previewRef} verse={verse} name={name} gradient={activeTheme} />
+                <ShareImagePreview ref={previewRef} verse={verse} gradient={activeTheme} />
             </div>
         </div>
     );
@@ -316,4 +285,3 @@ export default function SharePage() {
         </Suspense>
     );
 }
-
