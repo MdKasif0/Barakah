@@ -14,6 +14,7 @@ interface ShareImagePreviewProps {
 
 // Function to truncate text to a certain number of lines
 const truncateText = (text: string, maxLines: number) => {
+    if (!text) return ''; // Add a guard clause to prevent error
     const lines = text.split(/\r\n|\r|\n/);
     if (lines.length > maxLines) {
         return lines.slice(0, maxLines).join('\n') + '...';
