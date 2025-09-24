@@ -86,13 +86,12 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
               <p className="font-semibold text-white/80 text-sm">
                   - {verse.ref} -
               </p>
-              <p className="text-xs text-white/60 absolute bottom-4 left-4">Translation: Sahih International</p>
           </div>
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Link href={`/moodverse/share/${verse.id}`} passHref legacyBehavior>
+              <Link href={`/moodverse/share/${verse.id}`} passHref>
                 <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
-                    <a><ImageIcon className="h-5 w-5" /></a>
+                    <ImageIcon className="h-5 w-5" />
                 </Button>
               </Link>
               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="More like this">
