@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -6,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Mood, MoodVerse } from '@/hooks/use-moodverse';
-import { RefreshCw, Star, Image as ImageIcon, Heart, Copy } from 'lucide-react';
+import { RefreshCw, Star, Share2, Heart, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -85,7 +84,7 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
               </Button>
               <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
                 <Link href={`/moodverse/share/${verse.id}`} aria-label="Share as Image">
-                  <ImageIcon className="h-5 w-5" />
+                  <Share2 className="h-5 w-5" />
                 </Link>
               </Button>
           </div>
