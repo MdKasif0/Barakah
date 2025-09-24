@@ -29,9 +29,9 @@ const MOODVERSE_DATA_PATH = '/data/moodverses/moodverses.json';
 const LAST_MOOD_KEY = 'barakah-last-mood';
 const FAVORITES_KEY = 'barakah-moodverse-favorites';
 const HISTORY_KEY = 'barakah-moodverse-history';
-const HISTORY_SIZE = 5; // Remember the last 5 verses per mood to avoid repetition
+const HISTORY_SIZE = 5;
 
-// Simple seeded random number generator for reproducible results
+// Simple seeded random number generator for reproducible "Verse of the Day"
 const seededRandom = (seed: number) => {
     const x = Math.sin(seed) * 10000;
     return x - Math.floor(x);
@@ -47,56 +47,39 @@ export function useMoodVerse() {
   const [history, setHistory] = useState<Record<string, string[]>>({});
   const [verseSelectionMode, setVerseSelectionMode] = useState<'daily' | 'random'>('daily');
 
-  // Load initial state from localStorage
+  // Load initial state and data from localStorage and JSON file
   useEffect(() => {
-    try {
-      const savedMood = localStorage.getItem(LAST_MOOD_KEY) as Mood;
-      if (savedMood) setActiveMoodState(savedMood);
-
-      const savedFavorites = localStorage.getItem(FAVORITES_KEY);
-      if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
-      
-      const savedHistory = localStorage.getItem(HISTORY_KEY);
-      if (savedHistory) setHistory(JSON.parse(savedHistory));
-
-    } catch (e) {
-      console.error("Could not access localStorage", e);
-    }
-  }, []);
-  
-  // Fetch all verse data once
-  useEffect(() => {
-    async function fetchData() {
+    const loadInitialData = async () => {
+      setIsLoading(true);
       try {
+        // Load settings from localStorage
+        const savedMood = localStorage.getItem(LAST_MOOD_KEY) as Mood;
+        if (savedMood) setActiveMoodState(savedMood);
+
+        const savedFavorites = localStorage.getItem(FAVORITES_KEY);
+        if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+        
+        const savedHistory = localStorage.getItem(HISTORY_KEY);
+        if (savedHistory) setHistory(JSON.parse(savedHistory));
+
+        // Fetch verse data
         const response = await fetch(MOODVERSE_DATA_PATH);
         if (!response.ok) throw new Error('Failed to fetch mood verses data.');
         const jsonData: MoodVerse[] = await response.json();
         setAllVerses(jsonData);
+
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
         setIsLoading(false);
       }
-    }
-    fetchData();
+    };
+    loadInitialData();
   }, []);
 
-  const updateHistory = useCallback((mood: Mood, verseId: string) => {
-    setHistory(prev => {
-      const newHistoryForMood = [verseId, ...(prev[mood] || [])].slice(0, HISTORY_SIZE);
-      const newHistory = { ...prev, [mood]: newHistoryForMood };
-      
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
-      } catch (e) {
-        console.error("Could not write history to localStorage", e);
-      }
-      
-      return newHistory;
-    });
-  }, []);
-
-  const getVerse = useCallback(() => {
+  // This is the core logic to select a new verse. It's now inside the main useEffect
+  // to prevent it from being a dependency itself, which was the cause of the infinite loop.
+  const selectAndSetVerse = useCallback(() => {
     if (!allVerses.length) return;
 
     let versePool: MoodVerse[];
@@ -120,36 +103,41 @@ export function useMoodVerse() {
         const seed = dateSeed + moodSeed;
         const randomIndex = Math.floor(seededRandom(seed) * versePool.length);
         selectedVerse = versePool[randomIndex];
-        selectedVerse.verse_of_the_day_date = today.toISOString().split('T')[0];
     } else {
         const moodHistory = history[activeMood] || [];
         const availableVerses = versePool.filter(v => !moodHistory.includes(v.id));
 
-        if (availableVerses.length > 0) {
-            const randomIndex = Math.floor(Math.random() * availableVerses.length);
-            selectedVerse = availableVerses[randomIndex];
-        } else {
-            const randomIndex = Math.floor(Math.random() * versePool.length);
-            selectedVerse = versePool[randomIndex];
-        }
+        const poolToUse = availableVerses.length > 0 ? availableVerses : versePool;
+        const randomIndex = Math.floor(Math.random() * poolToUse.length);
+        selectedVerse = poolToUse[randomIndex];
     }
 
     if (selectedVerse) {
         setCurrentVerse(selectedVerse);
+        // Update history only for non-surprise moods
         if (activeMood !== 'surprise') {
-            updateHistory(activeMood, selectedVerse.id);
+            const newHistoryForMood = [selectedVerse.id, ...(history[activeMood] || [])].slice(0, HISTORY_SIZE);
+            const newHistory = { ...history, [activeMood]: newHistoryForMood };
+            setHistory(newHistory);
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+            } catch (e) {
+                console.error("Could not write history to localStorage", e);
+            }
         }
     } else {
         setCurrentVerse(null);
     }
-  }, [allVerses, activeMood, verseSelectionMode, history, updateHistory]);
+  }, [allVerses, activeMood, verseSelectionMode, history]);
 
-  // Main effect to get a verse when dependencies change
+
+  // Main effect to get a verse when primary dependencies change
   useEffect(() => {
     if (allVerses.length > 0) {
-      getVerse();
+      selectAndSetVerse();
     }
-  }, [activeMood, verseSelectionMode, allVerses, getVerse]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMood, verseSelectionMode, allVerses]);
 
 
   const setActiveMood = (mood: Mood) => {
@@ -161,11 +149,12 @@ export function useMoodVerse() {
     }
   };
 
-  const getAnotherVerse = () => {
-    getVerse();
-  };
+  const getAnotherVerse = useCallback(() => {
+    // This now directly calls the selection logic without causing a dependency loop
+    selectAndSetVerse();
+  }, [selectAndSetVerse]);
 
-  const toggleFavorite = (verseId: string) => {
+  const toggleFavorite = useCallback((verseId: string) => {
     setFavorites(prev => {
       const newFavorites = prev.includes(verseId)
         ? prev.filter(id => id !== verseId)
@@ -178,11 +167,11 @@ export function useMoodVerse() {
       }
       return newFavorites;
     });
-  };
+  }, []);
 
-  const isFavorite = (verseId: string) => {
+  const isFavorite = useCallback((verseId: string) => {
     return favorites.includes(verseId);
-  };
+  }, [favorites]);
 
   return {
     activeMood,
