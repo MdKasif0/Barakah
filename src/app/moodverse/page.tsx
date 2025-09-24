@@ -92,14 +92,15 @@ export default function MoodVersePage() {
                   <TooltipTrigger asChild>
                      <Button
                       variant={activeMood === mood ? 'default' : 'outline'}
+                      size="sm"
                       className={cn(
-                        "flex-shrink-0 w-full justify-start gap-3",
+                        "flex-shrink-0 justify-start gap-2",
                         activeMood === mood && "ring-2 ring-primary ring-offset-2"
                       )}
                       onClick={() => setActiveMood(mood)}
                     >
                       {moodEmojis[mood]}
-                      <span className="capitalize">{mood === 'grateful' ? 'Happy/Grateful' : mood}</span>
+                      <span className="capitalize text-sm">{mood === 'grateful' ? 'Happy/Grateful' : mood}</span>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="right" align="center">
