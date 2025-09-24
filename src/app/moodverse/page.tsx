@@ -74,12 +74,7 @@ export default function MoodVersePage() {
                 MoodVerse
             </h1>
         </div>
-        <Tabs value={verseSelectionMode} onValueChange={(value) => setVerseSelectionMode(value as 'daily' | 'random')}>
-          <TabsList>
-            <TabsTrigger value="daily"><Star className="h-4 w-4 mr-2" /> Verse of the Day</TabsTrigger>
-            <TabsTrigger value="random"><Wand2 className="h-4 w-4 mr-2" /> Random</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div />
       </header>
       
       <main className="container mx-auto p-4 flex flex-col md:flex-row gap-8">
@@ -94,7 +89,7 @@ export default function MoodVersePage() {
                       variant={activeMood === mood ? 'default' : 'outline'}
                       size="sm"
                       className={cn(
-                        "flex-shrink-0 justify-start gap-2",
+                        "w-full justify-start gap-2",
                         activeMood === mood && "ring-2 ring-primary ring-offset-2"
                       )}
                       onClick={() => setActiveMood(mood)}
@@ -110,6 +105,15 @@ export default function MoodVersePage() {
               ))}
             </div>
            </TooltipProvider>
+
+          <div className="mt-6 flex justify-center md:justify-start">
+            <Tabs value={verseSelectionMode} onValueChange={(value) => setVerseSelectionMode(value as 'daily' | 'random')}>
+              <TabsList>
+                <TabsTrigger value="daily"><Star className="h-4 w-4 mr-2" /> Verse of the Day</TabsTrigger>
+                <TabsTrigger value="random"><Wand2 className="h-4 w-4 mr-2" /> Random</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
         </aside>
 
         <section className="flex-1">
