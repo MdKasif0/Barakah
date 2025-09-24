@@ -42,6 +42,12 @@ const allFeatures = [
         icon: <Image src="/meditation-logo.jpg" alt="Meditation" layout="fill" objectFit="cover" />,
     },
     {
+        id: "moodverse",
+        href: "/moodverse",
+        label: "MoodVerse",
+        icon: <Image src="/moodverses-logo.png" alt="MoodVerse" layout="fill" objectFit="cover" />,
+    },
+    {
         id: "calendar",
         href: "/calendar",
         label: "Calendar",

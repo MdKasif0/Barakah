@@ -63,6 +63,12 @@ const allFeatures = [
         icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
     },
     {
+        id: "moodverse",
+        href: "/moodverse",
+        label: "MoodVerse",
+        icon: <Image src="/moodverses-logo.png" alt="MoodVerse" layout="fill" objectFit="cover" />,
+    },
+    {
         id: "ai",
         href: "/ai",
         label: "AI",
@@ -85,12 +91,6 @@ const allFeatures = [
         href: "/meditation",
         label: "Meditation",
         icon: <Image src="/meditation-logo.jpg" alt="Meditation" layout="fill" objectFit="cover" />,
-    },
-    {
-        id: "moodverse",
-        href: "/moodverse",
-        label: "MoodVerse",
-        icon: <Image src="/moodverses-logo.png" alt="MoodVerse" layout="fill" objectFit="cover" />,
     },
     {
         id: "calendar",
@@ -935,13 +935,3 @@ export default function PrayerDashboard() {
     </div>
   );
 }
-
-    
-
-    
-
-
-
-    
-
-    
