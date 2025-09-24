@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Gift, Sparkles, Wand2, Star, RefreshCw } from 'lucide-react';
+import { ChevronLeft, Gift, Wand2, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMoodVerse, Mood } from '@/hooks/use-moodverse';
@@ -69,8 +69,7 @@ export default function MoodVersePage() {
                 <ChevronLeft />
                 </Button>
             </Link>
-            <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
+            <h1 className="text-xl font-bold text-foreground">
                 MoodVerse
             </h1>
         </div>
