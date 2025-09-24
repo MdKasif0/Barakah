@@ -67,6 +67,54 @@ When adding a new dua, all fields in the JSON object are required:
 
 By contributing, you agree that your contributions are your own and that you grant the project a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce and distribute your work.
 
+## MoodVerse: Content and Theming Guide
+
+The MoodVerse feature is designed to be easily updated. The content is sourced from a single JSON file, and the visual themes can be customized using Tailwind CSS classes.
+
+### How to Add or Update Verses
+
+All verses for the MoodVerse feature are stored in `public/data/moodverses/moodverses.json`.
+
+**To add a new verse:**
+
+1.  Open the `moodverses.json` file.
+2.  Add a new JSON object to the array with the following structure:
+
+    ```json
+    {
+      "id": "verse-unique-id",
+      "ref": "Sura:Ayah",
+      "sura": 2,
+      "ayah": 153,
+      "translation": "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
+      "moods": ["patience", "stress", "hopeful"]
+    }
+    ```
+
+**Field Descriptions:**
+
+*   `id`: A unique string to identify the verse (e.g., "verse-2-153"). **Required and must be unique.**
+*   `ref`: A user-friendly reference string (e.g., "2:153"). **Required.**
+*   `sura`: The sura number (e.g., `2`). **Required.**
+*   `ayah`: The ayah number (e.g., `153`). **Required.**
+*   `translation`: The English translation of the verse. **Required.**
+*   `moods`: An array of one or more mood categories. **Required.** The available moods are:
+    `"sad"`, `"stress"`, `"demotivated"`, `"hopeful"`, `"grateful"`, `"courage"`, `"patience"`, `"forgiveness"`, `"calm"`, `"surprise"`.
+
+### How to Customize Themes and Colors
+
+The background gradients for the MoodCard and the generated shareable images can be customized.
+
+1.  **MoodCard Gradients**:
+    *   Open `src/components/moodverse/mood-card.tsx`.
+    *   Locate the `moodGradients` constant.
+    *   Modify the Tailwind CSS gradient classes (e.g., `from-blue-200 to-blue-300`) for each mood.
+
+2.  **Shareable Image Themes**:
+    *   Open `src/app/moodverse/share/[id]/page.tsx`.
+    *   Locate the `themes` constant.
+    *   Add, remove, or edit the key-value pairs. The key is the theme name displayed in the UI, and the value is a string of Tailwind CSS gradient classes.
+
 ## Quality Assurance Checklist
 
 This checklist provides a set of guidelines for ensuring the application is performant, accessible, and well-optimized.
