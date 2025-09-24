@@ -73,28 +73,23 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
               </p>
           </div>
 
-          <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
-                <Link href={`/moodverse/share/${verse.id}`} aria-label="Share as Image">
-                  <ImageIcon className="h-5 w-5" />
-                </Link>
-              </Button>
-          </div>
-           <div className="absolute bottom-4 left-4 flex items-center gap-2 z-20">
-                <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="Get another verse">
+          <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20 bg-black/20 backdrop-blur-sm rounded-full p-1">
+               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="Get another verse">
                   <RefreshCw className="h-5 w-5" />
               </Button>
-          </div>
-          
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-black/20 backdrop-blur-sm rounded-full p-1">
               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleFavorite} title={isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={isFavorite}>
                   <Heart className={cn("h-5 w-5", isFavorite && "fill-red-500 text-red-500")} />
               </Button>
                <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleCopy} title="Copy verse text">
                   <Copy className="h-5 w-5" />
               </Button>
+              <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
+                <Link href={`/moodverse/share/${verse.id}`} aria-label="Share as Image">
+                  <ImageIcon className="h-5 w-5" />
+                </Link>
+              </Button>
           </div>
-
+          
           <div className="absolute top-4 right-4 z-10">
               <Image src="/barakah-logo.png" alt="Barakah App Logo" width={40} height={40} className="rounded-full opacity-50" />
           </div>
