@@ -45,22 +45,23 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
         }
     }, [isOpen]);
 
-    const generateImage = useCallback(async (): Promise<Blob | null> => {
-        if (!previewRef.current) return null;
+    const generateImage = async () => {
+        if (!previewRef.current || isLoading) return;
+        
         setIsLoading(true);
         setGeneratedImage(null);
+
         try {
             const canvas = await html2canvas(previewRef.current, {
                 useCORS: true,
                 allowTaint: true,
-                scale: 2, // Increase resolution for 2400x2400 output from 1200x1200 div
-                backgroundColor: null, 
+                scale: 2,
+                backgroundColor: null,
             });
             const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
             if(blob) {
                 setGeneratedImage(blob);
             }
-            return blob;
         } catch (error) {
             console.error('Error generating image:', error);
             toast({
@@ -68,11 +69,10 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
                 title: 'Image Generation Failed',
                 description: 'There was an issue creating the shareable image.',
             });
-            return null;
         } finally {
             setIsLoading(false);
         }
-    }, [toast]);
+    };
 
     const handleDownload = () => {
         if (!generatedImage) return;
@@ -188,7 +188,6 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
                     {/* Preview */}
                     <div className="relative aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
                          <div className={cn("transform scale-[0.35] origin-center transition-opacity", isLoading && "opacity-50")}>
-                             {/* This is the live preview the user sees, scaled down */}
                              <ShareImagePreview verse={verse} name={name} gradient={activeTheme} />
                         </div>
                         
