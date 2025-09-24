@@ -90,7 +90,7 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
           </div>
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Link href={`/moodverse/share/${verse.id}`} passHref>
+              <Link href={`/moodverse/share/${verse.id}`} passHref legacyBehavior>
                 <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
                     <a><ImageIcon className="h-5 w-5" /></a>
                 </Button>
