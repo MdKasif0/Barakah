@@ -9,7 +9,7 @@ import { Mood, MoodVerse } from '@/hooks/use-moodverse';
 import { Share2, Copy, Heart, RefreshCw, Star, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { ShareDialog } from './share-dialog';
+import Link from 'next/link';
 
 interface MoodCardProps {
   verse: MoodVerse;
@@ -35,7 +35,6 @@ const moodGradients: Record<Mood, string> = {
 
 export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
   const { toast } = useToast();
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   const handleCopy = () => {
     const textToCopy = `${verse.arabic}\n\n${verse.translation}\n- ${verse.ref}`;
@@ -91,9 +90,11 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
           </div>
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={() => setIsShareModalOpen(true)} title="Share as Image">
-                <ImageIcon className="h-5 w-5" />
-              </Button>
+              <Link href={`/moodverse/share/${verse.id}`} passHref>
+                <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
+                    <a><ImageIcon className="h-5 w-5" /></a>
+                </Button>
+              </Link>
               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="More like this">
                   <RefreshCw className="h-5 w-5" />
               </Button>
@@ -108,14 +109,6 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
               </Button>
           </div>
       </Card>
-      
-      <ShareDialog 
-        isOpen={isShareModalOpen}
-        onOpenChange={setIsShareModalOpen}
-        verse={verse}
-        mood={mood}
-        gradient={moodGradients[mood]}
-      />
     </>
   );
 }
