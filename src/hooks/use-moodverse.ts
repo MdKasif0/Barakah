@@ -173,7 +173,7 @@ export function useMoodVerse() {
     } else {
         setCurrentVerse(null);
     }
-  }, [data, isLoading, activeMood, history, verseSelectionMode, getFullVerse, updateHistory]);
+  }, [data, isLoading, activeMood, verseSelectionMode, getFullVerse, history, updateHistory]);
 
 
   // Update verse when dependencies change
@@ -181,7 +181,8 @@ export function useMoodVerse() {
     if (data.length > 0) {
       getVerse();
     }
-  }, [activeMood, verseSelectionMode, data, getVerse]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMood, verseSelectionMode, data.length]);
 
 
   const setActiveMood = (mood: Mood) => {
