@@ -103,7 +103,7 @@ export function useMoodVerse() {
     } else {
       setCurrentVerse(null);
     }
-  }, [activeMood, data, isLoading, getRandomVerse, currentVerse]);
+  }, [activeMood, data, isLoading, getRandomVerse]);
 
   const setActiveMood = (mood: Mood) => {
     setActiveMoodState(mood);
