@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Mood, MoodVerse } from '@/hooks/use-moodverse';
-import { RefreshCw, Star, Image as ImageIcon } from 'lucide-react';
+import { RefreshCw, Star, Image as ImageIcon, Heart, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -33,8 +33,21 @@ const moodGradients: Record<Mood, string> = {
     surprise: 'from-pink-300 to-purple-400 dark:from-pink-900/50 dark:to-purple-800/50',
 };
 
-export function MoodCard({ verse, mood, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
+export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
   const { toast } = useToast();
+
+  const handleCopy = () => {
+    const textToCopy = `"${verse.translation}"\n- Quran ${verse.ref}`;
+    navigator.clipboard.writeText(textToCopy);
+    toast({ title: 'Verse Copied!', description: 'The verse has been copied to your clipboard.' });
+  };
+
+  const handleFavorite = () => {
+    onToggleFavorite();
+    toast({
+        title: isFavorite ? 'Removed from Favorites' : 'Added to Favorites',
+    });
+  };
 
   return (
     <>
@@ -56,20 +69,29 @@ export function MoodCard({ verse, mood, onMoreLikeThis, isDailyVerse }: MoodCard
               </p>
 
               <p className="font-semibold text-white/80 text-base">
-                  - {verse.ref} -
+                  - Quran {verse.ref} -
               </p>
           </div>
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Link href={`/moodverse/share/${verse.id}`} legacyBehavior={false}>
-                <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
-                    <ImageIcon className="h-5 w-5" />
-                </Button>
-              </Link>
+              <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
+                <Link href={`/moodverse/share/${verse.id}`} aria-label="Share as Image">
+                  <ImageIcon className="h-5 w-5" />
+                </Link>
+              </Button>
           </div>
            <div className="absolute bottom-4 left-4 flex items-center gap-2 z-20">
-                <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="More like this">
+                <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="Get another verse">
                   <RefreshCw className="h-5 w-5" />
+              </Button>
+          </div>
+          
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-black/20 backdrop-blur-sm rounded-full p-1">
+              <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleFavorite} title={isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={isFavorite}>
+                  <Heart className={cn("h-5 w-5", isFavorite && "fill-red-500 text-red-500")} />
+              </Button>
+               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleCopy} title="Copy verse text">
+                  <Copy className="h-5 w-5" />
               </Button>
           </div>
 
