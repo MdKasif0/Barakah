@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Mood, MoodVerse } from '@/hooks/use-moodverse';
-import { Share2, Copy, Heart, RefreshCw, Star, Image as ImageIcon } from 'lucide-react';
+import { RefreshCw, Star, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -21,40 +21,20 @@ interface MoodCardProps {
 }
 
 const moodGradients: Record<Mood, string> = {
-    sad: 'from-blue-200 to-blue-300 dark:from-blue-900/50 dark:to-blue-800/50', // dusk-blue
+    sad: 'from-blue-200 to-blue-300 dark:from-blue-900/50 dark:to-blue-800/50',
     stress: 'from-orange-200 to-amber-300 dark:from-orange-900/50 dark:to-amber-800/50',
     demotivated: 'from-gray-300 to-gray-400 dark:from-gray-800/50 dark:to-gray-700/50',
-    hopeful: 'from-green-200 to-teal-300 dark:from-green-900/50 dark:to-teal-800/50', // teal-dawn
+    hopeful: 'from-green-200 to-teal-300 dark:from-green-900/50 dark:to-teal-800/50',
     grateful: 'from-yellow-200 to-lime-300 dark:from-yellow-800/50 dark:to-lime-800/50',
     courage: 'from-red-300 to-rose-400 dark:from-red-900/50 dark:to-rose-800/50',
     patience: 'from-indigo-200 to-purple-300 dark:from-indigo-900/50 dark:to-purple-800/50',
     forgiveness: 'from-cyan-200 to-sky-300 dark:from-cyan-900/50 dark:to-sky-800/50',
     calm: 'from-emerald-200 to-green-300 dark:from-emerald-900/50 dark:to-green-800/50',
-    surprise: 'from-pink-300 to-purple-400 dark:from-pink-900/50 dark:to-purple-800/50', // sandy-rose inspired
+    surprise: 'from-pink-300 to-purple-400 dark:from-pink-900/50 dark:to-purple-800/50',
 };
 
-export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
+export function MoodCard({ verse, mood, onMoreLikeThis, isDailyVerse }: MoodCardProps) {
   const { toast } = useToast();
-
-  const handleCopy = () => {
-    const textToCopy = `${verse.translation}\n- ${verse.ref}`;
-    navigator.clipboard.writeText(textToCopy);
-    toast({ title: 'Verse Copied!' });
-  };
-
-  const handleShare = async () => {
-    const shareText = `Feeling ${mood}? Find peace in this verse:\n\n"${verse.translation}" - ${verse.ref}\n\nShared from the Barakah App.`;
-    if (navigator.share) {
-      await navigator.share({
-        title: `Verse for ${mood}`,
-        text: shareText,
-        url: window.location.href,
-      });
-    } else {
-      handleCopy();
-      toast({ title: 'Copied to clipboard', description: 'Share this beautiful verse with others.' });
-    }
-  };
 
   return (
     <>
@@ -81,7 +61,7 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
           </div>
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 z-20">
-              <Link href={`/moodverse/share/${verse.id}`}>
+              <Link href={`/moodverse/share/${verse.id}`} legacyBehavior={false}>
                 <Button asChild variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" title="Share as Image">
                     <ImageIcon className="h-5 w-5" />
                 </Button>
@@ -90,9 +70,6 @@ export function MoodCard({ verse, mood, isFavorite, onToggleFavorite, onMoreLike
            <div className="absolute bottom-4 left-4 flex items-center gap-2 z-20">
                 <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onMoreLikeThis} title="More like this">
                   <RefreshCw className="h-5 w-5" />
-              </Button>
-               <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onToggleFavorite} title="Favorite">
-                  <Heart className={cn("h-5 w-5", isFavorite && "fill-white")} />
               </Button>
           </div>
 
