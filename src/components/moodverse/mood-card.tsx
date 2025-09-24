@@ -1,0 +1,107 @@
+
+"use client";
+
+import { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { Mood, MoodVerse } from '@/hooks/use-moodverse';
+import { Share2, Copy, Heart } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
+
+interface MoodCardProps {
+  verse: MoodVerse;
+  mood: Mood;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+}
+
+const moodGradients: Record<Mood, string> = {
+    sad: 'from-blue-200 to-blue-300 dark:from-blue-900/50 dark:to-blue-800/50',
+    stress: 'from-orange-200 to-amber-300 dark:from-orange-900/50 dark:to-amber-800/50',
+    demotivated: 'from-gray-300 to-gray-400 dark:from-gray-800/50 dark:to-gray-700/50',
+    hopeful: 'from-green-200 to-teal-300 dark:from-green-900/50 dark:to-teal-800/50',
+    grateful: 'from-yellow-200 to-lime-300 dark:from-yellow-800/50 dark:to-lime-800/50',
+    courage: 'from-red-300 to-rose-400 dark:from-red-900/50 dark:to-rose-800/50',
+    patience: 'from-indigo-200 to-purple-300 dark:from-indigo-900/50 dark:to-purple-800/50',
+    forgiveness: 'from-cyan-200 to-sky-300 dark:from-cyan-900/50 dark:to-sky-800/50',
+    calm: 'from-emerald-200 to-green-300 dark:from-emerald-900/50 dark:to-green-800/50',
+    surprise: 'from-pink-300 to-purple-400 dark:from-pink-900/50 dark:to-purple-800/50'
+};
+
+export function MoodCard({ verse, mood, isFavorite, onToggleFavorite }: MoodCardProps) {
+  const { toast } = useToast();
+
+  const handleCopy = () => {
+    const textToCopy = `${verse.arabic}\n\n${verse.translation_snippet}\n- ${verse.ref}`;
+    navigator.clipboard.writeText(textToCopy);
+    toast({ title: 'Verse Copied!' });
+  };
+
+  const handleShare = async () => {
+    const shareText = `Feeling ${mood}? Find peace in this verse:\n\n"${verse.translation_snippet}" - ${verse.ref}\n\nShared from the Barakah App.`;
+    if (navigator.share) {
+      await navigator.share({
+        title: `Verse for ${mood}`,
+        text: shareText,
+        url: window.location.href,
+      });
+    } else {
+      handleCopy();
+      toast({ title: 'Copied to clipboard', description: 'Share this beautiful verse with others.' });
+    }
+  };
+
+  const handleShareImage = () => {
+    toast({
+        title: "Coming Soon!",
+        description: "The ability to share verses as beautiful images is on its way."
+    })
+  }
+
+  return (
+    <Card className={cn(
+        "w-full aspect-video rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 relative bg-gradient-to-br",
+        moodGradients[mood] || moodGradients.hopeful
+    )}>
+        <Image
+            src={`/mood-backgrounds/${mood}.png`}
+            alt={`${mood} background`}
+            fill
+            className="object-cover opacity-20 dark:opacity-10 mix-blend-multiply dark:mix-blend-screen"
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+        />
+        <div className="relative h-full flex flex-col justify-center items-center text-center p-6 md:p-12 space-y-6 text-background/80 dark:text-foreground">
+            <div dir="rtl" className="space-y-4">
+                <p className="font-arabic text-3xl md:text-5xl leading-tight font-bold text-white text-shadow-lg" style={{textShadow: '1px 1px 10px rgba(0,0,0,0.3)'}}>
+                    {verse.arabic}
+                </p>
+                <p className="italic text-white/90 text-sm md:text-base">
+                    {verse.transliteration}
+                </p>
+            </div>
+            
+            <p className="text-lg md:text-xl font-medium text-white/95 max-w-2xl" style={{textShadow: '1px 1px 5px rgba(0,0,0,0.2)'}}>
+                {verse.translation_snippet}
+            </p>
+
+            <p className="font-semibold text-white/80 text-sm">
+                - {verse.ref} -
+            </p>
+        </div>
+
+        <div className="absolute bottom-4 right-4 flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleShareImage}>
+                <Share2 className="h-5 w-5" />
+            </Button>
+             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={handleCopy}>
+                <Copy className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/20 hover:text-white rounded-full" onClick={onToggleFavorite}>
+                <Heart className={cn("h-5 w-5", isFavorite && "fill-white")} />
+            </Button>
+        </div>
+    </Card>
+  );
+}
