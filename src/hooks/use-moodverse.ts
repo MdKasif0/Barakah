@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { getSurah } from '@/lib/quran-loader';
 
 export type Mood =
   | 'sad'
@@ -18,9 +19,11 @@ export type Mood =
 export interface MoodVerse {
   id: string;
   ref: string;
+  sura: number;
+  ayah: number;
   arabic: string;
   transliteration: string;
-  translation_snippet: string;
+  translation: string;
   moods: Mood[];
   verse_of_the_day_date?: string;
 }
@@ -81,19 +84,42 @@ export function useMoodVerse() {
     fetchData();
   }, []);
 
-  const updateHistory = (mood: Mood, verseId: string) => {
-    const newHistory = { ...history };
-    if (!newHistory[mood]) {
-        newHistory[mood] = [];
-    }
-    newHistory[mood] = [verseId, ...newHistory[mood]].slice(0, HISTORY_SIZE);
-    setHistory(newHistory);
+  const updateHistory = useCallback((mood: Mood, verseId: string) => {
+    setHistory(prev => {
+      const newHistory = { ...prev };
+      if (!newHistory[mood]) {
+          newHistory[mood] = [];
+      }
+      newHistory[mood] = [verseId, ...newHistory[mood]].slice(0, HISTORY_SIZE);
+      try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+      } catch(e) {
+          console.error("Could not access localStorage for history", e);
+      }
+      return newHistory;
+    });
+  }, []);
+  
+  const getFullVerse = useCallback(async (verse: MoodVerse) => {
+    if (!verse) return null;
     try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
-    } catch(e) {
-        console.error("Could not access localStorage for history", e);
+      const surahData = await getSurah(verse.sura);
+      const fullVerseData = surahData?.verses.find(v => v.numberInSurah === verse.ayah);
+      if (fullVerseData) {
+        return {
+          ...verse,
+          translation: fullVerseData.englishText,
+          arabic: fullVerseData.arabicText,
+          transliteration: fullVerseData.transliteration,
+        };
+      }
+    } catch (e) {
+      console.error("Failed to fetch full verse", e);
     }
-  };
+    // Fallback to snippet if full fetch fails
+    return verse;
+  }, []);
+
 
   const getVerse = useCallback(() => {
     if (!data.length || isLoading) return;
@@ -136,20 +162,27 @@ export function useMoodVerse() {
     }
 
     if (selectedVerse) {
-        setCurrentVerse(selectedVerse);
-        if (activeMood !== 'surprise') {
-            updateHistory(activeMood, selectedVerse.id);
-        }
+        getFullVerse(selectedVerse).then(fullVerse => {
+          if (fullVerse) {
+            setCurrentVerse(fullVerse);
+            if (activeMood !== 'surprise') {
+                updateHistory(activeMood, fullVerse.id);
+            }
+          }
+        });
     } else {
         setCurrentVerse(null);
     }
-  }, [data, isLoading, activeMood, history, verseSelectionMode]);
+  }, [data, isLoading, activeMood, history, verseSelectionMode, getFullVerse, updateHistory]);
 
 
   // Update verse when dependencies change
   useEffect(() => {
-    getVerse();
-  }, [activeMood, verseSelectionMode, data, isLoading]);
+    if (data.length > 0) {
+      getVerse();
+    }
+  }, [activeMood, verseSelectionMode, data, getVerse]);
+
 
   const setActiveMood = (mood: Mood) => {
     setActiveMoodState(mood);
@@ -161,37 +194,8 @@ export function useMoodVerse() {
   };
 
   const getAnotherVerse = useCallback(() => {
-    // This function explicitly fetches a new random verse for the current mood
-    const mood = activeMood;
-    if (!data.length || isLoading) return;
-
-    let versePool: MoodVerse[];
-    if (mood === 'surprise') {
-        versePool = data;
-    } else {
-        versePool = data.filter(v => v.moods.includes(mood));
-    }
-    if (!versePool.length) return;
-
-    const moodHistory = history[mood] || [];
-    const availableVerses = versePool.filter(v => !moodHistory.includes(v.id));
-    
-    let selectedVerse: MoodVerse | null = null;
-    if (availableVerses.length > 0) {
-        const randomIndex = Math.floor(Math.random() * availableVerses.length);
-        selectedVerse = availableVerses[randomIndex];
-    } else {
-        const randomIndex = Math.floor(Math.random() * versePool.length);
-        selectedVerse = versePool[randomIndex];
-    }
-
-    if(selectedVerse) {
-        setCurrentVerse(selectedVerse);
-        if (mood !== 'surprise') {
-            updateHistory(mood, selectedVerse.id);
-        }
-    }
-  }, [activeMood, data, isLoading, history]);
+    getVerse();
+  }, [getVerse]);
 
   const toggleFavorite = useCallback((verseId: string) => {
     setFavorites(prev => {
@@ -216,7 +220,7 @@ export function useMoodVerse() {
     activeMood,
     setActiveMood,
     currentVerse,
-    isLoading,
+    isLoading: isLoading || (data.length > 0 && !currentVerse),
     error,
     favorites,
     isFavorite,

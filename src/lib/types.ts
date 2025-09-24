@@ -115,5 +115,3 @@ export interface Verse {
 export interface FullSurah extends SurahMetadata {
     verses: Verse[];
 }
-
-    
