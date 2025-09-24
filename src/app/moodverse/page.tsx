@@ -80,22 +80,31 @@ export default function MoodVersePage() {
         <aside className="md:w-1/4">
           <h2 className="text-lg font-semibold mb-4 px-2">How are you feeling?</h2>
            <TooltipProvider>
-            <div className="flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible pb-2 -mx-2 px-2">
+            <div role="tablist" aria-orientation="vertical" className="flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible pb-2 -mx-2 px-2">
               {moods.map(mood => (
                 <Tooltip key={mood}>
                   <TooltipTrigger asChild>
-                     <Button
-                      variant={activeMood === mood ? 'default' : 'outline'}
-                      size="sm"
+                    <div
+                      role="tab"
+                      aria-selected={activeMood === mood}
+                      tabIndex={0}
                       className={cn(
-                        "w-full justify-start gap-2",
-                        activeMood === mood && "ring-2 ring-primary ring-offset-2"
+                        "flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                        activeMood === mood
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                       )}
                       onClick={() => setActiveMood(mood)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setActiveMood(mood);
+                        }
+                      }}
                     >
                       {moodEmojis[mood]}
-                      <span className="capitalize text-sm">{mood === 'grateful' ? 'Happy/Grateful' : mood}</span>
-                    </Button>
+                      <span className="capitalize">{mood === 'grateful' ? 'Happy/Grateful' : mood}</span>
+                    </div>
                   </TooltipTrigger>
                   <TooltipContent side="right" align="center">
                     <p>{moodTooltips[mood]}</p>
