@@ -44,7 +44,7 @@ const defaultSettings: Settings = {
     maghrib: true,
     isha: false,
   },
-  selectedFeatures: ['donate', 'ai', 'tasbih', 'qibla', 'meditation', 'calendar', 'duas', 'books'],
+  selectedFeatures: ['donate', 'ai', 'tasbih', 'qibla', 'meditation', 'moodverse', 'calendar', 'duas', 'books'],
   tasbihTheme: 'minimal',
   qiblaSound: true,
   calendarView: 'dual',
