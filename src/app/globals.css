@@ -88,4 +88,5 @@ body {
 
 .font-arabic {
     font-family: 'Noto Naskh Arabic', serif;
+    line-height: 1.8; /* Default line height for UI */
 }
