@@ -21,12 +21,12 @@ const withPWA = require('next-pwa')({
     },
     {
       urlPattern: /\.(?:json)$/,
-      handler: 'CacheFirst',
+      handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'static-data-assets',
         expiration: {
           maxEntries: 20,
-          maxAgeSeconds: 24 * 60 * 60, // 1 day
+          maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
         },
       },
     },

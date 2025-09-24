@@ -23,6 +23,7 @@ type Settings = {
   qiblaSound: boolean;
   calendarView: 'gregorian' | 'hijri' | 'dual';
   firstDayOfWeek: 0 | 1; // 0 for Sunday, 1 for Monday
+  offlineMode: boolean;
 };
 
 const defaultSettings: Settings = {
@@ -49,6 +50,7 @@ const defaultSettings: Settings = {
   qiblaSound: true,
   calendarView: 'dual',
   firstDayOfWeek: 1, // Default to Monday
+  offlineMode: false,
 };
 
 

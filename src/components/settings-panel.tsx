@@ -9,16 +9,18 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube, WifiOff } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded } = useSettings();
   const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
 
 
   const handleNotificationChange = (prayer: string, checked: boolean) => {
@@ -39,6 +41,36 @@ export default function SettingsPanel() {
         [prayerKey]: checked,
       },
     });
+  };
+
+  const handleOfflineModeChange = async (checked: boolean) => {
+    updateSettings({ offlineMode: checked });
+    if (checked) {
+      toast({
+        title: "Enabling Offline Mode",
+        description: "Downloading required content for offline access...",
+      });
+      try {
+        // This fetch will be intercepted by the service worker and cached.
+        await fetch('/data/moodverses/moodverses.json');
+        toast({
+          title: "Offline Mode Enabled",
+          description: "MoodVerse content is now available offline.",
+        });
+      } catch (error) {
+        console.error("Failed to cache offline data:", error);
+        toast({
+          variant: "destructive",
+          title: "Offline Caching Failed",
+          description: "Could not download content. Please check your connection and try again.",
+        });
+        updateSettings({ offlineMode: false }); // Revert on failure
+      }
+    } else {
+      toast({
+        title: "Offline Mode Disabled",
+      });
+    }
   };
 
 
@@ -259,6 +291,34 @@ export default function SettingsPanel() {
               </SelectContent>
             </Select>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <WifiOff className="h-5 w-5" />
+            Offline Access
+          </CardTitle>
+          <CardDescription>
+            Download key content to use the app without an internet connection.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="offline-mode-switch" className="font-semibold">
+              Enable Offline Mode for MoodVerse
+            </Label>
+            <Switch
+              id="offline-mode-switch"
+              checked={settings.offlineMode}
+              onCheckedChange={handleOfflineModeChange}
+              aria-label="Enable Offline Mode for MoodVerse"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            This will save MoodVerse data on your device for offline access.
+          </p>
         </CardContent>
       </Card>
 
