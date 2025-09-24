@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Mood, MoodVerse } from '@/hooks/use-moodverse';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Share2, Clipboard, Loader2, Palette } from 'lucide-react';
+import { Download, Share2, Clipboard, Loader2, Palette, RefreshCw } from 'lucide-react';
 import { ShareImagePreview } from './share-image-preview';
 import { cn } from '@/lib/utils';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -48,6 +48,7 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
     const generateImage = useCallback(async (): Promise<Blob | null> => {
         if (!previewRef.current) return null;
         setIsLoading(true);
+        setGeneratedImage(null);
         try {
             const canvas = await html2canvas(previewRef.current, {
                 useCORS: true,
@@ -55,7 +56,11 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
                 scale: 2, // Increase resolution for 2400x2400 output from 1200x1200 div
                 backgroundColor: null, 
             });
-            return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+            if(blob) {
+                setGeneratedImage(blob);
+            }
+            return blob;
         } catch (error) {
             console.error('Error generating image:', error);
             toast({
@@ -68,21 +73,6 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
             setIsLoading(false);
         }
     }, [toast]);
-    
-    const handleGenerateAndSet = useCallback(async () => {
-        const blob = await generateImage();
-        if (blob) {
-            setGeneratedImage(blob);
-        }
-    }, [generateImage]);
-    
-    useEffect(() => {
-        if(isOpen && name) {
-            const timer = setTimeout(handleGenerateAndSet, 300);
-            return () => clearTimeout(timer);
-        }
-    }, [isOpen, name, activeTheme, handleGenerateAndSet]);
-
 
     const handleDownload = () => {
         if (!generatedImage) return;
@@ -175,6 +165,10 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
                                 ))}
                             </RadioGroup>
                         </div>
+                         <Button onClick={generateImage} disabled={isLoading} className="w-full">
+                            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                            {generatedImage ? 'Refresh Preview' : 'Generate Preview'}
+                        </Button>
                         <div className="space-y-2 rounded-lg bg-accent/50 p-4">
                              <h4 className="font-semibold text-foreground">Export</h4>
                              <div className="flex flex-col sm:flex-row gap-2">
@@ -193,13 +187,22 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
 
                     {/* Preview */}
                     <div className="relative aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            {isLoading && <Loader2 className="h-12 w-12 animate-spin text-primary" />}
-                        </div>
                          <div className={cn("transform scale-[0.35] origin-center transition-opacity", isLoading && "opacity-50")}>
                              {/* This is the live preview the user sees, scaled down */}
                              <ShareImagePreview verse={verse} name={name} gradient={activeTheme} />
                         </div>
+                        
+                         {isLoading && (
+                             <div className="absolute inset-0 flex items-center justify-center">
+                                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                             </div>
+                        )}
+                        
+                        {!generatedImage && !isLoading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                                <p className="text-muted-foreground">Click 'Generate Preview' to see your image.</p>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -215,4 +218,3 @@ export function ShareDialog({ isOpen, onOpenChange, verse, mood, gradient }: Sha
         </Dialog>
     );
 }
-
