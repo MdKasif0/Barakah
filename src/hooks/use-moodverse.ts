@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { getSurah } from '@/lib/quran-loader';
 
 export type Mood =
   | 'sad'
@@ -21,8 +20,6 @@ export interface MoodVerse {
   ref: string;
   sura: number;
   ayah: number;
-  arabic: string;
-  transliteration: string;
   translation: string;
   moods: Mood[];
   verse_of_the_day_date?: string;
@@ -41,7 +38,7 @@ const seededRandom = (seed: number) => {
 };
 
 export function useMoodVerse() {
-  const [data, setData] = useState<MoodVerse[]>([]);
+  const [allVerses, setAllVerses] = useState<MoodVerse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeMood, setActiveMoodState] = useState<Mood>('hopeful');
@@ -67,14 +64,14 @@ export function useMoodVerse() {
     }
   }, []);
   
-  // Fetch data
+  // Fetch all verse data once
   useEffect(() => {
     async function fetchData() {
       try {
         const response = await fetch(MOODVERSE_DATA_PATH);
         if (!response.ok) throw new Error('Failed to fetch mood verses data.');
         const jsonData: MoodVerse[] = await response.json();
-        setData(jsonData);
+        setAllVerses(jsonData);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
@@ -86,49 +83,27 @@ export function useMoodVerse() {
 
   const updateHistory = useCallback((mood: Mood, verseId: string) => {
     setHistory(prev => {
-      const newHistory = { ...prev };
-      if (!newHistory[mood]) {
-          newHistory[mood] = [];
-      }
-      newHistory[mood] = [verseId, ...newHistory[mood]].slice(0, HISTORY_SIZE);
+      const newHistoryForMood = [verseId, ...(prev[mood] || [])].slice(0, HISTORY_SIZE);
+      const newHistory = { ...prev, [mood]: newHistoryForMood };
+      
       try {
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
-      } catch(e) {
-          console.error("Could not access localStorage for history", e);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+      } catch (e) {
+        console.error("Could not write history to localStorage", e);
       }
+      
       return newHistory;
     });
   }, []);
-  
-  const getFullVerse = useCallback(async (verse: MoodVerse) => {
-    if (!verse) return null;
-    try {
-      const surahData = await getSurah(verse.sura);
-      const fullVerseData = surahData?.verses.find(v => v.numberInSurah === verse.ayah);
-      if (fullVerseData) {
-        return {
-          ...verse,
-          translation: fullVerseData.englishText,
-          arabic: fullVerseData.arabicText,
-          transliteration: fullVerseData.transliteration,
-        };
-      }
-    } catch (e) {
-      console.error("Failed to fetch full verse", e);
-    }
-    // Fallback to snippet if full fetch fails
-    return verse;
-  }, []);
-
 
   const getVerse = useCallback(() => {
-    if (!data.length || isLoading) return;
+    if (!allVerses.length) return;
 
     let versePool: MoodVerse[];
     if (activeMood === 'surprise') {
-        versePool = data;
+        versePool = allVerses;
     } else {
-        versePool = data.filter(v => v.moods.includes(activeMood));
+        versePool = allVerses.filter(v => v.moods.includes(activeMood));
     }
 
     if (!versePool.length) {
@@ -147,7 +122,6 @@ export function useMoodVerse() {
         selectedVerse = versePool[randomIndex];
         selectedVerse.verse_of_the_day_date = today.toISOString().split('T')[0];
     } else {
-        // Random selection logic
         const moodHistory = history[activeMood] || [];
         const availableVerses = versePool.filter(v => !moodHistory.includes(v.id));
 
@@ -155,34 +129,27 @@ export function useMoodVerse() {
             const randomIndex = Math.floor(Math.random() * availableVerses.length);
             selectedVerse = availableVerses[randomIndex];
         } else {
-            // If all verses for this mood have been shown recently, just pick any from the pool
             const randomIndex = Math.floor(Math.random() * versePool.length);
             selectedVerse = versePool[randomIndex];
         }
     }
 
     if (selectedVerse) {
-        getFullVerse(selectedVerse).then(fullVerse => {
-          if (fullVerse) {
-            setCurrentVerse(fullVerse);
-            if (activeMood !== 'surprise') {
-                updateHistory(activeMood, fullVerse.id);
-            }
-          }
-        });
+        setCurrentVerse(selectedVerse);
+        if (activeMood !== 'surprise') {
+            updateHistory(activeMood, selectedVerse.id);
+        }
     } else {
         setCurrentVerse(null);
     }
-  }, [data, isLoading, activeMood, verseSelectionMode, getFullVerse, history, updateHistory]);
+  }, [allVerses, activeMood, verseSelectionMode, history, updateHistory]);
 
-
-  // Update verse when dependencies change
+  // Main effect to get a verse when dependencies change
   useEffect(() => {
-    if (data.length > 0) {
+    if (allVerses.length > 0) {
       getVerse();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeMood, verseSelectionMode, data.length]);
+  }, [activeMood, verseSelectionMode, allVerses, getVerse]);
 
 
   const setActiveMood = (mood: Mood) => {
@@ -190,15 +157,15 @@ export function useMoodVerse() {
     try {
       localStorage.setItem(LAST_MOOD_KEY, mood);
     } catch (e) {
-        console.error("Could not access localStorage for mood", e);
+        console.error("Could not write mood to localStorage", e);
     }
   };
 
-  const getAnotherVerse = useCallback(() => {
+  const getAnotherVerse = () => {
     getVerse();
-  }, [getVerse]);
+  };
 
-  const toggleFavorite = useCallback((verseId: string) => {
+  const toggleFavorite = (verseId: string) => {
     setFavorites(prev => {
       const newFavorites = prev.includes(verseId)
         ? prev.filter(id => id !== verseId)
@@ -207,21 +174,21 @@ export function useMoodVerse() {
       try {
         localStorage.setItem(FAVORITES_KEY, JSON.stringify(newFavorites));
       } catch (e) {
-         console.error("Could not access localStorage for favorites", e);
+         console.error("Could not write favorites to localStorage", e);
       }
       return newFavorites;
     });
-  }, []);
+  };
 
-  const isFavorite = useCallback((verseId: string) => {
+  const isFavorite = (verseId: string) => {
     return favorites.includes(verseId);
-  }, [favorites]);
+  };
 
   return {
     activeMood,
     setActiveMood,
     currentVerse,
-    isLoading: isLoading || (data.length > 0 && !currentVerse),
+    isLoading: isLoading || (allVerses.length > 0 && !currentVerse),
     error,
     favorites,
     isFavorite,

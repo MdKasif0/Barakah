@@ -1,83 +1,147 @@
 
 [
-    {
-        "id": "mv-001",
-        "ref": "Quran 2:286",
-        "arabic": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-        "transliteration": "La yukallifullahu nafsan illa wus'aha",
-        "translation_snippet": "Allah does not burden a soul beyond that it can bear.",
-        "moods": ["stress", "demotivated", "sad"]
-    },
-    {
-        "id": "mv-002",
-        "ref": "Quran 94:5-6",
-        "arabic": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-        "transliteration": "Fa inna ma'al usri yusra. Inna ma'al usri yusra.",
-        "translation_snippet": "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.",
-        "moods": ["stress", "sad", "hopeful", "patience"]
-    },
-    {
-        "id": "mv-003",
-        "ref": "Quran 2:153",
-        "arabic": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ",
-        "transliteration": "Ya ayyuhal-latheena aamanus-ta'eenoobis-sabri wassalah",
-        "translation_snippet": "O you who have believed, seek help through patience and prayer.",
-        "moods": ["stress", "patience", "calm"]
-    },
-    {
-        "id": "mv-004",
-        "ref": "Quran 14:7",
-        "arabic": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
-        "transliteration": "La'in shakartum la'azidannakum",
-        "translation_snippet": "If you are grateful, I will surely increase you [in favor].",
-        "moods": ["grateful", "hopeful"]
-    },
-    {
-        "id": "mv-005",
-        "ref": "Quran 39:53",
-        "arabic": "لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ",
-        "transliteration": "La taqnatu min rahmatillah",
-        "translation_snippet": "Do not despair of the mercy of Allah.",
-        "moods": ["sad", "demotivated", "hopeful", "forgiveness"]
-    },
-    {
-        "id": "mv-006",
-        "ref": "Quran 2:216",
-        "arabic": "وَعَسَىٰٓ أَن تَكْرَهُوا۟ شَيْـًٔا وَهُوَ خَيْرٌ لَّكُمْ",
-        "transliteration": "Wa 'asa an takrahu shay'an wa huwa khayrun lakum",
-        "translation_snippet": "But perhaps you hate a thing and it is good for you.",
-        "moods": ["sad", "stress", "patience"]
-    },
-    {
-        "id": "mv-007",
-        "ref": "Quran 3:139",
-        "arabic": "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟ وَأَنتُمُ ٱلْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
-        "transliteration": "Wa la tahinu wa la tahzanu wa antumul a'lawna in kuntum mu'minin",
-        "translation_snippet": "So do not weaken and do not grieve, and you will be superior if you are [true] believers.",
-        "moods": ["sad", "demotivated", "courage", "hopeful"]
-    },
-    {
-        "id": "mv-008",
-        "ref": "Quran 13:28",
-        "arabic": "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
-        "transliteration": "Ala bi-thikrillahitatma-innul-quloob",
-        "translation_snippet": "Unquestionably, by the remembrance of Allah hearts are assured.",
-        "moods": ["stress", "sad", "calm"]
-    },
-    {
-        "id": "mv-009",
-        "ref": "Quran 64:14",
-        "arabic": "وَإِن تَعْفُوا۟ وَتَصْفَحُوا۟ وَتَغْفِرُوا۟ فَإِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ",
-        "transliteration": "Wa in ta'fu wa tasfahu wa taghfiru fa-innAllaha Ghafurur Rahim",
-        "translation_snippet": "But if you pardon, overlook, and forgive - then indeed, Allah is Forgiving and Merciful.",
-        "moods": ["forgiveness"]
-    },
-    {
-        "id": "mv-010",
-        "ref": "Quran 3:173",
-        "arabic": "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ",
-        "transliteration": "HasbunAllahu wa ni'mal wakeel",
-        "translation_snippet": "Sufficient for us is Allah, and [He is] the best Disposer of affairs.",
-        "moods": ["stress", "courage", "hopeful"]
-    }
+  {
+    "id": "mv-001",
+    "ref": "Quran 2:286",
+    "sura": 2,
+    "ayah": 286,
+    "translation": "Allah does not burden a soul beyond that it can bear...",
+    "moods": ["stress", "sad", "patience"]
+  },
+  {
+    "id": "mv-002",
+    "ref": "Quran 94:5",
+    "sura": 94,
+    "ayah": 5,
+    "translation": "For indeed, with hardship [will be] ease.",
+    "moods": ["stress", "sad", "hopeful", "patience"]
+  },
+  {
+    "id": "mv-003",
+    "ref": "Quran 39:53",
+    "sura": 39,
+    "ayah": 53,
+    "translation": "Say, 'O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.'",
+    "moods": ["sad", "hopeful", "forgiveness"]
+  },
+  {
+    "id": "mv-004",
+    "ref": "Quran 14:7",
+    "sura": 14,
+    "ayah": 7,
+    "translation": "And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe.'",
+    "moods": ["grateful"]
+  },
+  {
+    "id": "mv-005",
+    "ref": "Quran 2:153",
+    "sura": 2,
+    "ayah": 153,
+    "translation": "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
+    "moods": ["patience", "stress", "calm"]
+  },
+  {
+    "id": "mv-006",
+    "ref": "Quran 3:139",
+    "sura": 3,
+    "ayah": 139,
+    "translation": "So do not weaken and do not grieve, and you will be superior if you are [true] believers.",
+    "moods": ["demotivated", "sad", "courage", "hopeful"]
+  },
+  {
+    "id": "mv-007",
+    "ref": "Quran 13:28",
+    "sura": 13,
+    "ayah": 28,
+    "translation": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.",
+    "moods": ["stress", "calm", "sad"]
+  },
+  {
+    "id": "mv-008",
+    "ref": "Quran 4:147",
+    "sura": 4,
+    "ayah": 147,
+    "translation": "What would Allah do with your punishment if you are grateful and believe? And ever is Allah Appreciative and Knowing.",
+    "moods": ["grateful", "forgiveness"]
+  },
+  {
+    "id": "mv-009",
+    "ref": "Quran 2:216",
+    "sura": 2,
+    "ayah": 216,
+    "translation": "...But perhaps you hate a thing and it is good for you; and perhaps you love a thing and it is bad for you. And Allah Knows, while you know not.",
+    "moods": ["patience", "hopeful", "sad"]
+  },
+  {
+    "id": "mv-010",
+    "ref": "Quran 25:70",
+    "sura": 25,
+    "ayah": 70,
+    "translation": "Except for those who repent, believe and do righteous work. For them Allah will replace their evil deeds with good. And ever is Allah Forgiving and Merciful.",
+    "moods": ["forgiveness", "hopeful"]
+  },
+  {
+    "id": "mv-011",
+    "ref": "Quran 8:2",
+    "sura": 8,
+    "ayah": 2,
+    "translation": "The believers are only those who, when Allah is mentioned, their hearts become fearful, and when His verses are recited to them, it increases them in faith; and upon their Lord they rely.",
+    "moods": ["calm", "grateful"]
+  },
+  {
+    "id": "mv-012",
+    "ref": "Quran 2:45",
+    "sura": 2,
+    "ayah": 45,
+    "translation": "And seek help through patience and prayer, and indeed, it is difficult except for the humbly submissive [to Allah].",
+    "moods": ["patience", "stress"]
+  },
+  {
+    "id": "mv-013",
+    "ref": "Quran 12:87",
+    "sura": 12,
+    "ayah": 87,
+    "translation": "...Indeed, no one despairs of relief from Allah except the disbelieving people.",
+    "moods": ["hopeful", "demotivated", "courage"]
+  },
+  {
+    "id": "mv-014",
+    "ref": "Quran 2:269",
+    "sura": 2,
+    "ayah": 269,
+    "translation": "He gives wisdom to whom He wills, and whoever has been given wisdom has certainly been given much good. And none will remember except those of understanding.",
+    "moods": ["grateful", "hopeful"]
+  },
+  {
+    "id": "mv-015",
+    "ref": "Quran 41:34",
+    "sura": 41,
+    "ayah": 34,
+    "translation": "And not equal are the good deed and the bad. Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend.",
+    "moods": ["courage", "forgiveness"]
+  },
+  {
+    "id": "mv-016",
+    "ref": "Quran 3:173",
+    "sura": 3,
+    "ayah": 173,
+    "translation": "Those to whom hypocrites said, 'Indeed, the people have gathered against you, so fear them.' But it [only] increased them in faith, and they said, 'Sufficient for us is Allah, and [He is] the best Disposer of affairs.'",
+    "moods": ["courage", "stress", "calm"]
+  },
+  {
+    "id": "mv-017",
+    "ref": "Quran 65:3",
+    "sura": 65,
+    "ayah": 3,
+    "translation": "And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose. Allah has already set for everything a [decreed] extent.",
+    "moods": ["hopeful", "stress"]
+  },
+  {
+    "id": "mv-018",
+    "ref": "Quran 7:126",
+    "sura": 7,
+    "ayah": 126,
+    "translation": "...Our Lord, pour upon us patience and let us die as Muslims [in submission to You].",
+    "moods": ["patience", "courage"]
+  }
 ]

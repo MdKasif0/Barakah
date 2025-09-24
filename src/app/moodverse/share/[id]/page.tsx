@@ -1,8 +1,7 @@
 
 "use client";
 
-import * as React from 'react';
-import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import html2canvas from 'html2canvas';
@@ -37,7 +36,6 @@ const ShareImagePreview = React.forwardRef<HTMLDivElement, { verse: MoodVerse; g
     ({ verse, gradient }, ref) => {
 
         const truncatedTranslation = useMemo(() => {
-            // A bit more generous for the main content
             return truncateText(verse.translation, 6);
         }, [verse.translation]);
 
