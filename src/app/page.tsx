@@ -11,12 +11,6 @@ import VideoSplash from '@/components/video-splash';
 
 type Status = 'loading' | 'onboarding' | 'home' | 'transient';
 
-const getInitialStatus = (): Status => {
-  // Always start in a 'loading' state on the server and initial client render
-  // to prevent hydration mismatch. The actual check will happen in useEffect.
-  return 'loading';
-};
-
 export default function WelcomePage() {
   const router = useRouter();
   const [status, setStatus] = useState<Status>('loading');
@@ -77,23 +71,6 @@ export default function WelcomePage() {
     };
   }, [status, router]);
 
-  useEffect(() => {
-    // Show install toast only after the video/loading is done
-    if (status === 'onboarding' && installPrompt) {
-      toast({
-        title: "Install Barakah App",
-        description: "Add Barakah to your home screen for a better experience.",
-        action: (
-          <Button onClick={handleInstallClick}>
-            <Download className="mr-2 h-4 w-4" /> Install
-          </Button>
-        ),
-        duration: 15000,
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [installPrompt, status]);
-
   const handleGetStarted = () => {
     router.push('/onboarding/step-1');
   };
@@ -104,6 +81,7 @@ export default function WelcomePage() {
     installPrompt.userChoice.then((choiceResult: { outcome: 'accepted' | 'dismissed' }) => {
       if (choiceResult.outcome === 'accepted') {
         console.log('User accepted the install prompt');
+        toast({ title: 'Installation successful!' });
       } else {
         console.log('User dismissed the install prompt');
       }
@@ -144,8 +122,13 @@ export default function WelcomePage() {
                 <p className="max-w-md text-white/90 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
                     Your daily companion for prayer, Quran, and spiritual growth. Let's begin your journey.
                 </p>
+                 {installPrompt && (
+                    <Button onClick={handleInstallClick} size="lg" className="mt-8 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
+                        <Download className="mr-2 h-5 w-5" /> Install App
+                    </Button>
+                )}
             </div>
-            <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up text-white" style={{animationDelay: '0.4s'}}>
+            <Button onClick={handleGetStarted} size="lg" className="w-full max-w-md rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-lg border border-white/20 shadow-lg animate-fade-in-up text-white" style={{animationDelay: '0.5s'}}>
                 Get Started <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>

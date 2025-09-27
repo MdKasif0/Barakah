@@ -12,6 +12,8 @@ const withPWA = require('next-pwa')({
     document: '/offline',
     image: '/offline-background.png',
     font: '/fonts/Poppins-Regular.ttf',
+    audio: '',
+    video: '',
   },
   runtimeCaching: [
     {
@@ -48,7 +50,7 @@ const withPWA = require('next-pwa')({
       },
     },
     {
-      urlPattern: /\.(?:json|xml|csv)$/i,
+      urlPattern: /\/data\/.*\.json$/i,
       handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'static-data-assets',
@@ -86,8 +88,13 @@ const withPWA = require('next-pwa')({
       handler: 'NetworkFirst',
       options: {
         cacheName: 'offline-cache',
+        networkTimeoutSeconds: 10,
         expiration: {
           maxEntries: 200,
+          maxAgeSeconds: 24 * 60 * 60, // 24 hours
+        },
+        cacheableResponse: {
+          statuses: [0, 200],
         },
       },
     },
