@@ -8,7 +8,7 @@ import { PRAYER_NAMES } from './constants';
 export async function getPrayerTimes(date: Date, coordinates: { latitude: number; longitude: number }, method: string): Promise<PrayerTimes> {
   const formattedDate = format(date, 'dd-MM-yyyy');
   // Construct the URL using the user's coordinates and the selected calculation method.
-  const url = `https://api.aladhan.com/v1/timingsByAddress?address=${coordinates.latitude},${coordinates.longitude}&method=${method}&date_or_timestamp=${formattedDate}`;
+  const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}&method=${method}`;
 
   try {
     const response = await fetch(url);
