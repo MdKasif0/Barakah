@@ -408,7 +408,6 @@ const NamazTimingsCard = ({
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
-  const [location, setLocation] = useState<Location | null>(settings.location);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{
@@ -449,7 +448,6 @@ export default function PrayerDashboard() {
         const { latitude, longitude } = position.coords;
         const cityName = await getCityName(latitude, longitude);
         const newLocation = { latitude, longitude, city: cityName };
-        setLocation(newLocation);
         fetchPrayerTimes(newLocation, settings.calculationMethod);
         toast({ title: "Location updated successfully!" });
         setIsLocationModalOpen(false);
@@ -464,18 +462,16 @@ export default function PrayerDashboard() {
     );
   };
 
-  const requestNotificationPermission = () => {
+  const requestNotificationPermission = async () => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().then((permission) => {
-        if (permission === "denied") {
-          toast({
-            variant: "destructive",
-            title: "Notification Permission Denied",
-            description:
-              "You will not receive prayer alerts. You can enable them in your browser settings.",
-          });
-        }
-      });
+      const permission = await Notification.requestPermission();
+      if (permission === "denied") {
+        toast({
+          variant: "destructive",
+          title: "Notification Permission Denied",
+          description: "You will not receive prayer alerts. You can enable them in your browser settings.",
+        });
+      }
     }
   };
 
@@ -492,11 +488,8 @@ export default function PrayerDashboard() {
 
     if (settingsLoaded) {
       if (settings.location) {
-        setLocation(settings.location);
         fetchPrayerTimes(settings.location, settings.calculationMethod);
       } else {
-        // If no location, prompt them to set it.
-        // The modal is better than handleGeolocation() directly which might be blocked by browser.
         setIsLocationModalOpen(true);
       }
       requestNotificationPermission();
@@ -525,10 +518,10 @@ export default function PrayerDashboard() {
             const timeToPrayer = prayerTime.getTime() - now.getTime();
 
             const timeoutId = setTimeout(() => {
-              if (settings.notifications[prayerKey]) {
+              if (settings.notifications[prayerKey] && settings.pushNotificationsEnabled) {
                 new Notification(`${prayerName} Prayer Time`, {
                   body: `It's time for ${prayerName} prayer.`,
-                  icon: "/icon.png",
+                  icon: "/barakah-logo.png",
                 });
               }
               if (settings.adhanAudio[prayerKey] && adhanAudioRef.current) {
@@ -548,7 +541,7 @@ export default function PrayerDashboard() {
     const updateCountdown = () => {
       const prayer = getNextPrayer(prayerTimes);
       const newCountdown = formatDistanceToNowStrict(prayer.time, {
-        addSuffix: false, // "in" prefix is added manually
+        addSuffix: false,
       });
       const formattedTime =
         prayer.name in prayerTimes
@@ -556,7 +549,7 @@ export default function PrayerDashboard() {
           : "";
       setNextPrayerInfo({
         name: prayer.name,
-        countdown: newCountdown.replace(/(\d+)\s(\w)\w+/g, '$1$2'), // "10 minutes" -> "10m"
+        countdown: newCountdown.replace(/(\d+)\s(\w)\w+/g, '$1$2'), 
         time: formattedTime,
       });
     };
@@ -568,9 +561,9 @@ export default function PrayerDashboard() {
       clearInterval(interval);
       timeoutIds.forEach(clearTimeout);
     };
-  }, [prayerTimes, settings.notifications, settings.adhanAudio, settings.timeFormat]);
+  }, [prayerTimes, settings.notifications, settings.adhanAudio, settings.timeFormat, settings.pushNotificationsEnabled]);
 
-  const handleManualLocationSubmit = () => {
+  const handleManualLocationSubmit = async () => {
     const lat = parseFloat(manualLocation.lat);
     const lon = parseFloat(manualLocation.lon);
 
@@ -582,13 +575,13 @@ export default function PrayerDashboard() {
       });
       return;
     }
-
+    
+    const cityName = await getCityName(lat, lon);
     const newLocation = {
       latitude: lat,
       longitude: lon,
-      city: "Manual Location",
+      city: cityName,
     };
-    setLocation(newLocation);
     fetchPrayerTimes(newLocation, settings.calculationMethod);
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
@@ -604,7 +597,6 @@ export default function PrayerDashboard() {
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        // Fallback for desktop or browsers without share API
         await navigator.clipboard.writeText(shareData.url);
         toast({
           title: 'Link Copied!',
@@ -892,33 +884,44 @@ export default function PrayerDashboard() {
               your coordinates manually.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 pt-4">
             <Button onClick={handleGeolocation} className="w-full">
               <LocateFixed className="mr-2 h-4 w-4" />
               Use My Current Location
             </Button>
-            <div className="text-center text-sm text-muted-foreground">OR</div>
-            <div className="space-y-2">
-              <Label htmlFor="lat">Latitude</Label>
-              <Input
-                id="lat"
-                placeholder="e.g., 34.0522"
-                value={manualLocation.lat}
-                onChange={(e) =>
-                  setManualLocation({ ...manualLocation, lat: e.target.value })
-                }
-              />
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                        OR
+                    </span>
+                </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="lon">Longitude</Label>
-              <Input
-                id="lon"
-                placeholder="e.g., -118.2437"
-                value={manualLocation.lon}
-                onChange={(e) =>
-                  setManualLocation({ ...manualLocation, lon: e.target.value })
-                }
-              />
+            <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                    <Label htmlFor="lat">Latitude</Label>
+                    <Input
+                        id="lat"
+                        placeholder="e.g., 34.0522"
+                        value={manualLocation.lat}
+                        onChange={(e) =>
+                        setManualLocation({ ...manualLocation, lat: e.target.value })
+                        }
+                    />
+                </div>
+                <div className="space-y-1">
+                    <Label htmlFor="lon">Longitude</Label>
+                    <Input
+                        id="lon"
+                        placeholder="e.g., -118.2437"
+                        value={manualLocation.lon}
+                        onChange={(e) =>
+                        setManualLocation({ ...manualLocation, lon: e.target.value })
+                        }
+                    />
+                </div>
             </div>
           </div>
           <DialogFooter>

@@ -91,10 +91,10 @@ export default function QiblaCompass() {
   }, []);
   
   useEffect(() => {
-    if (isLoaded) {
-      handleGeolocation(true); // Attempt to get location on component mount
+    if (isLoaded && !settings.location) {
+        setIsLocationModalOpen(true);
     }
-  }, [isLoaded, calculateQibla]);
+  }, [isLoaded, settings.location]);
 
   useEffect(() => {
     if (settings.location) {
@@ -167,6 +167,7 @@ export default function QiblaCompass() {
   };
 
   useEffect(() => {
+    requestPermissions();
     return () => {
       window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
     };
@@ -188,11 +189,9 @@ export default function QiblaCompass() {
     setIsLocationModalOpen(false);
   };
 
-  const handleGeolocation = useCallback((silentFail = false) => {
+  const handleGeolocation = useCallback(() => {
     if (!navigator.geolocation) {
-        if (!silentFail) {
-            toast({ variant: "destructive", title: "Geolocation Not Supported" });
-        }
+        toast({ variant: "destructive", title: "Geolocation Not Supported" });
         setIsLocationModalOpen(true);
         return;
     }
@@ -202,40 +201,33 @@ export default function QiblaCompass() {
         const cityName = await getCityName(latitude, longitude);
         const newLocation = { latitude, longitude, city: cityName };
         updateSettings({ location: newLocation });
-        if (!silentFail) {
-            toast({ title: "Location updated successfully!" });
-        }
+        toast({ title: "Location updated successfully!" });
         calculateQibla(latitude, longitude);
         setIsLocationModalOpen(false);
       },
       (geoError) => {
           console.error("Geolocation Error:", geoError.message);
-          
-          if (!silentFail || !settings.location) {
-             setIsLocationModalOpen(true);
+          setIsLocationModalOpen(true);
+          let description;
+          switch(geoError.code) {
+              case geoError.PERMISSION_DENIED:
+                  description = "Location access was denied. You can enter your location manually.";
+                  break;
+              case geoError.POSITION_UNAVAILABLE:
+                  description = "Location information is unavailable. Please ensure your device's location services are enabled and try again.";
+                  break;
+              default:
+                  description = "Unable to retrieve your location. Please check your device's location services.";
           }
-          if (!silentFail) {
-            let description;
-            switch(geoError.code) {
-                case geoError.PERMISSION_DENIED:
-                    description = "Location access was denied. You can enter your location manually.";
-                    break;
-                case geoError.POSITION_UNAVAILABLE:
-                    description = "Location information is unavailable. Please ensure your device's location services are enabled and try again.";
-                    break;
-                default:
-                    description = "Unable to retrieve your location. Please check your device's location services.";
-            }
 
-            toast({ 
-                variant: "destructive", 
-                title: "Could Not Get Location",
-                description: description
-            });
-          }
+          toast({ 
+              variant: "destructive", 
+              title: "Could Not Get Location",
+              description: description
+          });
       }
     );
-  }, [updateSettings, calculateQibla, settings.location, toast]);
+  }, [updateSettings, calculateQibla, toast]);
   
   if (!isLoaded) {
     return (
@@ -246,26 +238,10 @@ export default function QiblaCompass() {
         </div>
     )
   }
-  
-  if (!settings.location && !isLocationModalOpen) {
-    return (
-        <div className='flex flex-col gap-4 items-center justify-center min-h-[50vh] p-4 text-center'>
-             <Compass className="h-16 w-16 text-primary" />
-            <Alert>
-                <Compass className="h-4 w-4" />
-                <AlertTitle>Location Needed</AlertTitle>
-                <AlertDescription>
-                    To provide an accurate Qibla direction, please enable location services.
-                </AlertDescription>
-            </Alert>
-            <Button onClick={() => handleGeolocation()}>Enable Location</Button>
-        </div>
-    )
-  }
 
   if (isPermissionGranted === null) {
     return (
-        <div className="flex flex-col items-center justify-center text-center gap-4 p-4 pb-24">
+        <div className="flex flex-col items-center justify-center text-center gap-4 p-4 pb-24 min-h-[70vh]">
             <Compass className="h-16 w-16 text-primary" />
             <h2 className="text-xl font-bold">Qibla Compass</h2>
             <p className="text-muted-foreground max-w-xs">
@@ -381,7 +357,7 @@ export default function QiblaCompass() {
 function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocation, setManualLocation, handleManualLocationSubmit }: {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    handleGeolocation: (silentFail?: boolean) => void;
+    handleGeolocation: () => void;
     manualLocation: { lat: string, lon: string };
     setManualLocation: (loc: { lat: string, lon: string }) => void;
     handleManualLocationSubmit: () => void;
@@ -396,7 +372,7 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
-                    <Button onClick={() => handleGeolocation(false)} className="w-full">
+                    <Button onClick={() => handleGeolocation()} className="w-full">
                         <LocateFixed className="mr-2 h-4 w-4" />
                         Use My Current Location
                     </Button>
@@ -439,10 +415,3 @@ function LocationDialog({ isOpen, onOpenChange, handleGeolocation, manualLocatio
         </Dialog>
     );
 }
-    
-
-    
-
-    
-
-    

@@ -206,7 +206,7 @@ export default function PrayerPage() {
       });
       return;
     }
-
+    
     const cityName = await getCityName(lat, lon);
     const newLocation = {
       latitude: lat,
@@ -265,7 +265,7 @@ export default function PrayerPage() {
                     style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
                 >
                     <div className="flex items-center gap-4">
-                        <Link href="/" passHref>
+                        <Link href="/home" passHref>
                             <Button variant="ghost" size="icon" aria-label="Back to Home" className='bg-black/20 hover:bg-black/40 text-white'>
                                 <ChevronLeft />
                             </Button>
