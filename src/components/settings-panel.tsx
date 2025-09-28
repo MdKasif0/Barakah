@@ -9,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube, WifiOff } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube, WifiOff, BellDot } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 export default function SettingsPanel() {
-  const { settings, updateSettings, isLoaded } = useSettings();
+  const { settings, updateSettings, isLoaded, subscribeToPush, unsubscribeFromPush } = useSettings();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
 
@@ -70,6 +70,30 @@ export default function SettingsPanel() {
       toast({
         title: "Offline Mode Disabled",
       });
+    }
+  };
+
+  const handlePushNotificationToggle = async (checked: boolean) => {
+    if (checked) {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            toast({
+                variant: 'destructive',
+                title: 'Permission Denied',
+                description: 'Please enable notifications in your browser settings to receive prayer alerts.',
+            });
+            return;
+        }
+
+        const success = await subscribeToPush();
+        if (success) {
+            toast({ title: 'Push Notifications Enabled', description: 'You will now receive timely prayer reminders.' });
+        } else {
+            toast({ variant: 'destructive', title: 'Subscription Failed', description: 'Could not enable push notifications. Your browser might not be supported.' });
+        }
+    } else {
+        await unsubscribeFromPush();
+        toast({ title: 'Push Notifications Disabled' });
     }
   };
 
@@ -195,76 +219,69 @@ export default function SettingsPanel() {
           </div>
         </CardContent>
       </Card>
-
+      
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2">
-            <CalendarDays className="h-5 w-5" />
-            Calendar
-          </CardTitle>
-          <CardDescription>Customize your calendar experience.</CardDescription>
+            <CardTitle className="font-headline">Notifications</CardTitle>
+            <CardDescription>Manage alerts and adhan audio for each prayer.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="first-day">First Day of the Week</Label>
-            <Select
-              value={String(settings.firstDayOfWeek)}
-              onValueChange={(value) => updateSettings({ firstDayOfWeek: parseInt(value) as 0 | 1 })}
-            >
-              <SelectTrigger id="first-day">
-                <SelectValue placeholder="Select a day" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="0">Sunday</SelectItem>
-                <SelectItem value="1">Monday</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Notifications</CardTitle>
-          <CardDescription>Manage alerts and adhan audio for each prayer.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-end gap-6 pr-2">
-            <div className="flex flex-col items-center gap-1">
-              <BellRing className="w-5 h-5 text-muted-foreground"/>
-              <span className="text-xs font-semibold text-muted-foreground">Alert</span>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <Volume2 className="w-5 h-5 text-muted-foreground"/>
-               <span className="text-xs font-semibold text-muted-foreground">Adhan</span>
-            </div>
-          </div>
-          <Separator />
-          {PRAYERS.map(prayer => {
-            const prayerKey = prayer.toLowerCase() as keyof typeof settings.notifications;
-            return (
-            <div key={prayer} className="flex items-center justify-between">
-              <Label htmlFor={`notif-${prayer}`} className="font-semibold">
-                {prayer}
-              </Label>
-              <div className="flex items-center gap-4">
+            <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="flex items-center space-x-3">
+                    <BellDot className="h-5 w-5 text-primary" />
+                    <Label htmlFor="push-notifications" className="font-semibold">
+                        Enable Push Notifications
+                    </Label>
+                </div>
                 <Switch
-                  id={`notif-${prayer}`}
-                  checked={settings.notifications[prayerKey]}
-                  onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
-                  aria-label={`${prayer} notification`}
+                    id="push-notifications"
+                    checked={settings.pushNotificationsEnabled}
+                    onCheckedChange={handlePushNotificationToggle}
+                    aria-label="Enable Push Notifications"
                 />
-                 <Switch
-                  id={`audio-${prayer}`}
-                  checked={settings.adhanAudio[prayerKey]}
-                  onCheckedChange={(checked) => handleAudioChange(prayer, checked)}
-                  aria-label={`${prayer} adhan audio`}
-                />
-              </div>
             </div>
-          )})}
+            <p className="text-xs text-muted-foreground px-1">
+              Receive prayer time alerts even when the app is closed. You may need to grant permission.
+            </p>
+            <Separator />
+            <div className="flex items-center justify-end gap-6 pr-2">
+                <div className="flex flex-col items-center gap-1">
+                <BellRing className="w-5 h-5 text-muted-foreground"/>
+                <span className="text-xs font-semibold text-muted-foreground">Alert</span>
+                </div>
+                <div className="flex flex-col items-center gap-1">
+                <Volume2 className="w-5 h-5 text-muted-foreground"/>
+                <span className="text-xs font-semibold text-muted-foreground">Adhan</span>
+                </div>
+            </div>
+            <Separator />
+            {PRAYERS.map(prayer => {
+                const prayerKey = prayer.toLowerCase() as keyof typeof settings.notifications;
+                return (
+                <div key={prayer} className="flex items-center justify-between">
+                <Label htmlFor={`notif-${prayer}`} className="font-semibold">
+                    {prayer}
+                </Label>
+                <div className="flex items-center gap-4">
+                    <Switch
+                    id={`notif-${prayer}`}
+                    checked={settings.notifications[prayerKey]}
+                    onCheckedChange={(checked) => handleNotificationChange(prayer, checked)}
+                    aria-label={`${prayer} notification`}
+                    disabled={!settings.pushNotificationsEnabled}
+                    />
+                    <Switch
+                    id={`audio-${prayer}`}
+                    checked={settings.adhanAudio[prayerKey]}
+                    onCheckedChange={(checked) => handleAudioChange(prayer, checked)}
+                    aria-label={`${prayer} adhan audio`}
+                    disabled={!settings.pushNotificationsEnabled}
+                    />
+                </div>
+                </div>
+            )})}
         </CardContent>
-      </Card>
+    </Card>
 
        <Card>
         <CardHeader>
