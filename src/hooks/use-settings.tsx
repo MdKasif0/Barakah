@@ -147,9 +147,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
         });
 
-        // TODO: Send this subscription object to your backend server.
-        // This is where you would make a fetch request to your `/api/save-subscription` endpoint.
-        console.log('Push Subscription Object: ', JSON.stringify(subscription));
+        // Send the subscription to the backend
+        const response = await fetch('/api/save-subscription', {
+            method: 'POST',
+            body: JSON.stringify(subscription),
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            console.error('Failed to save subscription to server.');
+            // Unsubscribe if server-side saving fails
+            await subscription.unsubscribe();
+            return false;
+        }
 
         updateSettings({ pushNotificationsEnabled: true });
         return true;
