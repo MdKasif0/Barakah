@@ -8,6 +8,7 @@ const withPWA = require('next-pwa')({
   clientsClaim: true,
   cleanupOutdatedCaches: true,
   disable: process.env.NODE_ENV === 'development',
+  customWorkerDir: 'public',
   fallbacks: {
     document: '/offline',
     image: '/offline-background.png',
