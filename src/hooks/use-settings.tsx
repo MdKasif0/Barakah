@@ -29,7 +29,7 @@ type Settings = {
 
 // IMPORTANT: You must generate your own VAPID keys and place the public key here.
 // Use a library like `web-push` to generate them.
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "YOUR_VAPID_PUBLIC_KEY_HERE";
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "BCy8LooZhDh9Hq1moKzeEYWC1M5iPztLyG0CCU0bI63Yv92r5jk9Ad1tTSO9-0IZQ9PX8rtZisk3Mam0JDyQeHU";
 
 
 const defaultSettings: Settings = {
