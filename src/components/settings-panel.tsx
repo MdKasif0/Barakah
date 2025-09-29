@@ -9,7 +9,7 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, CalendarDays, Clock, Youtube, WifiOff, BellDot } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, WifiOff, BellDot, TestTube2, Clock } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
@@ -21,7 +21,6 @@ export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded, subscribeToPush, unsubscribeFromPush } = useSettings();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-
 
   const handleNotificationChange = (prayer: string, checked: boolean) => {
     const prayerKey = prayer.toLowerCase();
@@ -51,7 +50,6 @@ export default function SettingsPanel() {
         description: "Downloading required content for offline access...",
       });
       try {
-        // This fetch will be intercepted by the service worker and cached.
         await fetch('/data/moodverses/moodverses.json');
         toast({
           title: "Offline Mode Enabled",
@@ -64,7 +62,7 @@ export default function SettingsPanel() {
           title: "Offline Caching Failed",
           description: "Could not download content. Please check your connection and try again.",
         });
-        updateSettings({ offlineMode: false }); // Revert on failure
+        updateSettings({ offlineMode: false });
       }
     } else {
       toast({
@@ -95,6 +93,26 @@ export default function SettingsPanel() {
         await unsubscribeFromPush();
         toast({ title: 'Push Notifications Disabled' });
     }
+  };
+  
+  const sendTestNotification = async () => {
+    if (!settings.pushNotificationsEnabled || Notification.permission !== 'granted') {
+        toast({
+            variant: 'destructive',
+            title: 'Enable Notifications First',
+            description: 'Please enable push notifications before sending a test.',
+        });
+        return;
+    }
+    
+    const registration = await navigator.serviceWorker.ready;
+    registration.active?.postMessage({
+        type: 'test-notification',
+    });
+    toast({
+        title: 'Test Notification Sent',
+        description: 'You should receive a notification shortly.',
+    });
   };
 
 
@@ -280,6 +298,15 @@ export default function SettingsPanel() {
                 </div>
                 </div>
             )})}
+            <Separator />
+            <Button
+                variant="outline"
+                onClick={sendTestNotification}
+                disabled={!settings.pushNotificationsEnabled}
+            >
+                <TestTube2 className="mr-2 h-4 w-4" />
+                Send Test Notification
+            </Button>
         </CardContent>
     </Card>
 
@@ -339,20 +366,8 @@ export default function SettingsPanel() {
         </CardContent>
       </Card>
 
-       <Card>
-        <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2">
-            <Youtube className="h-5 w-5" />
-            Content & Caching
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-            <p className="text-sm text-muted-foreground">
-                This app embeds videos from YouTube for recitations and other content. We do not host or store video files on our servers. To provide a better offline experience, we only cache metadata (like titles and thumbnails) on your device, in compliance with YouTube's Terms of Service.
-            </p>
-        </CardContent>
-      </Card>
-
     </div>
   );
 }
+
+    

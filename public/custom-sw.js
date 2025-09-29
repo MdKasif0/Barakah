@@ -1,81 +1,94 @@
-// Listen for push events
-self.addEventListener('push', event => {
-    let data = {};
-    if (event.data) {
-        try {
-            data = event.data.json();
-        } catch (e) {
-            console.error('Push event data is not valid JSON:', event.data.text());
-            data = { title: 'Barakah', body: event.data.text() };
-        }
+
+// This file needs to be in the public directory.
+
+self.addEventListener('push', (event) => {
+    let payload = {
+        title: 'Barakah',
+        body: 'You have a new message.',
+        icon: '/barakah-logo.png',
+        badge: '/barakah-badge.png',
+        vibrate: [200, 100, 200],
+        actions: [
+            { action: 'open', title: 'Open App' },
+            { action: 'snooze', title: 'Snooze 10 min' },
+        ]
+    };
+
+    try {
+        const parsedData = event.data.json();
+        payload = { ...payload, ...parsedData };
+    } catch (e) {
+        // Payload is not JSON, use default or simple text
+        payload.body = event.data.text();
     }
 
-    const title = data.title || 'Barakah';
     const options = {
-        body: data.body || 'You have a new notification.',
-        icon: data.icon || '/barakah-logo.png', // Main icon
-        badge: data.badge || '/barakah-badge.png', // Small icon for notification bar
-        vibrate: [200, 100, 200, 100, 200, 100, 200],
-        tag: data.tag || 'barakah-notification', // Unique tag to prevent duplicate notifications
-        renotify: true, // Allow re-notification for the same tag
-        actions: [
-            { action: 'snooze', title: 'Snooze 10 min' },
-            { action: 'open', title: 'Open App' },
-        ],
-        data: { // Pass original data to the notification
-            ...data.data,
-            originalTitle: title,
-            originalBody: data.body,
-            originalTag: data.tag
-        }
+        body: payload.body,
+        icon: payload.icon,
+        badge: payload.badge,
+        vibrate: payload.vibrate,
+        tag: payload.tag || 'barakah-reminder',
+        actions: payload.actions,
+        data: {
+            url: self.location.origin,
+            ...payload.data
+        },
     };
 
     event.waitUntil(
-        self.registration.showNotification(title, options)
+        self.registration.showNotification(payload.title, options)
     );
 });
 
-// Listen for notification clicks
-self.addEventListener('notificationclick', event => {
-    event.notification.close(); // Close the notification
 
-    const handleAction = async () => {
-        if (event.action === 'snooze') {
-            const originalData = event.notification.data;
-            const snoozedTitle = `(Snoozed) ${originalData.originalTitle}`;
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const notificationData = event.notification.data || {};
 
-            // Wait 10 minutes (600,000 milliseconds)
-            await new Promise(resolve => setTimeout(resolve, 600000));
-            
-            // Show a new notification
-            return self.registration.showNotification(snoozedTitle, {
-                body: originalData.originalBody,
-                icon: event.notification.icon,
-                badge: event.notification.badge,
-                tag: `${originalData.originalTag}-snoozed-${Date.now()}`, // Unique tag for snoozed notification
-                data: originalData,
-                 actions: [
-                    { action: 'snooze', title: 'Snooze 10 min' },
-                    { action: 'open', title: 'Open App' },
-                ],
-            });
+    if (event.action === 'snooze') {
+        const snoozedTitle = `(Snoozed) ${event.notification.title}`;
+        const snoozedOptions = {
+            ...event.notification,
+            tag: event.notification.tag + '-snoozed',
+        };
 
-        } else { // Default action: 'open' or clicking the notification body
-            // This code focuses on an existing tab or opens a new one
-            return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
-                const urlToOpen = new URL('/prayer', self.location.origin).href;
+        event.waitUntil(
+            new Promise(resolve => setTimeout(resolve, 10 * 60 * 1000)).then(() => {
+                self.registration.showNotification(snoozedTitle, snoozedOptions);
+            })
+        );
 
-                // Check if there's already a tab open with the target URL
-                const client = clientList.find(c => new URL(c.url).pathname === new URL(urlToOpen).pathname);
+    } else if (event.action === 'open' || !event.action) {
+        event.waitUntil(
+            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+                const urlToOpen = notificationData.url || self.location.origin;
 
-                if (client) {
-                    return client.focus(); // Focus the existing tab
+                for (let i = 0; i < clientList.length; i++) {
+                    const client = clientList[i];
+                    if (client.url === urlToOpen && 'focus' in client) {
+                        return client.focus();
+                    }
                 }
-                // If not, open a new tab
-                return self.clients.openWindow(urlToOpen);
-            });
-        }
-    };
-
-    event.waitUntil(handleAction());
+                if (clients.openWindow) {
+                    return clients.openWindow(urlToOpen);
+                }
+            })
+        );
+    }
 });
+
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'test-notification') {
+        const title = 'Barakah Test';
+        const options = {
+            body: 'This is a test notification to check your settings.',
+            icon: '/barakah-logo.png',
+            badge: '/barakah-badge.png',
+            vibrate: [200, 100, 200],
+        };
+        event.waitUntil(self.registration.showNotification(title, options));
+    }
+});
+
+    
