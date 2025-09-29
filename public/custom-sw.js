@@ -1,68 +1,81 @@
-
 // Listen for push events
 self.addEventListener('push', event => {
-  let payload;
-  try {
-    payload = event.data.json();
-  } catch (e) {
-    console.error('Could not parse push notification payload:', e);
-    // Fallback for plain text payloads
-    payload = {
-      title: 'Barakah',
-      body: event.data.text(),
-      icon: '/barakah-logo.png',
-      badge: '/barakah-badge.png',
-    };
-  }
-
-  const { title, body, icon, badge, vibrate, tag } = payload;
-
-  const options = {
-    body: body,
-    icon: icon || '/barakah-logo.png',
-    badge: badge || '/barakah-badge.png', // Badge for Android notification bar
-    vibrate: vibrate || [200, 100, 200],
-    tag: tag || 'barakah-notification', // Groups notifications
-    renotify: true,
-    actions: [
-      { action: 'open-app', title: 'Open App' },
-      // Note: Snooze functionality requires more complex server-side logic
-      // { action: 'snooze', title: 'Snooze 10 min' } 
-    ],
-    // The data payload can be used to pass URLs or other info to the 'notificationclick' event
-    data: {
-      url: self.registration.scope // Opens the base URL of the app
+    let data = {};
+    if (event.data) {
+        try {
+            data = event.data.json();
+        } catch (e) {
+            console.error('Push event data is not valid JSON:', event.data.text());
+            data = { title: 'Barakah', body: event.data.text() };
+        }
     }
-  };
 
-  event.waitUntil(
-    self.registration.showNotification(title, options)
-  );
+    const title = data.title || 'Barakah';
+    const options = {
+        body: data.body || 'You have a new notification.',
+        icon: data.icon || '/barakah-logo.png', // Main icon
+        badge: data.badge || '/barakah-badge.png', // Small icon for notification bar
+        vibrate: [200, 100, 200, 100, 200, 100, 200],
+        tag: data.tag || 'barakah-notification', // Unique tag to prevent duplicate notifications
+        renotify: true, // Allow re-notification for the same tag
+        actions: [
+            { action: 'snooze', title: 'Snooze 10 min' },
+            { action: 'open', title: 'Open App' },
+        ],
+        data: { // Pass original data to the notification
+            ...data.data,
+            originalTitle: title,
+            originalBody: data.body,
+            originalTag: data.tag
+        }
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(title, options)
+    );
 });
 
 // Listen for notification clicks
 self.addEventListener('notificationclick', event => {
-  event.notification.close(); // Close the notification
+    event.notification.close(); // Close the notification
 
-  const urlToOpen = event.notification.data.url || '/';
+    const handleAction = async () => {
+        if (event.action === 'snooze') {
+            const originalData = event.notification.data;
+            const snoozedTitle = `(Snoozed) ${originalData.originalTitle}`;
 
-  // This opens the app window or focuses it if already open.
-  event.waitUntil(
-    clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    }).then(clientList => {
-      // Check if there's already a window open
-      for (let i = 0; i < clientList.length; i++) {
-        const client = clientList[i];
-        if (client.url === urlToOpen && 'focus' in client) {
-          return client.focus();
+            // Wait 10 minutes (600,000 milliseconds)
+            await new Promise(resolve => setTimeout(resolve, 600000));
+            
+            // Show a new notification
+            return self.registration.showNotification(snoozedTitle, {
+                body: originalData.originalBody,
+                icon: event.notification.icon,
+                badge: event.notification.badge,
+                tag: `${originalData.originalTag}-snoozed-${Date.now()}`, // Unique tag for snoozed notification
+                data: originalData,
+                 actions: [
+                    { action: 'snooze', title: 'Snooze 10 min' },
+                    { action: 'open', title: 'Open App' },
+                ],
+            });
+
+        } else { // Default action: 'open' or clicking the notification body
+            // This code focuses on an existing tab or opens a new one
+            return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+                const urlToOpen = new URL('/prayer', self.location.origin).href;
+
+                // Check if there's already a tab open with the target URL
+                const client = clientList.find(c => new URL(c.url).pathname === new URL(urlToOpen).pathname);
+
+                if (client) {
+                    return client.focus(); // Focus the existing tab
+                }
+                // If not, open a new tab
+                return self.clients.openWindow(urlToOpen);
+            });
         }
-      }
-      // If not, open a new window
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
-      }
-    })
-  );
+    };
+
+    event.waitUntil(handleAction());
 });

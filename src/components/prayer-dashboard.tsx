@@ -498,43 +498,48 @@ export default function PrayerDashboard() {
   }, [settings.location, settings.calculationMethod, settingsLoaded]);
 
   useEffect(() => {
-    if (!prayerTimes) return;
+    if (!prayerTimes || !settings.pushNotificationsEnabled || Notification.permission !== 'granted') return;
 
     const timeoutIds: NodeJS.Timeout[] = [];
 
-    const scheduleNotifications = () => {
-      const now = new Date();
-      Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
-        if (prayerName === "Sunrise") return;
+    const scheduleNotifications = async () => {
+        const registration = await navigator.serviceWorker.ready;
+        // Clear any previously scheduled notifications from this app
+        const existingNotifications = await registration.getNotifications({ tag: 'barakah-prayer-reminder' });
+        existingNotifications.forEach(notification => notification.close());
 
-        const prayerTime = parse(prayerTimeStr, "HH:mm", now);
-        if (prayerTime > now) {
-          const prayerKey =
-            prayerName.toLowerCase() as keyof typeof settings.notifications;
+        const now = new Date();
+        Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
+            if (prayerName === "Sunrise") return;
 
-          if (
-            settings.notifications[prayerKey] ||
-            settings.adhanAudio[prayerKey]
-          ) {
-            const timeToPrayer = prayerTime.getTime() - now.getTime();
+            const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
+            const isNotifEnabled = settings.notifications[prayerKey];
+            const isAudioEnabled = settings.adhanAudio[prayerKey];
 
-            const timeoutId = setTimeout(() => {
-              if (settings.notifications[prayerKey] && settings.pushNotificationsEnabled) {
-                new Notification(`${prayerName} Prayer Time`, {
-                  body: `It's time for ${prayerName} prayer.`,
-                  icon: "/barakah-logo.png",
-                });
-              }
-              if (settings.adhanAudio[prayerKey] && adhanAudioRef.current) {
-                adhanAudioRef.current
-                  .play()
-                  .catch((e) => console.error("Error playing adhan:", e));
-              }
-            }, timeToPrayer);
-            timeoutIds.push(timeoutId);
-          }
-        }
-      });
+            if (isNotifEnabled || isAudioEnabled) {
+                const prayerTime = parse(prayerTimeStr, "HH:mm", now);
+                if (prayerTime > now) {
+                    const timeToPrayer = prayerTime.getTime() - now.getTime();
+                    
+                    setTimeout(() => {
+                        const payload = {
+                            title: `${prayerName} Prayer Time`,
+                            body: `It's time for the ${prayerName} prayer.`,
+                            icon: "/barakah-logo.png",
+                            badge: '/barakah-badge.png',
+                            tag: `barakah-prayer-reminder-${prayerName}`,
+                            data: { prayerName }
+                        };
+                         if (isNotifEnabled) {
+                            registration.showNotification(payload.title, payload);
+                         }
+                         if (isAudioEnabled && adhanAudioRef.current) {
+                            adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
+                         }
+                    }, timeToPrayer);
+                }
+            }
+        });
     };
 
     scheduleNotifications();
