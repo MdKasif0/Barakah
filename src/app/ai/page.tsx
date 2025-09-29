@@ -237,7 +237,7 @@ export default function AiPage() {
             </Button>
           </form>
           <div className="text-center text-xs text-muted-foreground mt-3">
-            <p>Powered by BarakahAI. For scholarly or fatwa-level questions, please consult qualified scholars.</p>
+            <p>Powered by BarakahAI. Notifications powered by Barakah PWA using Netlify Functions & KV. For scholarly or fatwa-level questions, please consult qualified scholars.</p>
           </div>
         </div>
       </footer>

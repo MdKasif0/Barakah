@@ -1,76 +1,67 @@
 
-// This file needs to be in the public directory.
+// This file is injected into the service worker by next-pwa.
+// It's a good place to add custom service worker logic.
 
-self.addEventListener('push', (event) => {
-    let payload = {
-        title: 'Barakah',
-        body: 'You have a new message.',
-        icon: '/barakah-logo.png',
-        badge: '/barakah-badge.png',
-        vibrate: [200, 100, 200],
+self.addEventListener('push', event => {
+    const payload = event.data ? event.data.json() : {};
+    
+    const title = payload.title || 'Barakah';
+    const options = {
+        body: payload.body || 'A new message from Barakah.',
+        icon: payload.icon || '/barakah-logo.png',
+        badge: payload.badge || '/barakah-badge.png',
+        vibrate: payload.vibrate || [200, 100, 200],
+        tag: payload.tag || 'barakah-notification',
+        data: {
+            url: payload.data?.url || '/home',
+            prayerName: payload.data?.prayerName,
+        },
         actions: [
-            { action: 'open', title: 'Open App' },
             { action: 'snooze', title: 'Snooze 10 min' },
+            { action: 'open_app', title: 'Open App' },
         ]
     };
 
-    try {
-        const parsedData = event.data.json();
-        payload = { ...payload, ...parsedData };
-    } catch (e) {
-        // Payload is not JSON, use default or simple text
-        payload.body = event.data.text();
-    }
-
-    const options = {
-        body: payload.body,
-        icon: payload.icon,
-        badge: payload.badge,
-        vibrate: payload.vibrate,
-        tag: payload.tag || 'barakah-reminder',
-        actions: payload.actions,
-        data: {
-            url: self.location.origin,
-            ...payload.data
-        },
-    };
-
-    event.waitUntil(
-        self.registration.showNotification(payload.title, options)
-    );
+    event.waitUntil(self.registration.showNotification(title, options));
 });
 
 
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    const notificationData = event.notification.data || {};
+self.addEventListener('notificationclick', event => {
+    const notification = event.notification;
+    notification.close();
+    
+    const urlToOpen = new URL(notification.data.url || '/', self.location.origin).href;
 
     if (event.action === 'snooze') {
-        const snoozedTitle = `(Snoozed) ${event.notification.title}`;
-        const snoozedOptions = {
-            ...event.notification,
-            tag: event.notification.tag + '-snoozed',
-        };
-
+        const prayerName = notification.data.prayerName || 'Prayer';
+        // Snooze for 10 minutes (600,000 milliseconds)
+        setTimeout(() => {
+            self.registration.showNotification(`${prayerName} Reminder (Snoozed)`, {
+                ...notification,
+                tag: `snoozed-${notification.tag}-${Date.now()}`,
+                data: { ...notification.data, originalTag: notification.tag },
+                actions: [
+                    { action: 'open_app', title: 'Open App' }
+                ]
+            });
+        }, 10 * 60 * 1000);
+    } else {
+        // This handler attempts to focus an existing window/tab before opening a new one.
         event.waitUntil(
-            new Promise(resolve => setTimeout(resolve, 10 * 60 * 1000)).then(() => {
-                self.registration.showNotification(snoozedTitle, snoozedOptions);
-            })
-        );
-
-    } else if (event.action === 'open' || !event.action) {
-        event.waitUntil(
-            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-                const urlToOpen = notificationData.url || self.location.origin;
-
+            self.clients.matchAll({
+                type: 'window',
+                includeUncontrolled: true
+            }).then(clientList => {
+                // If a window is already open, focus it.
                 for (let i = 0; i < clientList.length; i++) {
-                    const client = clientList[i];
+                    let client = clientList[i];
                     if (client.url === urlToOpen && 'focus' in client) {
                         return client.focus();
                     }
                 }
-                if (clients.openWindow) {
-                    return clients.openWindow(urlToOpen);
+                // If no window is open, open a new one.
+                if (self.clients.openWindow) {
+                    return self.clients.openWindow(urlToOpen);
                 }
             })
         );
@@ -79,16 +70,13 @@ self.addEventListener('notificationclick', (event) => {
 
 
 self.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'test-notification') {
-        const title = 'Barakah Test';
-        const options = {
-            body: 'This is a test notification to check your settings.',
-            icon: '/barakah-logo.png',
-            badge: '/barakah-badge.png',
-            vibrate: [200, 100, 200],
-        };
-        event.waitUntil(self.registration.showNotification(title, options));
-    }
+  if (event.data && event.data.type === 'test-notification') {
+    self.registration.showNotification('Test Notification', {
+      body: 'This is a test notification from Barakah!',
+      icon: '/barakah-logo.png',
+      badge: '/barakah-badge.png',
+      vibrate: [200, 100, 200],
+      tag: 'test-notification',
+    });
+  }
 });
-
-    
