@@ -29,7 +29,7 @@ type Settings = {
 
 // IMPORTANT: You must generate your own VAPID keys and place the public key here.
 // Use a library like `web-push` to generate them.
-const VAPID_PUBLIC_KEY = "YOUR_VAPID_PUBLIC_KEY_HERE";
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "YOUR_VAPID_PUBLIC_KEY_HERE";
 
 
 const defaultSettings: Settings = {
@@ -137,20 +137,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         const registration = await navigator.serviceWorker.ready;
         let subscription = await registration.pushManager.getSubscription();
 
-        if (subscription) {
-            updateSettings({ pushNotificationsEnabled: true });
-            return true;
+        if (!subscription) {
+             subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+            });
         }
-
-        subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-        });
 
         // Send the subscription to the backend
         const response = await fetch('/api/save-subscription', {
             method: 'POST',
-            body: JSON.stringify(subscription),
+            body: JSON.stringify({ 
+                subscription, 
+                location: settings.location,
+                calculationMethod: settings.calculationMethod
+            }),
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -158,7 +159,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
         if (!response.ok) {
             console.error('Failed to save subscription to server.');
-            // Unsubscribe if server-side saving fails
             await subscription.unsubscribe();
             return false;
         }
@@ -177,8 +177,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
-        await subscription.unsubscribe();
         // TODO: Also send a request to your backend to remove the subscription.
+        await subscription.unsubscribe();
       }
     } catch (error) {
       console.error('Failed to unsubscribe from push notifications:', error);
