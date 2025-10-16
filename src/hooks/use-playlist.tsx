@@ -21,6 +21,7 @@ interface PlaylistContextType {
   toggleFavorite: (itemId: string) => void;
   isFavorite: (itemId: string) => boolean;
   clearPlayer: () => void;
+  shuffleQueue: () => void;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | undefined>(undefined);
@@ -122,6 +123,25 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     setQueue([]);
   }, []);
 
+  const shuffleQueue = useCallback(() => {
+    if (!currentTrack) return;
+    
+    setQueue(prevQueue => {
+        const otherTracks = prevQueue.filter(track => track.id !== currentTrack.id);
+        
+        // Fisher-Yates shuffle algorithm
+        for (let i = otherTracks.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [otherTracks[i], otherTracks[j]] = [otherTracks[j], otherTracks[i]];
+        }
+        
+        const newQueue = [currentTrack, ...otherTracks];
+        setCurrentTrackIndex(0); // Current track is now at the start
+        return newQueue;
+    });
+
+  }, [currentTrack]);
+
   return (
     <PlaylistContext.Provider value={{ 
         queue, 
@@ -138,6 +158,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
         toggleFavorite,
         isFavorite,
         clearPlayer,
+        shuffleQueue,
     }}>
       {children}
     </PlaylistContext.Provider>
@@ -151,3 +172,5 @@ export const usePlaylist = () => {
   }
   return context;
 };
+
+    

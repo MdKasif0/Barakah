@@ -25,6 +25,7 @@ import YouTube from 'react-youtube';
 import type { YouTubePlayer } from 'react-youtube';
 import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
+import { useToast } from '@/hooks/use-toast';
 
 
 function PlayerPageContent() {
@@ -32,6 +33,7 @@ function PlayerPageContent() {
   const router = useRouter();
   const { id } = params;
   const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
 
   const { 
     currentTrack, 
@@ -41,7 +43,8 @@ function PlayerPageContent() {
     playPrev,
     playTrack,
     isFavorite,
-    toggleFavorite
+    toggleFavorite,
+    shuffleQueue,
   } = usePlaylist();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -51,14 +54,9 @@ function PlayerPageContent() {
   const playerRef = useRef<YouTubePlayer | null>(null);
 
   useEffect(() => {
-    const originalTheme = theme;
+    // Force dark theme for this page
     if(theme !== 'dark') {
       setTheme('dark');
-    }
-    return () => {
-      if(originalTheme !== 'dark') {
-        setTheme(originalTheme || 'system');
-      }
     }
   }, [theme, setTheme]);
 
@@ -124,6 +122,14 @@ function PlayerPageContent() {
     }
   };
   
+  const handleShuffleClick = () => {
+    shuffleQueue();
+    toast({
+      title: "Playlist Shuffled",
+      description: "The play order has been randomized.",
+    });
+  }
+
   if (isLoading || !currentTrack) {
     return <PlayerSkeleton />;
   }
@@ -142,8 +148,8 @@ function PlayerPageContent() {
   return (
     <div className="relative min-h-screen bg-background pb-24 text-foreground flex flex-col">
        {/* Hidden YouTube player */}
-        {currentTrack.youtubeId && (
-            <div className={cn("absolute w-0 h-0 overflow-hidden", !isPlaying && "hidden")}>
+        {currentTrack.youtubeId && isPlaying && (
+            <div className={cn("absolute w-0 h-0 overflow-hidden")}>
                 <YouTube
                     videoId={currentTrack.youtubeId}
                     opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0 } }}
@@ -201,7 +207,7 @@ function PlayerPageContent() {
               </div>
 
               <div className="flex items-center justify-center gap-2 mt-6">
-                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50">
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50" onClick={handleShuffleClick}>
                       <Shuffle className="h-6 w-6" />
                   </Button>
                   <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
@@ -264,3 +270,5 @@ export default function PlayerPage() {
         </Suspense>
     );
 }
+
+    
