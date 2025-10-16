@@ -22,6 +22,7 @@ interface PlaylistContextType {
   isFavorite: (itemId: string) => boolean;
   clearPlayer: () => void;
   shuffleQueue: () => void;
+  setQueue: (items: RecitationItem[]) => void;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | undefined>(undefined);
@@ -159,6 +160,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
         isFavorite,
         clearPlayer,
         shuffleQueue,
+        setQueue,
     }}>
       {children}
     </PlaylistContext.Provider>
@@ -172,5 +174,3 @@ export const usePlaylist = () => {
   }
   return context;
 };
-
-    
