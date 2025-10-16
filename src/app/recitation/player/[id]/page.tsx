@@ -140,7 +140,7 @@ function PlayerPageContent() {
   };
 
   return (
-    <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col">
+    <div className="relative min-h-screen bg-background pb-24 text-foreground flex flex-col">
        {/* Hidden YouTube player */}
         {currentTrack.youtubeId && (
             <div className={cn("absolute w-0 h-0 overflow-hidden", !isPlaying && "hidden")}>
@@ -157,16 +157,16 @@ function PlayerPageContent() {
       {/* Blurred background */}
       <div className="absolute inset-0 z-0">
         <Image src={thumbnail} alt="background" fill className="object-cover blur-3xl scale-110 opacity-30" />
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-background/50" />
       </div>
 
       <div className="relative z-10 flex flex-col flex-1 h-full">
         <header className="container mx-auto p-4 flex items-center justify-between">
-            <Button asChild variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11">
+            <Button asChild variant="ghost" size="icon" className="bg-foreground/10 rounded-full h-11 w-11">
                 <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
             </Button>
             <h1 className="font-semibold">Now Playing</h1>
-            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={handleFavoriteClick}>
+            <Button variant="ghost" size="icon" className="bg-foreground/10 rounded-full h-11 w-11" onClick={handleFavoriteClick}>
                 <Heart className={cn("h-6 w-6", favorite && "fill-red-500 text-red-500")} />
             </Button>
         </header>
@@ -185,7 +185,7 @@ function PlayerPageContent() {
 
             <div className='flex-grow flex flex-col justify-center w-full max-w-sm'>
               <h2 className="text-xl md:text-2xl font-bold">{currentTrack.title}</h2>
-              <p className="text-white/70 mt-1">{currentTrack.tags[0] || "Various Artists"}</p>
+              <p className="text-foreground/70 mt-1">{currentTrack.tags[0] || "Various Artists"}</p>
               
               <div className="w-full mt-8">
                   <Slider 
@@ -194,26 +194,26 @@ function PlayerPageContent() {
                     max={100}
                     step={1}
                   />
-                  <div className="flex justify-between text-xs text-white/50 mt-2">
+                  <div className="flex justify-between text-xs text-foreground/50 mt-2">
                       <span>{formatTime(currentTime)}</span>
                       <span>-{formatTime(duration - currentTime)}</span>
                   </div>
               </div>
 
               <div className="flex items-center justify-center gap-2 mt-6">
-                  <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50">
                       <Shuffle className="h-6 w-6" />
                   </Button>
                   <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
                       <SkipBack className="h-8 w-8" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-20 w-20 bg-lime-300 hover:bg-lime-400 text-black rounded-full" onClick={togglePlayPause}>
-                      {isPlaying ? <Pause className="h-10 w-10 fill-black"/> : <Play className="h-10 w-10 fill-black ml-1"/>}
+                  <Button variant="ghost" size="icon" className="h-20 w-20 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={togglePlayPause}>
+                      {isPlaying ? <Pause className="h-10 w-10 fill-current"/> : <Play className="h-10 w-10 fill-current ml-1"/>}
                   </Button>
                   <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
                       <SkipForward className="h-8 w-8" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50">
                       <ListMusic className="h-6 w-6" />
                   </Button>
               </div>
@@ -226,31 +226,31 @@ function PlayerPageContent() {
 
 
 const PlayerSkeleton = () => (
-    <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col animate-pulse">
-        <div className="absolute inset-0 z-0 bg-white/5 blur-3xl"></div>
+    <div className="relative min-h-screen bg-background pb-24 text-foreground flex flex-col animate-pulse">
+        <div className="absolute inset-0 z-0 bg-muted/10 blur-3xl"></div>
         <div className="relative z-10 flex flex-col flex-1">
             <header className="container mx-auto p-4 flex items-center justify-between">
-                <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
-                <Skeleton className="h-6 w-32 rounded-md bg-white/10" />
-                <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
+                <Skeleton className="h-11 w-11 rounded-full bg-muted/20" />
+                <Skeleton className="h-6 w-32 rounded-md bg-muted/20" />
+                <Skeleton className="h-11 w-11 rounded-full bg-muted/20" />
             </header>
             <main className="container mx-auto flex-1 flex flex-col items-center justify-center p-4 text-center">
-                <Skeleton className="w-64 h-64 md:w-80 md:h-80 rounded-2xl bg-white/10 mb-8" />
-                <Skeleton className="h-8 w-64 rounded-md bg-white/10" />
-                <Skeleton className="h-5 w-40 rounded-md bg-white/10 mt-2" />
+                <Skeleton className="w-64 h-64 md:w-80 md:h-80 rounded-2xl bg-muted/20 mb-8" />
+                <Skeleton className="h-8 w-64 rounded-md bg-muted/20" />
+                <Skeleton className="h-5 w-40 rounded-md bg-muted/20 mt-2" />
                  <div className="w-full max-w-sm mt-8">
-                    <Skeleton className="h-2 w-full rounded-full bg-white/10" />
+                    <Skeleton className="h-2 w-full rounded-full bg-muted/20" />
                     <div className="flex justify-between mt-2">
-                         <Skeleton className="h-4 w-12 rounded-md bg-white/10" />
-                         <Skeleton className="h-4 w-12 rounded-md bg-white/10" />
+                         <Skeleton className="h-4 w-12 rounded-md bg-muted/20" />
+                         <Skeleton className="h-4 w-12 rounded-md bg-muted/20" />
                     </div>
                 </div>
                 <div className="flex items-center justify-center gap-2 mt-6">
-                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
-                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
-                    <Skeleton className="h-20 w-20 rounded-full bg-white/20" />
-                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
-                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-muted/20" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-muted/20" />
+                    <Skeleton className="h-20 w-20 rounded-full bg-muted/30" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-muted/20" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-muted/20" />
                 </div>
             </main>
         </div>
@@ -264,5 +264,3 @@ export default function PlayerPage() {
         </Suspense>
     );
 }
-
-    

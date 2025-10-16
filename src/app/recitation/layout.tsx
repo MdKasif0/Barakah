@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { Heart, Search, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
 
 export default function RecitationLayout({
@@ -15,7 +14,6 @@ export default function RecitationLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { theme, setTheme } = useTheme();
   const pathname = usePathname();
 
   const isPlayerPage = /^\/recitation\/player\/.+$/.test(pathname);
@@ -32,21 +30,6 @@ export default function RecitationLayout({
     setActiveFilter(getActiveFilter());
   }, [pathname]);
 
-  useEffect(() => {
-    // For this design, we want to enforce a dark theme feel
-    const originalTheme = theme;
-    if (theme !== 'dark') {
-      setTheme('dark');
-    }
-    
-    // Revert to original theme when unmounting if it wasn't dark already
-    return () => {
-      if (originalTheme && originalTheme !== 'dark') {
-        setTheme(originalTheme);
-      }
-    }
-  }, [theme, setTheme]);
-  
   const FILTERS = ['All', 'Quran', 'Nasheed'];
   const filterLinks: Record<string, string> = {
       All: '/recitation',
@@ -60,28 +43,28 @@ export default function RecitationLayout({
   }
 
   return (
-    <div className="relative min-h-screen bg-background pb-24 animate-fade-in text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-background pb-24 animate-fade-in text-foreground overflow-x-hidden">
       {/* Decorative background blurs */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-primary/30 rounded-full filter blur-3xl opacity-50 animate-fade-in"></div>
-      <div className="absolute top-[-5rem] right-[-5rem] w-80 h-80 bg-accent/30 rounded-full filter blur-3xl opacity-40 animate-fade-in"></div>
+      <div className="absolute top-0 left-0 w-72 h-72 bg-primary/10 rounded-full filter blur-3xl opacity-50 animate-fade-in"></div>
+      <div className="absolute top-[-5rem] right-[-5rem] w-80 h-80 bg-accent/10 rounded-full filter blur-3xl opacity-40 animate-fade-in"></div>
 
       <div className="relative z-10">
         <header className="container mx-auto p-4 pt-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/home">
-                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-white/10 hover:bg-white/20">
+                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10">
                   <Home className="h-6 w-6" />
                 </Button>
             </Link>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/recitation/search">
-                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-white/10 hover:bg-white/20">
+                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10">
                 <Search className="h-6 w-6" />
                 </Button>
             </Link>
             <Link href="/recitation/favorites">
-                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-white/10 hover:bg-white/20">
+                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10">
                 <Heart className="h-6 w-6" />
                 </Button>
             </Link>
@@ -97,8 +80,8 @@ export default function RecitationLayout({
                         className={cn(
                             "rounded-full h-10 text-base font-semibold px-6",
                             activeFilter === filter 
-                                ? "bg-lime-300 text-black hover:bg-lime-400"
-                                : "bg-white/10 text-white/80 hover:bg-white/20"
+                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                : "bg-muted text-muted-foreground hover:bg-muted/80"
                         )}
                     >
                         {filter}

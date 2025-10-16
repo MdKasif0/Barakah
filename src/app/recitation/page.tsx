@@ -37,9 +37,9 @@ export default function RecitationPage() {
     return (
       <section>
         <div className="flex items-center justify-between mb-4 px-4 md:px-0">
-          <h2 className="text-2xl font-bold text-white">{title}</h2>
+          <h2 className="text-2xl font-bold text-foreground">{title}</h2>
           <Link href={`/recitation/${category}`} passHref>
-             <Button variant="link" className="text-sm font-semibold text-white/70">See all</Button>
+             <Button variant="link" className="text-sm font-semibold text-primary">See all</Button>
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-4 md:px-0">

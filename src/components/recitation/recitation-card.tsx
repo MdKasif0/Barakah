@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Highlighter from "react-highlight-words";
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 interface RecitationCardProps {
@@ -70,7 +69,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
       tabIndex={0}
       aria-label={`Play ${item.title}`}
     >
-      <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 bg-white/5">
+      <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 bg-card">
         <div className="relative aspect-video">
           <Image
             src={thumbnail}
@@ -112,7 +111,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
            </div>
         </div>
         <CardContent className="p-4">
-          <h3 className="font-semibold text-base leading-tight text-white">
+          <h3 className="font-semibold text-base leading-tight text-foreground">
              <Highlighter
                 highlightClassName="bg-primary/20 rounded"
                 searchWords={highlightWords}
@@ -121,7 +120,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
               />
           </h3>
           {item.description && (
-            <p className="text-sm text-white/70 mt-1 line-clamp-2">
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
                  <Highlighter
                     highlightClassName="bg-primary/20 rounded"
                     searchWords={highlightWords}
@@ -133,7 +132,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
            {item.tags && item.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1">
                 {item.tags.slice(0, 3).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="text-xs bg-white/10 text-white/80 border-none">{tag}</Badge>
+                    <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
                 ))}
             </div>
            )}

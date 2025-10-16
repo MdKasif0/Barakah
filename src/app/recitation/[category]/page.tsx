@@ -56,7 +56,7 @@ export default function RecitationCategoryPage() {
 
   return (
     <div className="p-4">
-      <h1 className="text-3xl font-bold text-white mb-6">{title}</h1>
+      <h1 className="text-3xl font-bold text-foreground mb-6">{title}</h1>
       {items.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {items.map(item => (
@@ -64,7 +64,7 @@ export default function RecitationCategoryPage() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 text-white/70">
+        <div className="text-center py-16 text-muted-foreground">
           <p className="text-lg">No items found in this category.</p>
         </div>
       )}
