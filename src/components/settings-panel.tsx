@@ -73,13 +73,15 @@ export default function SettingsPanel() {
 
   const handlePushNotificationToggle = async (checked: boolean) => {
     if (checked) {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
+        if (Notification.permission === 'denied') {
             toast({
                 variant: 'destructive',
                 title: 'Permission Denied',
-                description: 'Please enable notifications in your browser settings to receive prayer alerts.',
+                description: 'Please enable notifications in your browser or site settings to receive alerts.',
+                duration: 9000,
             });
+            // Revert the switch state visually
+            updateSettings({ pushNotificationsEnabled: false }); 
             return;
         }
 
@@ -87,7 +89,9 @@ export default function SettingsPanel() {
         if (success) {
             toast({ title: 'Push Notifications Enabled', description: 'You will now receive timely prayer reminders.' });
         } else {
-            toast({ variant: 'destructive', title: 'Subscription Failed', description: 'Could not enable push notifications. Your browser might not be supported.' });
+            // The subscribeToPush function will have already shown an error toast if needed.
+            // We just ensure the state is correct.
+            updateSettings({ pushNotificationsEnabled: false });
         }
     } else {
         await unsubscribeFromPush();
@@ -369,5 +373,3 @@ export default function SettingsPanel() {
     </div>
   );
 }
-
-    
