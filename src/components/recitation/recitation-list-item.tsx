@@ -1,11 +1,14 @@
+
 "use client";
 
 import Image from 'next/image';
 import { usePlaylist } from '@/hooks/use-playlist';
 import { RecitationItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Play } from 'lucide-react';
+import { Play, Pause } from 'lucide-react';
 import { Button } from '../ui/button';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useMemo } from 'react';
 
 
 interface RecitationListItemProps {
@@ -14,10 +17,28 @@ interface RecitationListItemProps {
 }
 
 export function RecitationListItem({ item, onPlay }: RecitationListItemProps) {
-    const { currentTrack, isPlaying } = usePlaylist();
+    const { currentTrack, isPlaying, togglePlayPause } = usePlaylist();
     const fallbackThumbnail = `/default-thumbnail.png`;
-    const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/default.jpg`;
+    
+    // Create a deterministic-ish way to pick a placeholder
+    const placeholderIndex = useMemo(() => {
+        if (!item.id) return 0;
+        return (item.id.charCodeAt(item.id.length - 1) || 0) % PlaceHolderImages.length;
+    }, [item.id]);
+
+    const placeholder = PlaceHolderImages[placeholderIndex];
+    const thumbnail = item.thumbnail || placeholder?.imageUrl || fallbackThumbnail;
+
     const isActive = currentTrack?.id === item.id;
+
+    const handlePlayClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (isActive) {
+            togglePlayPause();
+        } else {
+            onPlay(item);
+        }
+    }
 
     return (
         <div
@@ -46,8 +67,13 @@ export function RecitationListItem({ item, onPlay }: RecitationListItemProps) {
                     By {item.tags[0] || 'Various Artists'} &bull; {Math.floor((item.duration || 0) / 60)} Songs
                 </p>
             </div>
-            <Button variant="ghost" size="icon" className="rounded-full h-11 w-11">
-                <Play className="h-6 w-6" />
+            <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-full h-11 w-11"
+                onClick={handlePlayClick}
+            >
+                {isActive && isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
             </Button>
         </div>
     );
