@@ -15,16 +15,13 @@ import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RecitationCard } from '@/components/recitation/recitation-card';
 
-function DiscoverWeeklyCard() {
+function NasheedCard() {
     const placeholderImage = PlaceHolderImages.find(p => p.id === 'discover-weekly');
     return (
         <div className="relative aspect-[2/1] md:aspect-[3/1] bg-accent/30 dark:bg-accent/10 rounded-2xl p-6 flex items-start justify-between overflow-hidden shadow-lg">
              <div className="relative z-10 flex flex-col justify-between h-full">
                 <div>
-                    <h3 className="text-2xl font-bold text-foreground">Discover weekly</h3>
-                    <p className="text-sm text-muted-foreground max-w-xs mt-1">
-                        The original slow instrumental best playlists.
-                    </p>
+                    <h3 className="text-2xl font-bold text-foreground">Nasheed</h3>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button size="icon" className="h-10 w-10 bg-primary rounded-full text-primary-foreground">
@@ -45,7 +42,7 @@ function DiscoverWeeklyCard() {
                 <div className="absolute bottom-0 right-0 h-full w-1/2 z-0">
                     <Image 
                         src={placeholderImage.imageUrl} 
-                        alt="Discover Weekly" 
+                        alt="Nasheed" 
                         fill 
                         className="object-cover object-right-top"
                     />
@@ -119,7 +116,7 @@ export default function RecitationPage() {
     <div className="space-y-10 px-4">
         <section>
             <h2 className="text-2xl font-bold text-foreground mb-4">Curated & trending</h2>
-            <DiscoverWeeklyCard />
+            <NasheedCard />
         </section>
 
         <section>
