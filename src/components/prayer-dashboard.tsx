@@ -49,6 +49,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { useRouter } from 'next/navigation';
 
 type Location = {
   latitude: number;
