@@ -5,22 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
-const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
+const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
         xmlns="http://www.w3.org/2000/svg" 
         width="24" 
         height="24" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
+        viewBox="0 0 16 16"
+        fill="currentColor"
         {...props}
     >
-        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
-        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75zM11.46 13.812h1.57L5.48 2.161h-1.667L11.46 13.812z"/>
     </svg>
 );
 
@@ -29,22 +23,22 @@ const contactOptions = [
   {
     icon: <Mail className="h-6 w-6 text-primary" />,
     title: "Email",
-    username: "md.kasif@foo-company.com",
-    url: "mailto:md.kasif@foo-company.com",
+    username: "mdkasifuddin123@gmail.com",
+    url: "mailto:mdkasifuddin123@gmail.com",
     cta: "Send an Email",
   },
   {
-    icon: <InstagramIcon className="h-6 w-6 text-primary" />,
-    title: "Instagram",
-    username: "@developer_md_kasif",
-    url: "https://www.instagram.com/developer_md_kasif",
-    cta: "Follow on Instagram",
+    icon: <XIcon className="h-6 w-6 text-primary" />,
+    title: "X (Twitter)",
+    username: "@md_kasif_uddin",
+    url: "https://x.com/md_kasif_uddin",
+    cta: "Follow on X",
   },
   {
     icon: <Github className="h-6 w-6 text-primary" />,
     title: "GitHub",
-    username: "developer-md-kasif",
-    url: "https://github.com/developer-md-kasif",
+    username: "MdKasif0",
+    url: "https://github.com/MdKasif0",
     cta: "View on GitHub",
   },
 ];
