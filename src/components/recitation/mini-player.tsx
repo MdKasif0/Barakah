@@ -33,7 +33,7 @@ export default function MiniPlayer() {
             if (playerRef.current) {
                 const elapsed = await playerRef.current.getCurrentTime();
                 const duration = await playerRef.current.getDuration();
-                if (duration) {
+                if (duration && elapsed !== undefined) {
                     setProgress((elapsed / duration) * 100);
                 }
             }
@@ -88,6 +88,7 @@ export default function MiniPlayer() {
               </div>
               <div className="flex-1 overflow-hidden">
                   <p className="font-semibold text-sm truncate">{currentTrack.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">{currentTrack.tags[0] || 'Recitation'}</p>
               </div>
               <div className="flex items-center">
                   <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); togglePlayPause(); }} aria-label={isPlaying ? "Pause" : "Play"}>
@@ -126,3 +127,5 @@ export default function MiniPlayer() {
     </>
   );
 }
+
+    

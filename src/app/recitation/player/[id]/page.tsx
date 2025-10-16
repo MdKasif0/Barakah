@@ -90,16 +90,14 @@ function PlayerPageContent() {
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
-    if (isPlaying) {
+    if (isPlaying && playerRef.current) {
        interval = setInterval(async () => {
-        if (playerRef.current) {
-          const elapsed = await playerRef.current.getCurrentTime();
-          const trackDuration = await playerRef.current.getDuration();
-          if(trackDuration) {
-            setDuration(trackDuration);
-            setCurrentTime(elapsed);
-            setProgress((elapsed / trackDuration) * 100);
-          }
+        const elapsed = await playerRef.current?.getCurrentTime();
+        const trackDuration = await playerRef.current?.getDuration();
+        if(trackDuration && elapsed !== undefined) {
+          setDuration(trackDuration);
+          setCurrentTime(elapsed);
+          setProgress((elapsed / trackDuration) * 100);
         }
       }, 1000);
     }
@@ -108,13 +106,21 @@ function PlayerPageContent() {
             clearInterval(interval);
         }
     };
-  }, [isPlaying, playerRef]);
+  }, [isPlaying]);
   
   const handleSliderChange = (value: number[]) => {
     if (playerRef.current && duration) {
       const newTime = (value[0] / 100) * duration;
       playerRef.current.seekTo(newTime, true);
       setProgress(value[0]);
+    }
+  };
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if(currentTrack) {
+        toggleFavorite(currentTrack.id);
     }
   };
   
@@ -136,8 +142,8 @@ function PlayerPageContent() {
   return (
     <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col">
        {/* Hidden YouTube player */}
-        {currentTrack.youtubeId && isPlaying && (
-            <div className="absolute w-0 h-0 overflow-hidden">
+        {currentTrack.youtubeId && (
+            <div className={cn("absolute w-0 h-0 overflow-hidden", !isPlaying && "hidden")}>
                 <YouTube
                     videoId={currentTrack.youtubeId}
                     opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0 } }}
@@ -160,7 +166,7 @@ function PlayerPageContent() {
                 <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
             </Button>
             <h1 className="font-semibold">Now Playing</h1>
-            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={() => toggleFavorite(currentTrack!.id)}>
+            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={handleFavoriteClick}>
                 <Heart className={cn("h-6 w-6", favorite && "fill-red-500 text-red-500")} />
             </Button>
         </header>
@@ -202,7 +208,7 @@ function PlayerPageContent() {
                       <SkipBack className="h-8 w-8" />
                   </Button>
                   <Button variant="ghost" size="icon" className="h-20 w-20 bg-lime-300 hover:bg-lime-400 text-black rounded-full" onClick={togglePlayPause}>
-                      {isPlaying ? <Pause className="h-10 w-10 fill-black"/> : <Play className="h-10 w-10 fill-black"/>}
+                      {isPlaying ? <Pause className="h-10 w-10 fill-black"/> : <Play className="h-10 w-10 fill-black ml-1"/>}
                   </Button>
                   <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
                       <SkipForward className="h-8 w-8" />
@@ -258,3 +264,5 @@ export default function PlayerPage() {
         </Suspense>
     );
 }
+
+    
