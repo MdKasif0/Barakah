@@ -409,7 +409,6 @@ const NamazTimingsCard = ({
 export default function PrayerDashboard() {
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{
     name: string;
@@ -426,13 +425,10 @@ export default function PrayerDashboard() {
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
-  const fetchPrayerTimes = async (loc: Location, method: string) => {
-    setIsLoading(true);
+  const fetchPrayerTimes = useCallback(async (loc: Location, method: string) => {
     const times = await getPrayerTimes(new Date(), loc, method);
     setPrayerTimes(times);
-    updateSettings({ location: loc });
-    setIsLoading(false);
-  };
+  }, []);
 
   const handleGeolocation = () => {
     if (!navigator.geolocation) {
@@ -449,6 +445,7 @@ export default function PrayerDashboard() {
         const { latitude, longitude } = position.coords;
         const cityName = await getCityName(latitude, longitude);
         const newLocation = { latitude, longitude, city: cityName };
+        updateSettings({ location: newLocation });
         fetchPrayerTimes(newLocation, settings.calculationMethod);
         toast({ title: "Location updated successfully!" });
         setIsLocationModalOpen(false);
@@ -495,78 +492,70 @@ export default function PrayerDashboard() {
       }
       requestNotificationPermission();
     }
-  }, [settings.location, settings.calculationMethod, settingsLoaded]);
+  }, [settings.location, settings.calculationMethod, settingsLoaded, fetchPrayerTimes]);
 
   useEffect(() => {
-    if (!prayerTimes || !settings.pushNotificationsEnabled || Notification.permission !== 'granted') return;
+    if (!prayerTimes) return;
 
-    const timeoutIds: NodeJS.Timeout[] = [];
-
-    const scheduleNotifications = async () => {
-        const registration = await navigator.serviceWorker.ready;
-        // Clear any previously scheduled notifications from this app
-        const existingNotifications = await registration.getNotifications({ tag: 'barakah-prayer-reminder' });
-        existingNotifications.forEach(notification => notification.close());
-
+    const scheduleAndCountdown = () => {
         const now = new Date();
-        Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
-            if (prayerName === "Sunrise") return;
-
-            const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
-            const isNotifEnabled = settings.notifications[prayerKey];
-            const isAudioEnabled = settings.adhanAudio[prayerKey];
-
-            if (isNotifEnabled || isAudioEnabled) {
-                const prayerTime = parse(prayerTimeStr, "HH:mm", now);
-                if (prayerTime > now) {
-                    const timeToPrayer = prayerTime.getTime() - now.getTime();
-                    
-                    setTimeout(() => {
-                        const payload = {
-                            title: `${prayerName} Prayer Time`,
-                            body: `It's time for the ${prayerName} prayer.`,
-                            icon: "/barakah-logo.png",
-                            badge: '/barakah-badge.png',
-                            tag: `barakah-prayer-reminder-${prayerName}`,
-                            data: { prayerName }
-                        };
-                         if (isNotifEnabled) {
-                            registration.showNotification(payload.title, payload);
-                         }
-                         if (isAudioEnabled && adhanAudioRef.current) {
-                            adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
-                         }
-                    }, timeToPrayer);
-                }
-            }
+        const prayer = getNextPrayer(prayerTimes, now);
+        
+        // Update countdown
+        const newCountdown = formatDistanceToNowStrict(prayer.time, { addSuffix: false });
+        const formattedTime = formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat);
+        setNextPrayerInfo({
+            name: prayer.name,
+            countdown: newCountdown, 
+            time: formattedTime,
         });
+
+        // Schedule notifications
+        if (settings.pushNotificationsEnabled && Notification.permission === 'granted') {
+            (async () => {
+                const registration = await navigator.serviceWorker.ready;
+                const existingNotifications = await registration.getNotifications({ tag: 'barakah-prayer-reminder' });
+                existingNotifications.forEach(notification => notification.close());
+
+                Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
+                    if (prayerName === "Sunrise") return;
+
+                    const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
+                    const isNotifEnabled = settings.notifications[prayerKey];
+                    const isAudioEnabled = settings.adhanAudio[prayerKey];
+
+                    if (isNotifEnabled || isAudioEnabled) {
+                        const prayerTime = parse(prayerTimeStr, "HH:mm", now);
+                        if (prayerTime > now) {
+                            const timeToPrayer = prayerTime.getTime() - now.getTime();
+                            
+                            setTimeout(() => {
+                                const payload = {
+                                    title: `${prayerName} Prayer Time`,
+                                    body: `It's time for the ${prayerName} prayer.`,
+                                    icon: "/barakah-logo.png",
+                                    badge: '/barakah-badge.png',
+                                    tag: `barakah-prayer-reminder-${prayerName}`,
+                                    data: { prayerName }
+                                };
+                                if (isNotifEnabled) {
+                                    registration.showNotification(payload.title, payload);
+                                }
+                                if (isAudioEnabled && adhanAudioRef.current) {
+                                    adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
+                                }
+                            }, timeToPrayer);
+                        }
+                    }
+                });
+            })();
+        }
     };
 
-    scheduleNotifications();
+    scheduleAndCountdown(); // Initial call
+    const interval = setInterval(scheduleAndCountdown, 60000); // Update every minute
 
-    const updateCountdown = () => {
-      const prayer = getNextPrayer(prayerTimes);
-      const newCountdown = formatDistanceToNowStrict(prayer.time, {
-        addSuffix: false,
-      });
-      const formattedTime =
-        prayer.name in prayerTimes
-          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat)
-          : "";
-      setNextPrayerInfo({
-        name: prayer.name,
-        countdown: newCountdown, 
-        time: formattedTime,
-      });
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-
-    return () => {
-      clearInterval(interval);
-      timeoutIds.forEach(clearTimeout);
-    };
+    return () => clearInterval(interval);
   }, [prayerTimes, settings.notifications, settings.adhanAudio, settings.timeFormat, settings.pushNotificationsEnabled]);
 
   const handleManualLocationSubmit = async () => {
@@ -588,6 +577,7 @@ export default function PrayerDashboard() {
       longitude: lon,
       city: cityName,
     };
+    updateSettings({ location: newLocation });
     fetchPrayerTimes(newLocation, settings.calculationMethod);
     toast({ title: "Location updated successfully!" });
     setIsLocationModalOpen(false);
