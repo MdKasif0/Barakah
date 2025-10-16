@@ -7,7 +7,6 @@ import { Heart, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useSettings } from '@/hooks/use-settings';
 
 export default function RecitationLayout({
@@ -27,8 +26,10 @@ export default function RecitationLayout({
   const isSearchPage = pathname === '/recitation/search';
 
   const getActiveFilter = () => {
-    if (pathname === '/recitation/quran') return 'Quran';
-    if (pathname === '/recitation/nasheed') return 'Nasheed';
+    if (pathname.includes('/quran')) return 'Quran';
+    if (pathname.includes('/nasheed')) return 'Nasheed';
+     if (pathname.includes('/trending')) return 'Trending';
+    if (pathname === '/recitation') return 'All';
     return 'All';
   }
   
@@ -59,23 +60,19 @@ export default function RecitationLayout({
       <div className="relative z-10">
         <header className="container mx-auto p-4 pt-8 flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Hi, {userName}</h1>
+            <h1 className="text-3xl font-bold text-foreground">Hi, {userName}</h1>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/recitation/search">
-                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10">
+                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10 text-foreground">
                 <Search className="h-6 w-6" />
                 </Button>
             </Link>
             <Link href="/recitation/favorites">
-                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10">
+                <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full bg-foreground/5 hover:bg-foreground/10 text-foreground">
                 <Heart className="h-6 w-6" />
                 </Button>
             </Link>
-             <Avatar className="h-11 w-11 ml-2">
-                <AvatarImage src="/man-avatar.jpg" />
-                <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
-            </Avatar>
           </div>
         </header>
 
