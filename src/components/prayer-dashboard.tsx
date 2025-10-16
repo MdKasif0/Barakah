@@ -222,7 +222,6 @@ const RecitationHighlightCard = () => {
                 const nasheedItems = data.nasheed?.slice(0, 5) || [];
                 const items: RecitationItem[] = [];
                 
-                // Interleave Quran and Nasheed items
                 const maxLength = Math.max(quranItems.length, nasheedItems.length);
                 for (let i = 0; i < maxLength; i++) {
                     if (quranItems[i]) items.push(quranItems[i]);
@@ -278,13 +277,9 @@ const RecitationHighlightCard = () => {
                                         fill
                                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                         <PlayCircle className="h-16 w-16 text-white/80" />
-                                    </div>
-                                    <div className="absolute bottom-0 left-0 p-3 text-white">
-                                        <h4 className="font-bold text-sm leading-tight truncate">{item.title}</h4>
-                                        <p className="text-xs text-white/80 truncate">{item.tags[0]}</p>
                                     </div>
                                 </div>
                             </CarouselItem>
