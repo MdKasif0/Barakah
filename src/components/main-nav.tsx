@@ -98,9 +98,10 @@ export default function MainNav() {
   const pathname = usePathname();
   
   const isQuranReadingPage = /^\/quran\/\d+$/.test(pathname);
+  const isPlayerPage = /^\/recitation\/player\/.+$/.test(pathname);
 
-  // Don't show nav on onboarding pages, AI chat, or Quran reading pages
-  if (pathname.startsWith('/onboarding') || pathname === '/' || pathname === '/ai' || isQuranReadingPage) {
+  // Don't show nav on onboarding pages, AI chat, Quran reading, or full player pages
+  if (pathname.startsWith('/onboarding') || pathname === '/' || pathname === '/ai' || isQuranReadingPage || isPlayerPage) {
     return null;
   }
 

@@ -18,6 +18,8 @@ export default function RecitationLayout({
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
 
+  const isPlayerPage = /^\/recitation\/player\/.+$/.test(pathname);
+
   const getActiveFilter = () => {
     if (pathname === '/recitation/quran') return 'Quran';
     if (pathname === '/recitation/nasheed') return 'Nasheed';
@@ -50,6 +52,11 @@ export default function RecitationLayout({
       All: '/recitation',
       Quran: '/recitation/quran',
       Nasheed: '/recitation/nasheed'
+  }
+
+  // If it's the player page, render children without the layout chrome
+  if (isPlayerPage) {
+    return <>{children}</>;
   }
 
   return (
