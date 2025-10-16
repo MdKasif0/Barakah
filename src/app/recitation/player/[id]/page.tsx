@@ -44,7 +44,6 @@ function PlayerPageContent() {
     toggleFavorite
   } = usePlaylist();
 
-  const [item, setItem] = useState<RecitationItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -52,13 +51,11 @@ function PlayerPageContent() {
   const playerRef = useRef<YouTubePlayer | null>(null);
 
   useEffect(() => {
-    // Force dark theme for this page
     const originalTheme = theme;
     if(theme !== 'dark') {
       setTheme('dark');
     }
     return () => {
-      // Revert to original theme if it wasn't dark
       if(originalTheme !== 'dark') {
         setTheme(originalTheme || 'system');
       }
@@ -67,31 +64,34 @@ function PlayerPageContent() {
 
 
   useEffect(() => {
-    async function fetchItem() {
+    async function fetchAndPlayItem() {
       if (id) {
         setIsLoading(true);
+        // If the current track is already the one we want, don't re-fetch
+        if (currentTrack?.id === id) {
+          setIsLoading(false);
+          return;
+        }
+
         const data = await loadRecitationData();
         const allItems = Object.values(data).flat();
         const foundItem = allItems.find(i => i.id === id);
         
         if (foundItem) {
-          setItem(foundItem);
-          // If the item isn't the current track, start playing it
-          if (currentTrack?.id !== foundItem.id) {
-            playTrack(foundItem);
-          }
+          playTrack(foundItem);
         } else {
           router.push('/recitation');
         }
         setIsLoading(false);
       }
     }
-    fetchItem();
+    fetchAndPlayItem();
   }, [id, router, playTrack, currentTrack?.id]);
 
   useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
     if (isPlaying) {
-      const interval = setInterval(async () => {
+       interval = setInterval(async () => {
         if (playerRef.current) {
           const elapsed = await playerRef.current.getCurrentTime();
           const trackDuration = await playerRef.current.getDuration();
@@ -102,8 +102,12 @@ function PlayerPageContent() {
           }
         }
       }, 1000);
-      return () => clearInterval(interval);
     }
+    return () => {
+        if (interval) {
+            clearInterval(interval);
+        }
+    };
   }, [isPlaying, playerRef]);
   
   const handleSliderChange = (value: number[]) => {
@@ -113,16 +117,14 @@ function PlayerPageContent() {
       setProgress(value[0]);
     }
   };
-
-  const track = item || currentTrack;
   
-  if (isLoading || !track) {
+  if (isLoading || !currentTrack) {
     return <PlayerSkeleton />;
   }
 
-  const thumbnail = track.thumbnail || `https://i.ytimg.com/vi/${track.youtubeId}/hqdefault.jpg`;
+  const thumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/hqdefault.jpg`;
   const fallbackThumbnail = `/default-thumbnail.png`;
-  const favorite = isFavorite(track.id);
+  const favorite = isFavorite(currentTrack.id);
 
   const formatTime = (seconds: number) => {
     if (isNaN(seconds) || seconds < 0) return '0:00';
@@ -134,10 +136,10 @@ function PlayerPageContent() {
   return (
     <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col">
        {/* Hidden YouTube player */}
-        {track.youtubeId && isPlaying && (
+        {currentTrack.youtubeId && isPlaying && (
             <div className="absolute w-0 h-0 overflow-hidden">
                 <YouTube
-                    videoId={track.youtubeId}
+                    videoId={currentTrack.youtubeId}
                     opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0 } }}
                     onReady={(event) => { playerRef.current = event.target; }}
                     onEnd={playNext}
@@ -157,7 +159,7 @@ function PlayerPageContent() {
                 <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
             </Button>
             <h1 className="font-semibold">Now Playing</h1>
-            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={() => toggleFavorite(track.id)}>
+            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={() => toggleFavorite(currentTrack!.id)}>
                 <Heart className={cn("h-6 w-6", favorite && "fill-red-500 text-red-500")} />
             </Button>
         </header>
@@ -166,7 +168,7 @@ function PlayerPageContent() {
             <div className="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden shadow-2xl mb-8">
                  <Image 
                     src={thumbnail} 
-                    alt={track.title} 
+                    alt={currentTrack.title} 
                     width={320} 
                     height={320}
                     className="object-cover w-full h-full"
@@ -174,10 +176,10 @@ function PlayerPageContent() {
                 />
             </div>
 
-            <h2 className="text-2xl font-bold">{track.title}</h2>
-            <p className="text-white/70 mt-1">{track.tags[0] || "Various Artists"}</p>
+            <h2 className="text-2xl font-bold">{currentTrack.title}</h2>
+            <p className="text-white/70 mt-1">{currentTrack.tags[0] || "Various Artists"}</p>
             
-            <p className="text-white/50 mt-6 text-sm h-10">{track.description}</p>
+            <p className="text-white/50 mt-6 text-sm h-10">{currentTrack.description}</p>
 
             <div className="w-full max-w-sm mt-8">
                 <Slider 

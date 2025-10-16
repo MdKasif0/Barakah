@@ -20,6 +20,7 @@ interface PlaylistContextType {
   isInQueue: (itemId: string) => boolean;
   toggleFavorite: (itemId: string) => void;
   isFavorite: (itemId: string) => boolean;
+  clearPlayer: () => void;
 }
 
 const PlaylistContext = createContext<PlaylistContextType | undefined>(undefined);
@@ -115,6 +116,12 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     return queue.some(item => item.id === itemId);
   }, [queue]);
 
+  const clearPlayer = useCallback(() => {
+    setIsPlaying(false);
+    setCurrentTrackIndex(-1);
+    setQueue([]);
+  }, []);
+
   return (
     <PlaylistContext.Provider value={{ 
         queue, 
@@ -130,6 +137,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
         isInQueue,
         toggleFavorite,
         isFavorite,
+        clearPlayer,
     }}>
       {children}
     </PlaylistContext.Provider>
