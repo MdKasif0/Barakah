@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Highlighter from "react-highlight-words";
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface RecitationCardProps {
   item: RecitationItem;
@@ -29,6 +31,8 @@ function formatDuration(seconds: number | null | undefined): string {
 export function RecitationCard({ item, highlightWords = [] }: RecitationCardProps) {
   const { playTrack, addToQueue, isInQueue, toggleFavorite, isFavorite } = usePlaylist();
   const { toast } = useToast();
+  const router = useRouter();
+
   const fallbackThumbnail = `/default-thumbnail.png`;
   const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
 
@@ -36,6 +40,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
     e.preventDefault();
     e.stopPropagation();
     playTrack(item);
+    router.push(`/recitation/player/${item.id}`);
   };
   
   const handleAddToQueue = (e: React.MouseEvent) => {

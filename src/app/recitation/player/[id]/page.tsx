@@ -1,0 +1,258 @@
+
+"use client";
+
+import { useEffect, useState, useRef, Suspense } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { loadRecitationData } from '@/lib/recitation-loader';
+import type { RecitationItem } from '@/lib/types';
+import { usePlaylist } from '@/hooks/use-playlist';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Skeleton } from '@/components/ui/skeleton';
+import { 
+  ChevronLeft, 
+  Heart, 
+  Shuffle, 
+  SkipBack, 
+  Play, 
+  Pause, 
+  SkipForward, 
+  ListMusic 
+} from 'lucide-react';
+import YouTube from 'react-youtube';
+import type { YouTubePlayer } from 'react-youtube';
+import { cn } from '@/lib/utils';
+import { useTheme } from 'next-themes';
+
+
+function PlayerPageContent() {
+  const params = useParams();
+  const router = useRouter();
+  const { id } = params;
+  const { theme, setTheme } = useTheme();
+
+  const { 
+    currentTrack, 
+    isPlaying, 
+    togglePlayPause, 
+    playNext, 
+    playPrev,
+    playTrack,
+    isFavorite,
+    toggleFavorite
+  } = usePlaylist();
+
+  const [item, setItem] = useState<RecitationItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const playerRef = useRef<YouTubePlayer | null>(null);
+
+  useEffect(() => {
+    // Force dark theme for this page
+    const originalTheme = theme;
+    if(theme !== 'dark') {
+      setTheme('dark');
+    }
+    return () => {
+      // Revert to original theme if it wasn't dark
+      if(originalTheme !== 'dark') {
+        setTheme(originalTheme || 'system');
+      }
+    }
+  }, [theme, setTheme]);
+
+
+  useEffect(() => {
+    async function fetchItem() {
+      if (id) {
+        setIsLoading(true);
+        const data = await loadRecitationData();
+        const allItems = Object.values(data).flat();
+        const foundItem = allItems.find(i => i.id === id);
+        
+        if (foundItem) {
+          setItem(foundItem);
+          // If the item isn't the current track, start playing it
+          if (currentTrack?.id !== foundItem.id) {
+            playTrack(foundItem);
+          }
+        } else {
+          router.push('/recitation');
+        }
+        setIsLoading(false);
+      }
+    }
+    fetchItem();
+  }, [id, router, playTrack, currentTrack?.id]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      const interval = setInterval(async () => {
+        if (playerRef.current) {
+          const elapsed = await playerRef.current.getCurrentTime();
+          const trackDuration = await playerRef.current.getDuration();
+          if(trackDuration) {
+            setDuration(trackDuration);
+            setCurrentTime(elapsed);
+            setProgress((elapsed / trackDuration) * 100);
+          }
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [isPlaying, playerRef]);
+  
+  const handleSliderChange = (value: number[]) => {
+    if (playerRef.current && duration) {
+      const newTime = (value[0] / 100) * duration;
+      playerRef.current.seekTo(newTime, true);
+      setProgress(value[0]);
+    }
+  };
+
+  const track = item || currentTrack;
+  
+  if (isLoading || !track) {
+    return <PlayerSkeleton />;
+  }
+
+  const thumbnail = track.thumbnail || `https://i.ytimg.com/vi/${track.youtubeId}/hqdefault.jpg`;
+  const fallbackThumbnail = `/default-thumbnail.png`;
+  const favorite = isFavorite(track.id);
+
+  const formatTime = (seconds: number) => {
+    if (isNaN(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col">
+       {/* Hidden YouTube player */}
+        {track.youtubeId && isPlaying && (
+            <div className="absolute w-0 h-0 overflow-hidden">
+                <YouTube
+                    videoId={track.youtubeId}
+                    opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0 } }}
+                    onReady={(event) => { playerRef.current = event.target; }}
+                    onEnd={playNext}
+                    onError={(e) => console.error("YouTube Player Error:", e)}
+                />
+            </div>
+        )}
+
+      {/* Blurred background */}
+      <div className="absolute inset-0 z-0">
+        <Image src={thumbnail} alt="background" fill className="object-cover blur-3xl scale-110 opacity-30" />
+      </div>
+
+      <div className="relative z-10 flex flex-col flex-1">
+        <header className="container mx-auto p-4 flex items-center justify-between">
+            <Button asChild variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11">
+                <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
+            </Button>
+            <h1 className="font-semibold">Now Playing</h1>
+            <Button variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11" onClick={() => toggleFavorite(track.id)}>
+                <Heart className={cn("h-6 w-6", favorite && "fill-red-500 text-red-500")} />
+            </Button>
+        </header>
+
+        <main className="container mx-auto flex-1 flex flex-col items-center justify-center p-4 text-center">
+            <div className="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden shadow-2xl mb-8">
+                 <Image 
+                    src={thumbnail} 
+                    alt={track.title} 
+                    width={320} 
+                    height={320}
+                    className="object-cover w-full h-full"
+                    onError={(e) => { e.currentTarget.src = fallbackThumbnail; }}
+                />
+            </div>
+
+            <h2 className="text-2xl font-bold">{track.title}</h2>
+            <p className="text-white/70 mt-1">{track.tags[0] || "Various Artists"}</p>
+            
+            <p className="text-white/50 mt-6 text-sm h-10">{track.description}</p>
+
+            <div className="w-full max-w-sm mt-8">
+                <Slider 
+                  value={[progress]}
+                  onValueChange={handleSliderChange}
+                  max={100}
+                  step={1}
+                />
+                <div className="flex justify-between text-xs text-white/50 mt-2">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>-{formatTime(duration - currentTime)}</span>
+                </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-2 mt-6">
+                <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                    <Shuffle className="h-6 w-6" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
+                    <SkipBack className="h-8 w-8" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-20 w-20 bg-lime-300 hover:bg-lime-400 text-black rounded-full" onClick={togglePlayPause}>
+                    {isPlaying ? <Pause className="h-10 w-10"/> : <Play className="h-10 w-10"/>}
+                </Button>
+                 <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
+                    <SkipForward className="h-8 w-8" />
+                </Button>
+                 <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                    <ListMusic className="h-6 w-6" />
+                </Button>
+            </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+
+const PlayerSkeleton = () => (
+    <div className="relative min-h-screen bg-background pb-24 text-white flex flex-col animate-pulse">
+        <div className="absolute inset-0 z-0 bg-white/5 blur-3xl"></div>
+        <div className="relative z-10 flex flex-col flex-1">
+            <header className="container mx-auto p-4 flex items-center justify-between">
+                <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
+                <Skeleton className="h-6 w-32 rounded-md bg-white/10" />
+                <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
+            </header>
+            <main className="container mx-auto flex-1 flex flex-col items-center justify-center p-4 text-center">
+                <Skeleton className="w-64 h-64 md:w-80 md:h-80 rounded-full bg-white/10 mb-8" />
+                <Skeleton className="h-8 w-64 rounded-md bg-white/10" />
+                <Skeleton className="h-5 w-40 rounded-md bg-white/10 mt-2" />
+                <Skeleton className="h-10 w-full max-w-sm rounded-md bg-white/10 mt-6" />
+                 <div className="w-full max-w-sm mt-8">
+                    <Skeleton className="h-2 w-full rounded-full bg-white/10" />
+                    <div className="flex justify-between mt-2">
+                         <Skeleton className="h-4 w-12 rounded-md bg-white/10" />
+                         <Skeleton className="h-4 w-12 rounded-md bg-white/10" />
+                    </div>
+                </div>
+                <div className="flex items-center justify-center gap-2 mt-6">
+                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
+                    <Skeleton className="h-20 w-20 rounded-full bg-white/20" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
+                    <Skeleton className="h-16 w-16 rounded-full bg-white/10" />
+                </div>
+            </main>
+        </div>
+    </div>
+);
+
+export default function PlayerPage() {
+    return (
+        <Suspense fallback={<PlayerSkeleton />}>
+            <PlayerPageContent />
+        </Suspense>
+    );
+}
