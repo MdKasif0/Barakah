@@ -151,9 +151,10 @@ function PlayerPageContent() {
       {/* Blurred background */}
       <div className="absolute inset-0 z-0">
         <Image src={thumbnail} alt="background" fill className="object-cover blur-3xl scale-110 opacity-30" />
+        <div className="absolute inset-0 bg-black/50" />
       </div>
 
-      <div className="relative z-10 flex flex-col flex-1">
+      <div className="relative z-10 flex flex-col flex-1 h-full">
         <header className="container mx-auto p-4 flex items-center justify-between">
             <Button asChild variant="ghost" size="icon" className="bg-white/10 rounded-full h-11 w-11">
                 <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
@@ -165,7 +166,7 @@ function PlayerPageContent() {
         </header>
 
         <main className="container mx-auto flex-1 flex flex-col items-center justify-center p-4 text-center">
-            <div className="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden shadow-2xl mb-8">
+            <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-2xl mb-8 flex-shrink-0">
                  <Image 
                     src={thumbnail} 
                     alt={currentTrack.title} 
@@ -176,40 +177,40 @@ function PlayerPageContent() {
                 />
             </div>
 
-            <h2 className="text-2xl font-bold">{currentTrack.title}</h2>
-            <p className="text-white/70 mt-1">{currentTrack.tags[0] || "Various Artists"}</p>
-            
-            <p className="text-white/50 mt-6 text-sm h-10">{currentTrack.description}</p>
+            <div className='flex-grow flex flex-col justify-center w-full max-w-sm'>
+              <h2 className="text-xl md:text-2xl font-bold">{currentTrack.title}</h2>
+              <p className="text-white/70 mt-1">{currentTrack.tags[0] || "Various Artists"}</p>
+              
+              <div className="w-full mt-8">
+                  <Slider 
+                    value={[progress]}
+                    onValueChange={handleSliderChange}
+                    max={100}
+                    step={1}
+                  />
+                  <div className="flex justify-between text-xs text-white/50 mt-2">
+                      <span>{formatTime(currentTime)}</span>
+                      <span>-{formatTime(duration - currentTime)}</span>
+                  </div>
+              </div>
 
-            <div className="w-full max-w-sm mt-8">
-                <Slider 
-                  value={[progress]}
-                  onValueChange={handleSliderChange}
-                  max={100}
-                  step={1}
-                />
-                <div className="flex justify-between text-xs text-white/50 mt-2">
-                    <span>{formatTime(currentTime)}</span>
-                    <span>-{formatTime(duration - currentTime)}</span>
-                </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-2 mt-6">
-                <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
-                    <Shuffle className="h-6 w-6" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
-                    <SkipBack className="h-8 w-8" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-20 w-20 bg-lime-300 hover:bg-lime-400 text-black rounded-full" onClick={togglePlayPause}>
-                    {isPlaying ? <Pause className="h-10 w-10"/> : <Play className="h-10 w-10"/>}
-                </Button>
-                 <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
-                    <SkipForward className="h-8 w-8" />
-                </Button>
-                 <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
-                    <ListMusic className="h-6 w-6" />
-                </Button>
+              <div className="flex items-center justify-center gap-2 mt-6">
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                      <Shuffle className="h-6 w-6" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
+                      <SkipBack className="h-8 w-8" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-20 w-20 bg-lime-300 hover:bg-lime-400 text-black rounded-full" onClick={togglePlayPause}>
+                      {isPlaying ? <Pause className="h-10 w-10 fill-black"/> : <Play className="h-10 w-10 fill-black"/>}
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
+                      <SkipForward className="h-8 w-8" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-white/50">
+                      <ListMusic className="h-6 w-6" />
+                  </Button>
+              </div>
             </div>
         </main>
       </div>
@@ -228,10 +229,9 @@ const PlayerSkeleton = () => (
                 <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
             </header>
             <main className="container mx-auto flex-1 flex flex-col items-center justify-center p-4 text-center">
-                <Skeleton className="w-64 h-64 md:w-80 md:h-80 rounded-full bg-white/10 mb-8" />
+                <Skeleton className="w-64 h-64 md:w-80 md:h-80 rounded-2xl bg-white/10 mb-8" />
                 <Skeleton className="h-8 w-64 rounded-md bg-white/10" />
                 <Skeleton className="h-5 w-40 rounded-md bg-white/10 mt-2" />
-                <Skeleton className="h-10 w-full max-w-sm rounded-md bg-white/10 mt-6" />
                  <div className="w-full max-w-sm mt-8">
                     <Skeleton className="h-2 w-full rounded-full bg-white/10" />
                     <div className="flex justify-between mt-2">

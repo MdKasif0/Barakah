@@ -3,7 +3,7 @@
 
 import { usePlaylist } from "@/hooks/use-playlist";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, SkipBack, SkipForward, X } from "lucide-react";
+import { Play, Pause, SkipForward, X } from "lucide-react";
 import YouTube from 'react-youtube';
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -11,14 +11,15 @@ import Link from 'next/link';
 import { Progress } from "@/components/ui/progress";
 import React, { useEffect, useState, useRef } from "react";
 import type { YouTubePlayer } from 'react-youtube';
+import { usePathname } from 'next/navigation';
 
 export default function MiniPlayer() {
+  const pathname = usePathname();
   const { 
     currentTrack, 
     isPlaying, 
     togglePlayPause, 
     playNext, 
-    playPrev,
     clearPlayer
   } = usePlaylist();
   
@@ -55,7 +56,8 @@ export default function MiniPlayer() {
     clearPlayer();
   };
 
-  if (!currentTrack) {
+  // Hide mini player on the main player page
+  if (!currentTrack || pathname.startsWith('/recitation/player/')) {
     return null;
   }
 
@@ -88,9 +90,6 @@ export default function MiniPlayer() {
                   <p className="font-semibold text-sm truncate">{currentTrack.title}</p>
               </div>
               <div className="flex items-center">
-                  <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); playPrev(); }} aria-label="Previous track">
-                      <SkipBack className="h-5 w-5" />
-                  </Button>
                   <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); togglePlayPause(); }} aria-label={isPlaying ? "Pause" : "Play"}>
                       {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
                   </Button>
