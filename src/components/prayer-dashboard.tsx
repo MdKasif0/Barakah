@@ -212,6 +212,7 @@ const RecitationHighlightCard = () => {
     const [isLoading, setIsLoading] = useState(true);
     const { playTrack } = usePlaylist();
     const { toast } = useToast();
+    const router = useRouter();
 
     useEffect(() => {
         async function fetchHighlights() {
@@ -237,7 +238,7 @@ const RecitationHighlightCard = () => {
     if (isLoading) {
         return (
             <div className="mt-6">
-                <Skeleton className="h-44 w-full rounded-2xl" />
+                <Skeleton className="w-full aspect-video rounded-2xl" />
             </div>
         );
     }
@@ -246,9 +247,7 @@ const RecitationHighlightCard = () => {
 
     const handlePlay = (item: RecitationItem) => {
         playTrack(item);
-        toast({
-            title: `Now Playing: ${item.title}`
-        });
+        router.push(`/recitation/player/${item.id}`);
     };
 
     return (
@@ -269,7 +268,7 @@ const RecitationHighlightCard = () => {
                         return (
                             <CarouselItem key={item.id} className="pl-2 md:basis-1/2 lg:basis-1/3">
                                 <div 
-                                  className="relative h-44 rounded-2xl overflow-hidden group cursor-pointer"
+                                  className="relative aspect-video rounded-2xl overflow-hidden group cursor-pointer"
                                   onClick={() => handlePlay(item)}
                                 >
                                     <Image 
@@ -278,13 +277,9 @@ const RecitationHighlightCard = () => {
                                         fill
                                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+                                    <div className="absolute inset-0 bg-black/20" />
                                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <PlayCircle className="h-16 w-16 text-white/80" />
-                                    </div>
-                                    <div className="absolute bottom-0 left-0 p-4 text-white">
-                                        <h4 className="font-bold text-lg drop-shadow-md">{item.title}</h4>
-                                        <p className="text-xs text-white/80 drop-shadow-md">{item.tags?.[0] || "Recitation"}</p>
                                     </div>
                                 </div>
                             </CarouselItem>
