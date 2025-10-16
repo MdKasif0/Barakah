@@ -56,11 +56,11 @@ export async function loadRecitationData(): Promise<RecitationData> {
     const { categories } = await indexResponse.json();
 
     // 2. Fetch the JSON file for each category
-    const categoryPromises = categories.map(async (category: string) => {
-        const response = await fetch(`/data/recitation/${category}.json`);
+    const categoryPromises = categories.map(async (categoryFile: string) => {
+        const response = await fetch(`/data/recitation/${categoryFile}`);
         if (!response.ok) {
-            console.warn(`Failed to fetch data for category: ${category}`);
-            return [category, []]; // Return empty array for this category
+            console.warn(`Failed to fetch data for category: ${categoryFile}`);
+            return [categoryFile, []]; // Return empty array for this category
         }
         const items: RecitationItem[] = await response.json();
         
@@ -70,14 +70,15 @@ export async function loadRecitationData(): Promise<RecitationData> {
             youtubeId: extractYouTubeId(item.youtubeUrl)
         }));
 
-        return [category, normalizedItems];
+        return [categoryFile, normalizedItems];
     });
 
     const results = await Promise.all(categoryPromises);
     
-    for (const [category, items] of results) {
-        if (category) {
-            const categoryName = category.replace('.json', '').replace('-audio', '');
+    for (const [categoryFile, items] of results) {
+        if (categoryFile) {
+            // Correctly derive the category name (e.g., "quran-audio.json" -> "quran")
+            const categoryName = (categoryFile as string).replace('.json', '').replace('-audio', '');
             allData[categoryName] = items as RecitationItem[];
         }
     }
