@@ -209,24 +209,27 @@ const prayerIcons: { [key in Exclude<PrayerName, 'Sunrise'>]: React.ReactNode } 
 };
 
 const RecitationHighlightCard = () => {
-    const [highlightItems, setHighlightItems] = useState<RecitationItem[]>([]);
+    const [alternatingItems, setAlternatingItems] = useState<RecitationItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const { playTrack } = usePlaylist();
-    const { toast } = useToast();
     const router = useRouter();
 
     useEffect(() => {
         async function fetchHighlights() {
             try {
                 const data: RecitationData = await loadRecitationData();
+                const quranItems = data.quran?.slice(0, 5) || [];
+                const nasheedItems = data.nasheed?.slice(0, 5) || [];
                 const items: RecitationItem[] = [];
-                // Get the first item from each category
-                for (const category in data) {
-                    if (data[category] && data[category].length > 0) {
-                        items.push(data[category][0]);
-                    }
+                
+                // Interleave Quran and Nasheed items
+                const maxLength = Math.max(quranItems.length, nasheedItems.length);
+                for (let i = 0; i < maxLength; i++) {
+                    if (quranItems[i]) items.push(quranItems[i]);
+                    if (nasheedItems[i]) items.push(nasheedItems[i]);
                 }
-                setHighlightItems(items);
+
+                setAlternatingItems(items);
             } catch (error) {
                 console.error("Failed to load recitation highlights", error);
             } finally {
@@ -239,12 +242,12 @@ const RecitationHighlightCard = () => {
     if (isLoading) {
         return (
             <div className="mt-6">
-                <Skeleton className="w-full aspect-video rounded-2xl" />
+                <Skeleton className="w-full aspect-[16/9] rounded-2xl" />
             </div>
         );
     }
     
-    if (highlightItems.length === 0) return null;
+    if (alternatingItems.length === 0) return null;
 
     const handlePlay = (item: RecitationItem) => {
         playTrack(item);
@@ -259,17 +262,14 @@ const RecitationHighlightCard = () => {
                     <ChevronRight className="h-5 w-5" />
                 </Link>
             </div>
-            <Carousel opts={{
-                align: "start",
-                loop: true,
-            }} className="w-full">
+            <Carousel opts={{ align: "start", loop: false }} className="w-full">
                 <CarouselContent className="-ml-2">
-                    {highlightItems.map((item, index) => {
+                    {alternatingItems.map((item) => {
                         const thumbnail = item.thumbnail || `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`;
                         return (
-                            <CarouselItem key={item.id} className="pl-2 md:basis-1/2 lg:basis-1/3">
+                            <CarouselItem key={item.id} className="pl-4 basis-2/3 md:basis-1/3">
                                 <div 
-                                  className="relative aspect-video rounded-2xl overflow-hidden group cursor-pointer"
+                                  className="relative aspect-[16/9] rounded-2xl overflow-hidden group cursor-pointer shadow-lg"
                                   onClick={() => handlePlay(item)}
                                 >
                                     <Image 
@@ -278,15 +278,21 @@ const RecitationHighlightCard = () => {
                                         fill
                                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                                     />
-                                    <div className="absolute inset-0 bg-black/20" />
-                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
+                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                         <PlayCircle className="h-16 w-16 text-white/80" />
+                                    </div>
+                                    <div className="absolute bottom-0 left-0 p-3 text-white">
+                                        <h4 className="font-bold text-sm leading-tight truncate">{item.title}</h4>
+                                        <p className="text-xs text-white/80 truncate">{item.tags[0]}</p>
                                     </div>
                                 </div>
                             </CarouselItem>
                         )
                     })}
                 </CarouselContent>
+                 <CarouselPrevious className="hidden sm:flex" />
+                <CarouselNext className="hidden sm:flex" />
             </Carousel>
         </div>
     )
