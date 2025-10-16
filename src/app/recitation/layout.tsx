@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Heart, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -47,7 +46,6 @@ export default function RecitationLayout({
       Trending: '/recitation/trending',
   }
 
-  // If it's the player or search page, render children without the layout chrome
   if (isPlayerPage || isSearchPage) {
     return <>{children}</>;
   }

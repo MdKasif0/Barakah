@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { RecitationCard } from '@/components/recitation/recitation-card';
 import { loadRecitationData } from '@/lib/recitation-loader';
 import type { RecitationData, RecitationItem } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,11 +13,12 @@ import { RecitationListItem } from '@/components/recitation/recitation-list-item
 import { usePlaylist } from '@/hooks/use-playlist';
 import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { RecitationCard } from '@/components/recitation/recitation-card';
 
 function DiscoverWeeklyCard() {
     const placeholderImage = PlaceHolderImages.find(p => p.id === 'discover-weekly');
     return (
-        <div className="relative aspect-[2/1] md:aspect-[3/1] bg-purple-200/50 dark:bg-purple-900/30 rounded-2xl p-6 flex items-start justify-between overflow-hidden shadow-lg">
+        <div className="relative aspect-[2/1] md:aspect-[3/1] bg-accent/30 dark:bg-accent/10 rounded-2xl p-6 flex items-start justify-between overflow-hidden shadow-lg">
              <div className="relative z-10 flex flex-col justify-between h-full">
                 <div>
                     <h3 className="text-2xl font-bold text-foreground">Discover weekly</h3>
@@ -49,7 +49,7 @@ function DiscoverWeeklyCard() {
                         fill 
                         className="object-cover object-right-top"
                     />
-                     <div className="absolute inset-0 bg-gradient-to-l from-transparent via-purple-200/50 to-purple-200/50 dark:via-purple-900/30 dark:to-purple-900/30" />
+                     <div className="absolute inset-0 bg-gradient-to-l from-transparent via-accent/30 to-accent/30 dark:via-accent/10 dark:to-accent/10" />
                 </div>
              )}
         </div>
