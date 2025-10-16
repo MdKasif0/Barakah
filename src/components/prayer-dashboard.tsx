@@ -3,7 +3,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useSettings } from "@/hooks/use-settings";
 import { getPrayerTimes, getNextPrayer, formatPrayerTime, getCityName } from "@/lib/prayer-times";
 import type { PrayerTimes, PrayerName, RecitationData, RecitationItem } from "@/lib/types";
@@ -846,7 +846,7 @@ export default function PrayerDashboard() {
             <div>
               <h3 className="text-lg font-bold mb-4">Get in Touch</h3>
               <Link href="/contact">
-                  <Card className="relative aspect-[3/2] bg-cyan-100/50 border-cyan-200/80 overflow-hidden group">
+                  <Card className="relative aspect-[3/2] bg-cyan-100/50 overflow-hidden group">
                       <Image src="/contact-us.png" alt="Contact Us" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
                       <div className="absolute inset-0 bg-black/40" />
                       <CardContent className="p-4 relative h-full flex flex-col justify-end text-white">
