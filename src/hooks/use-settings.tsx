@@ -27,9 +27,7 @@ type Settings = {
   offlineMode: boolean;
 };
 
-// IMPORTANT: You must generate your own VAPID keys and place the public key here.
-// Use a library like `web-push` to generate them.
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "BCy8LooZhDh9Hq1moKzeEYWC1M5iPztLyG0CCU0bI63Yv92r5jk9Ad1tTSO9-0IZQ9PX8rtZisk3Mam0JDyQeHU";
+const VAPID_PUBLIC_KEY = "BCy8LooZhDh9Hq1moKzeEYWC1M5iPztLyG0CCU0bI63Yv92r5jk9Ad1tTSO9-0IZQ9PX8rtZisk3Mam0JDyQeHU";
 
 
 const defaultSettings: Settings = {
@@ -128,7 +126,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         return false;
     }
 
-    if (VAPID_PUBLIC_KEY === "YOUR_VAPID_PUBLIC_KEY_HERE") {
+    if (!VAPID_PUBLIC_KEY) {
         console.error("VAPID public key is not set. Cannot subscribe to push notifications.");
         return false;
     }
@@ -144,7 +142,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             });
         }
 
-        // Send the subscription to the backend
         const response = await fetch('/api/save-subscription', {
             method: 'POST',
             body: JSON.stringify({ 
@@ -160,6 +157,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         if (!response.ok) {
             console.error('Failed to save subscription to server.');
             await subscription.unsubscribe();
+            updateSettings({ pushNotificationsEnabled: false });
             return false;
         }
 
@@ -177,7 +175,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
-        // TODO: Also send a request to your backend to remove the subscription.
         await subscription.unsubscribe();
       }
     } catch (error) {
