@@ -320,7 +320,7 @@ const NamazTimingsCard = ({
 
   return (
     <Link href="/prayer">
-        <div className="mt-6 cursor-pointer">
+      <div className="mt-6 cursor-pointer">
         <div className="flex justify-between items-center mb-2 px-2">
             <h3 className="text-lg font-bold">Prayer time</h3>
             <Button variant="ghost" onClick={(e) => { e.preventDefault(); setIsLocationModalOpen(true); }} className="flex items-center gap-1">
@@ -383,7 +383,7 @@ const NamazTimingsCard = ({
                         {displayName}
                         </p>
                         <p className={cn("font-mono font-semibold text-sm", isNext ? 'text-red-500' : 'text-foreground')}>
-                        {formatPrayerTime(prayerTimes[prayer], '24h')}
+                        {formatPrayerTime(prayerTimes[prayer], settings.timeFormat)}
                         </p>
                         {isNext && <div className="mt-1 w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-red-500"></div>}
                     </div>
@@ -551,11 +551,11 @@ export default function PrayerDashboard() {
       });
       const formattedTime =
         prayer.name in prayerTimes
-          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], '24h')
+          ? formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat)
           : "";
       setNextPrayerInfo({
         name: prayer.name,
-        countdown: newCountdown.replace(/(\d+)\s(\w)\w+/g, '$1$2'), 
+        countdown: newCountdown, 
         time: formattedTime,
       });
     };

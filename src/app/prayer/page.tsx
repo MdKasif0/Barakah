@@ -280,14 +280,14 @@ export default function PrayerPage() {
                             <div className="text-center">
                                 <div className="text-sm">Suhoor</div>
                                 <div className="font-bold text-lg">
-                                    {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                                    {prayerTimes ? formatPrayerTime(prayerTimes['Fajr'], settings.timeFormat) : <Skeleton className="h-6 w-20 bg-white/30" />}
                                 </div>
                             </div>
                             <div className="h-10 w-px bg-white/30"></div>
                             <div className="text-center">
                                 <div className="text-sm">Iftaar</div>
                                 <div className="font-bold text-lg">
-                                    {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20 bg-white/30" />}
+                                    {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], settings.timeFormat) : <Skeleton className="h-6 w-20 bg-white/30" />}
                                 </div>
                             </div>
                         </div>
@@ -328,7 +328,7 @@ export default function PrayerPage() {
                 <p className="text-sm">Now time is</p>
                 <div className="text-xl font-bold text-orange-600">{currentPrayer || <Skeleton className="h-7 w-20" />}</div>
                 {currentPrayer && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
-                <p className="text-xs mt-2 opacity-70">Uad time - 5:30pm</p>
+                 <p className="text-xs mt-2 opacity-70">Uad time - {nextPrayerInfo?.countdown || '...'}</p>
             </Card>
              <Card className="bg-gradient-to-br from-orange-100 to-amber-200 text-amber-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
                 <p className="text-sm">Next prayer is</p>
@@ -369,26 +369,25 @@ export default function PrayerPage() {
                  <div className="text-center">
                     <div className="text-sm text-muted-foreground">Sunrise</div>
                     <div className="font-bold text-lg">
-                        {prayerTimes ? formatPrayerTime(prayerTimes['Sunrise'], '12h') : <Skeleton className="h-6 w-20" />}
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Sunrise'], settings.timeFormat) : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
                 <div className="h-10 w-px bg-orange-200/50"></div>
                 <div className="text-center">
                     <div className="text-sm text-muted-foreground">Mid Day</div>
                      <div className="font-bold text-lg">
-                        {prayerTimes ? formatPrayerTime(prayerTimes['Dhuhr'], '12h') : <Skeleton className="h-6 w-20" />}
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Dhuhr'], settings.timeFormat) : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
                  <div className="h-10 w-px bg-orange-200/50"></div>
                 <div className="text-center">
                     <div className="text-sm text-muted-foreground">Sunset</div>
                      <div className="font-bold text-lg">
-                        {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], '12h') : <Skeleton className="h-6 w-20" />}
+                        {prayerTimes ? formatPrayerTime(prayerTimes['Maghrib'], settings.timeFormat) : <Skeleton className="h-6 w-20" />}
                     </div>
                 </div>
             </div>
         </Card>
-
       </main>
 
       <LocationDialog 
