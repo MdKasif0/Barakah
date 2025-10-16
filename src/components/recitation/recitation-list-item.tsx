@@ -31,7 +31,7 @@ function formatPlays(plays: number | undefined): string {
 
 
 export function RecitationListItem({ item }: RecitationListItemProps) {
-    const { playTrack, currentTrack, isPlaying } = usePlaylist();
+    const { playTrack, currentTrack } = usePlaylist();
     const { toast } = useToast();
     
     const fallbackThumbnail = `/default-thumbnail.png`;
@@ -51,8 +51,8 @@ export function RecitationListItem({ item }: RecitationListItemProps) {
     return (
         <div
             className={cn(
-                "flex items-center gap-4 p-2 rounded-lg cursor-pointer transition-colors",
-                isActive ? "bg-accent" : "hover:bg-accent/50"
+                "flex items-center gap-4 p-2 rounded-lg cursor-pointer transition-colors text-white",
+                isActive ? "bg-white/20" : "hover:bg-white/10"
             )}
             onClick={handlePlay}
             role="button"
@@ -76,9 +76,9 @@ export function RecitationListItem({ item }: RecitationListItemProps) {
             </div>
             <div className="flex-1 overflow-hidden">
                 <p className="font-semibold truncate">{item.title}</p>
-                <p className="text-sm text-muted-foreground truncate">{item.tags[0] || 'Various Artists'}</p>
+                <p className="text-sm text-white/70 truncate">{item.tags[0] || 'Various Artists'}</p>
             </div>
-            <div className="text-sm text-muted-foreground whitespace-nowrap">
+            <div className="text-sm text-white/70 whitespace-nowrap">
                 {formatPlays(item.duration)}
             </div>
         </div>

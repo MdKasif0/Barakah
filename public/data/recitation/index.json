@@ -1,4 +1,4 @@
 
 {
-  "categories": ["quran-audio", "nasheed-audio", "duas-audio"]
+    "categories": ["quran-audio.json", "nasheed-audio.json"]
 }

@@ -81,8 +81,8 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     
     if (trackIndex === -1) {
         setQueue(prev => {
-            const newQueue = [...prev, item];
-            setCurrentTrackIndex(newQueue.length - 1);
+            const newQueue = [item, ...prev.filter(t => t.id !== item.id)];
+            setCurrentTrackIndex(0);
             return newQueue;
         });
     } else {

@@ -59,7 +59,7 @@ export interface RecitationItem {
   youtubeUrl: string;
   category: string;
   description?: string;
-  duration?: number;
+  duration: number | null;
   tags: string[];
   thumbnail?: string;
   addedAt: string;

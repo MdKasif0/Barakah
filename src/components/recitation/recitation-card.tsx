@@ -17,8 +17,8 @@ interface RecitationCardProps {
   highlightWords?: string[];
 }
 
-function formatDuration(seconds: number): string {
-    if (isNaN(seconds) || seconds < 0) {
+function formatDuration(seconds: number | null | undefined): string {
+    if (seconds === null || seconds === undefined || isNaN(seconds) || seconds < 0) {
         return "00:00";
     }
     const minutes = Math.floor(seconds / 60);
@@ -65,7 +65,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
       tabIndex={0}
       aria-label={`Play ${item.title}`}
     >
-      <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
+      <Card className="overflow-hidden h-full transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1 bg-white/5">
         <div className="relative aspect-video">
           <Image
             src={thumbnail}
@@ -78,7 +78,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <PlayCircle className="h-16 w-16 text-white/80" />
           </div>
-           {item.duration && (
+           {item.duration !== null && (
             <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-xs font-semibold text-white">
                 <Clock className="h-3 w-3" />
                 <span>{formatDuration(item.duration)}</span>
@@ -107,7 +107,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
            </div>
         </div>
         <CardContent className="p-4">
-          <h3 className="font-semibold text-base leading-tight text-foreground">
+          <h3 className="font-semibold text-base leading-tight text-white">
              <Highlighter
                 highlightClassName="bg-primary/20 rounded"
                 searchWords={highlightWords}
@@ -116,7 +116,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
               />
           </h3>
           {item.description && (
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+            <p className="text-sm text-white/70 mt-1 line-clamp-2">
                  <Highlighter
                     highlightClassName="bg-primary/20 rounded"
                     searchWords={highlightWords}
@@ -128,7 +128,7 @@ export function RecitationCard({ item, highlightWords = [] }: RecitationCardProp
            {item.tags && item.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1">
                 {item.tags.slice(0, 3).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+                    <Badge key={tag} variant="secondary" className="text-xs bg-white/10 text-white/80 border-none">{tag}</Badge>
                 ))}
             </div>
            )}

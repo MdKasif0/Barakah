@@ -19,7 +19,8 @@ const mockQuranData: RecitationItem[] = [
     "description": "The Opening chapter of the Holy Quran.",
     "duration": 60,
     "tags": ["mishary", "alafasy", "opening"],
-    "addedAt": "2024-01-01T00:00:00Z"
+    "addedAt": "2024-01-01T00:00:00Z",
+    "thumbnail": ""
   },
   {
     "id": "quran-002",
@@ -30,7 +31,8 @@ const mockQuranData: RecitationItem[] = [
     "description": "The Throne Verse from Surah Al-Baqarah.",
     "duration": 120,
     "tags": ["saad", "al-ghamdi", "protection"],
-    "addedAt": "2024-01-02T00:00:00Z"
+    "addedAt": "2024-01-02T00:00:00Z",
+    "thumbnail": ""
   }
 ];
 
@@ -40,11 +42,12 @@ const mockNasheedsData: RecitationItem[] = [
     "title": "Rahmatun Lil'Alameen",
     "youtubeUrl": "https://www.youtube.com/watch?v=zzzzzzzz",
     "youtubeId": "zzzzzzzz",
-    "category": "nasheeds",
+    "category": "nasheed",
     "description": "A beautiful nasheed by Maher Zain.",
     "duration": 240,
     "tags": ["maher zain", "prophet muhammad", "mercy"],
-    "addedAt": "2024-01-03T00:00:00Z"
+    "addedAt": "2024-01-03T00:00:00Z",
+    "thumbnail": ""
   }
 ];
 
@@ -52,7 +55,7 @@ const allMockItems = [...mockQuranData, ...mockNasheedsData];
 
 const mockRecitationData: RecitationData = {
   quran: mockQuranData,
-  nasheeds: mockNasheedsData,
+  nasheed: mockNasheedsData,
 };
 
 // Mock Fuse.js setup
@@ -75,13 +78,13 @@ describe('Recitation Feature', () => {
       mockFetch
         .mockResolvedValueOnce({ // First call for the index
           ok: true,
-          json: async () => ({ categories: ['quran', 'nasheeds'] }),
+          json: async () => ({ categories: ['quran-audio.json', 'nasheed-audio.json'] }),
         })
-        .mockResolvedValueOnce({ // Second call for quran.json
+        .mockResolvedValueOnce({ // Second call for quran-audio.json
           ok: true,
           json: async () => mockQuranData,
         })
-        .mockResolvedValueOnce({ // Third call for nasheeds.json
+        .mockResolvedValueOnce({ // Third call for nasheed-audio.json
           ok: true,
           json: async () => mockNasheedsData,
         });
@@ -92,9 +95,9 @@ describe('Recitation Feature', () => {
       
       const data = await loadRecitationData();
 
-      expect(Object.keys(data)).toEqual(['quran', 'nasheeds']);
+      expect(Object.keys(data)).toEqual(['quran', 'nasheed']);
       expect(data.quran.length).toBe(2);
-      expect(data.nasheeds.length).toBe(1);
+      expect(data.nasheed.length).toBe(1);
       expect(data.quran[0].title).toBe("Surah Al-Fatihah");
 
       // It should have called fetch 3 times: 1 for index, 2 for categories

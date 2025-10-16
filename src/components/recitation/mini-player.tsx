@@ -5,7 +5,6 @@ import { usePlaylist } from "@/hooks/use-playlist";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, SkipBack, SkipForward } from "lucide-react";
 import YouTube from 'react-youtube';
-import type { YouTubePlayer } from "react-youtube";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -21,6 +20,7 @@ export default function MiniPlayer() {
   }
 
   const thumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/default.jpg`;
+  const fallbackThumbnail = `/default-thumbnail.png`;
 
   return (
     <div className={cn(
@@ -29,7 +29,13 @@ export default function MiniPlayer() {
     )}>
         <div className="flex items-center gap-3 h-16 bg-background/80 text-foreground rounded-xl shadow-2xl backdrop-blur-md border border-border/30 p-2">
             <div className="relative h-12 w-12 rounded-md overflow-hidden flex-shrink-0">
-                 <Image src={thumbnail} alt={currentTrack.title} fill className="object-cover" />
+                 <Image 
+                    src={thumbnail} 
+                    alt={currentTrack.title} 
+                    fill 
+                    className="object-cover" 
+                    onError={(e) => { e.currentTarget.src = fallbackThumbnail; }}
+                  />
             </div>
             <div className="flex-1 overflow-hidden">
                 <p className="font-semibold text-sm truncate">{currentTrack.title}</p>
