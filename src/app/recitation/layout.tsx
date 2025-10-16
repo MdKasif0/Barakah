@@ -24,6 +24,7 @@ export default function RecitationLayout({
 
   const isPlayerPage = /^\/recitation\/player\/.+$/.test(pathname);
   const isSearchPage = pathname === '/recitation/search';
+  const isFavoritesPage = pathname === '/recitation/favorites';
 
   const getActiveFilter = () => {
     if (pathname.includes('/quran')) return 'Quran';
@@ -47,7 +48,7 @@ export default function RecitationLayout({
       Trending: '/recitation/trending',
   }
 
-  if (isPlayerPage || isSearchPage) {
+  if (isPlayerPage || isSearchPage || isFavoritesPage) {
     return <>{children}</>;
   }
 
