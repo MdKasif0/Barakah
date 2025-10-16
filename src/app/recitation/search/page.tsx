@@ -43,7 +43,7 @@ export default function SearchPage() {
   }, [allRecitations]);
 
   const searchResults = useMemo(() => {
-    if (!debouncedSearchQuery) {
+    if (!debouncedSearchQuery.trim()) {
       return [];
     }
     if (!fuse) return [];
@@ -111,7 +111,7 @@ export default function SearchPage() {
                 </div>
              ) : debouncedSearchQuery && searchResults.length === 0 ? (
                 <div className="text-center text-muted-foreground py-20">
-                    <p className="text-lg font-semibold">No results found</p>
+                    <p className="text-lg font-semibold">No results found for "{debouncedSearchQuery}"</p>
                     <p>Try searching for something else.</p>
                 </div>
              ) : (
