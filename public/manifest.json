@@ -3,20 +3,19 @@
   "short_name": "Barakah",
   "description": "Barakah is a premium Islamic lifestyle web app offering Quran reading, Sunnah guidance, Prayer times, Duas, Tasbih, Meditation, and Recitations — beautifully designed for a modern spiritual experience.",
   "start_url": "/",
-  "id": "/?source=pwa",
+  "id": "/?v=1",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#125C50",
   "orientation": "portrait",
-  "scope": "/",
   "lang": "en",
   "dir": "ltr",
+  "scope": "/",
   "categories": [
     "lifestyle",
     "education",
-    "religion",
-    "spirituality",
-    "books_and_reference"
+    "social",
+    "utilities"
   ],
   "icons": [
     {
@@ -56,25 +55,13 @@
       "purpose": "any"
     },
     {
-      "src": "/barakah-logo-192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/barakah-logo-384.png",
-      "sizes": "384x384",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
       "src": "/barakah-logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/barakah-logo-512-maskable.png",
+      "src": "/barakah-logo-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -84,54 +71,34 @@
     {
       "name": "Prayer Times",
       "short_name": "Prayer",
-      "description": "View daily prayer times and Qibla direction",
+      "description": "View daily prayer times",
       "url": "/prayer",
-      "icons": [{ "src": "/icons/prayer-shortcut.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/prayer-logo.png", "sizes": "96x96" }]
     },
     {
-      "name": "Quran Reader",
+      "name": "Read Quran",
       "short_name": "Quran",
-      "description": "Read the Holy Quran",
+      "description": "Open the Quran reader",
       "url": "/quran",
-      "icons": [{ "src": "/icons/quran-shortcut.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/quran-logo.png", "sizes": "96x96" }]
     },
     {
-      "name": "Digital Tasbih",
+      "name": "Tasbih Counter",
       "short_name": "Tasbih",
-      "description": "Count your dhikr and supplications",
+      "description": "Open the Tasbih counter",
       "url": "/tasbih",
-      "icons": [{ "src": "/icons/tasbih-shortcut.png", "sizes": "96x96" }]
+       "icons": [{ "src": "/tasbih-logo.png", "sizes": "96x96" }]
     },
     {
-      "name": "Duas",
+      "name": "Supplications (Duas)",
       "short_name": "Duas",
-      "description": "Find supplications for any occasion",
+      "description": "Find Duas for any occasion",
       "url": "/duas",
-      "icons": [{ "src": "/icons/duas-shortcut.png", "sizes": "96x96" }]
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/mobile-1.png",
-      "type": "image/png",
-      "sizes": "1080x2340",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshots/mobile-2.png",
-      "type": "image/png",
-      "sizes": "1080x2340",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshots/desktop-1.png",
-      "type": "image/png",
-      "sizes": "1920x1080",
-      "form_factor": "wide"
+       "icons": [{ "src": "/duas-logo.png", "sizes": "96x96" }]
     }
   ],
   "share_target": {
-    "action": "/api/share-target/",
+    "action": "/api/share-target",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
@@ -146,15 +113,24 @@
       ]
     }
   },
-  "related_applications": [
+   "related_applications": [
     {
-      "platform": "play",
-      "url": "https://play.google.com/store/apps/details?id=com.example.app",
-      "id": "com.example.app"
+      "platform": "webapp",
+      "url": "https://barakah-v3.netlify.app/manifest.json"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-1.png",
+      "sizes": "1080x2400",
+      "type": "image/png",
+      "form_factor": "narrow"
     },
     {
-      "platform": "itunes",
-      "url": "https://itunes.apple.com/app/example-app/id123456789"
+      "src": "/screenshots/desktop-1.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide"
     }
   ]
 }
