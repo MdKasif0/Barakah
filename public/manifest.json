@@ -3,19 +3,18 @@
   "short_name": "Barakah",
   "description": "Barakah is a premium Islamic lifestyle web app offering Quran reading, Sunnah guidance, Prayer times, Duas, Tasbih, Meditation, and Recitations — beautifully designed for a modern spiritual experience.",
   "start_url": "/",
-  "id": "/?v=1",
+  "id": "/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#125C50",
   "orientation": "portrait",
   "lang": "en",
   "dir": "ltr",
-  "scope": "/",
   "categories": [
     "lifestyle",
     "education",
-    "social",
-    "utilities"
+    "books_and_reference",
+    "health_and_fitness"
   ],
   "icons": [
     {
@@ -52,19 +51,19 @@
       "src": "/barakah-logo-192.png",
       "sizes": "192x192",
       "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/barakah-logo-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "/barakah-logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/barakah-logo-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -73,28 +72,44 @@
       "short_name": "Prayer",
       "description": "View daily prayer times",
       "url": "/prayer",
-      "icons": [{ "src": "/prayer-logo.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/prayer-logo.png", "sizes": "192x192" }]
     },
     {
-      "name": "Read Quran",
+      "name": "Quran",
       "short_name": "Quran",
-      "description": "Open the Quran reader",
+      "description": "Read the Holy Quran",
       "url": "/quran",
-      "icons": [{ "src": "/quran-logo.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/quran-logo.png", "sizes": "192x192" }]
     },
     {
-      "name": "Tasbih Counter",
+      "name": "Tasbih",
       "short_name": "Tasbih",
-      "description": "Open the Tasbih counter",
+      "description": "Digital prayer beads",
       "url": "/tasbih",
-       "icons": [{ "src": "/tasbih-logo.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/tasbih-logo.png", "sizes": "192x192" }]
     },
     {
-      "name": "Supplications (Duas)",
+      "name": "Duas",
       "short_name": "Duas",
-      "description": "Find Duas for any occasion",
+      "description": "Collection of supplications",
       "url": "/duas",
-       "icons": [{ "src": "/duas-logo.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/duas-logo.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-1.png",
+      "sizes": "1284x2778",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home Screen"
+    },
+    {
+      "src": "/screenshots/desktop-1.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Desktop Home Screen"
     }
   ],
   "share_target": {
@@ -108,29 +123,9 @@
       "files": [
         {
           "name": "files",
-          "accept": ["image/*", "text/plain"]
+          "accept": ["image/*", "text/*"]
         }
       ]
     }
-  },
-   "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://barakah-v3.netlify.app/manifest.json"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/mobile-1.png",
-      "sizes": "1080x2400",
-      "type": "image/png",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshots/desktop-1.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide"
-    }
-  ]
+  }
 }
