@@ -23,15 +23,15 @@ const contactOptions = [
   {
     icon: <Mail className="h-6 w-6 text-primary" />,
     title: "Email",
-    username: "mdkasifuddin123@gmail.com",
-    url: "mailto:mdkasifuddin123@gmail.com",
+    username: "barakah.v3@gmail.com",
+    url: "mailto:barakah.v3@gmail.com",
     cta: "Send an Email",
   },
   {
     icon: <XIcon className="h-6 w-6 text-primary" />,
     title: "X (Twitter)",
-    username: "@md_kasif_uddin",
-    url: "https://x.com/md_kasif_uddin",
+    username: "@barakah_v3",
+    url: "https://x.com/barakah_v3",
     cta: "Follow on X",
   },
   {
