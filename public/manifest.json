@@ -1,105 +1,76 @@
+
 {
   "name": "Barakah",
   "short_name": "Barakah",
-  "description": "Barakah is a premium Islamic lifestyle web app offering Quran reading, Sunnah guidance, Prayer times, Duas, Tasbih, Meditation, and Recitations — beautifully designed for a modern spiritual experience.",
-  "start_url": "/",
-  "id": "/",
+  "start_url": "/?source=pwa",
+  "id": "/?source=pwa",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#125C50",
-  "orientation": "portrait",
-  "lang": "en",
+  "description": "Barakah is a premium Islamic lifestyle web app offering Quran reading, Sunnah guidance, Prayer times, Duas, Tasbih, Meditation, and Recitations — beautifully designed for a modern spiritual experience.",
+  "lang": "en-US",
   "dir": "ltr",
-  "categories": [
-    "lifestyle",
-    "education",
-    "books_and_reference",
-    "health_and_fitness"
-  ],
+  "orientation": "portrait-primary",
   "icons": [
-    {
-      "src": "/barakah-logo-72.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/barakah-logo-96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/barakah-logo-128.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/barakah-logo-144.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/barakah-logo-152.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/barakah-logo-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/barakah-logo-384.png",
-      "sizes": "384x384",
+      "src": "/barakah-logo-maskable.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
     },
     {
       "src": "/barakah-logo-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
       "name": "Prayer Times",
-      "short_name": "Prayer",
+      "short_name": "Prayers",
       "description": "View daily prayer times",
-      "url": "/prayer",
-      "icons": [{ "src": "/prayer-logo.png", "sizes": "192x192" }]
+      "url": "/prayer?source=pwa",
+      "icons": [{ "src": "/prayer-logo.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Quran",
+      "name": "Quran Reader",
       "short_name": "Quran",
       "description": "Read the Holy Quran",
-      "url": "/quran",
-      "icons": [{ "src": "/quran-logo.png", "sizes": "192x192" }]
+      "url": "/quran?source=pwa",
+      "icons": [{ "src": "/quran-logo.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Tasbih",
+      "name": "Tasbih Counter",
       "short_name": "Tasbih",
-      "description": "Digital prayer beads",
-      "url": "/tasbih",
-      "icons": [{ "src": "/tasbih-logo.png", "sizes": "192x192" }]
+      "description": "Digital Tasbih Counter",
+      "url": "/tasbih?source=pwa",
+      "icons": [{ "src": "/tasbih-logo.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Duas",
       "short_name": "Duas",
-      "description": "Collection of supplications",
-      "url": "/duas",
-      "icons": [{ "src": "/duas-logo.png", "sizes": "192x192" }]
+      "description": "Collection of Islamic supplications",
+      "url": "/duas?source=pwa",
+      "icons": [{ "src": "/duas-logo.png", "sizes": "192x192", "type": "image/png" }]
     }
+  ],
+  "categories": [
+    "lifestyle",
+    "education",
+    "books",
+    "health"
   ],
   "screenshots": [
     {
       "src": "/screenshots/mobile-1.png",
-      "sizes": "1284x2778",
+      "sizes": "1080x2340",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Home Screen"
@@ -109,7 +80,7 @@
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Desktop Home Screen"
+      "label": "Prayer Times Dashboard"
     }
   ],
   "share_target": {
@@ -123,7 +94,7 @@
       "files": [
         {
           "name": "files",
-          "accept": ["image/*", "text/*"]
+          "accept": ["image/*", "text/plain"]
         }
       ]
     }
