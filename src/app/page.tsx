@@ -123,7 +123,7 @@ export default function WelcomePage() {
                     Your daily companion for prayer, Quran, and spiritual growth. Let's begin your journey.
                 </p>
                  {installPrompt && (
-                    <Button onClick={handleInstallClick} size="lg" className="mt-8 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
+                    <Button onClick={handleInstallClick} size="lg" className="mt-8 animate-fade-in-up rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-lg border border-white/20" style={{animationDelay: '0.4s'}}>
                         <Download className="mr-2 h-5 w-5" /> Install App
                     </Button>
                 )}
