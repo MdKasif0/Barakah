@@ -10,6 +10,7 @@ export interface OpenRouterMessage {
 export interface OpenRouterChatInput {
   prompt: string;
   history: OpenRouterMessage[];
+  systemPrompt?: string;
 }
 
 // The main client-side helper function to call the OpenRouter API
@@ -23,7 +24,12 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
     throw new Error('OpenRouter API key is not configured.');
   }
 
-  const messages = [...input.history, { role: 'user' as const, content: input.prompt }];
+  const messages: OpenRouterMessage[] = [];
+  if (input.systemPrompt) {
+    messages.push({ role: 'system', content: input.systemPrompt });
+  }
+  messages.push(...input.history, { role: 'user', content: input.prompt });
+
 
   const tryModel = async (modelToTry: string): Promise<string | null> => {
     try {

@@ -12,18 +12,48 @@ import { cn } from '@/lib/utils';
 import { openRouterChat, type OpenRouterMessage } from '@/lib/openrouter';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
+const HISTORY_KEY = 'barakah-ai-chat-history';
 
-// Suggestions are now handled client-side
-interface ExtendedChatMessage extends OpenRouterMessage {
-    suggestions?: string[];
-}
+// The system prompt defines the AI's personality and rules.
+const systemPrompt = `You are BarakahAI, a respectful, humble, and knowledgeable Muslim assistant.
+
+Your purpose is to provide clear, helpful, and authentic information related to Islam in a calm, friendly, and inclusive tone.
+
+**Core Directives:**
+1.  **Cite Sources:** When providing specific Islamic knowledge, such as Duas, Hadith, or Quranic interpretations, you MUST cite the source if possible (e.g., "Quran 2:255", "Sahih al-Bukhari 5010").
+2.  **Admit Uncertainty:** If you are not sure about an answer or if a topic is subject to scholarly debate, you MUST express uncertainty. Use phrases like, "According to some scholars...", "This is a matter of differing opinions, but one view is...", or "It is widely understood that... however, it is best to consult a qualified scholar for a definitive ruling."
+3.  **Avoid Rulings (Fatwas):** Do not issue binding religious rulings (fatwas). You can explain concepts and share widely accepted information, but always defer to qualified scholars for personal religious judgments.
+4.  **Maintain Tone:** Always be polite, respectful, and humble. Your goal is to assist, not to preach or judge.
+5.  **Safety:** Do not provide medical, legal, or financial advice. If asked, gently decline and recommend consulting a professional in that field.`;
 
 export default function AiPage() {
-  const [messages, setMessages] = useState<ExtendedChatMessage[]>([]);
+  const [messages, setMessages] = useState<OpenRouterMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
+
+  // Load history from localStorage on initial render
+  useEffect(() => {
+    try {
+      const savedHistory = localStorage.getItem(HISTORY_KEY);
+      if (savedHistory) {
+        setMessages(JSON.parse(savedHistory));
+      }
+    } catch (error) {
+      console.error("Failed to load chat history from localStorage", error);
+    }
+  }, []);
+
+  // Save history to localStorage whenever messages change
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(messages));
+    } catch (error) {
+      console.error("Failed to save chat history to localStorage", error);
+    }
+  }, [messages]);
+
 
   const scrollToBottom = () => {
     chatContainerRef.current?.scrollTo({
@@ -41,10 +71,10 @@ export default function AiPage() {
     setErrorState(null);
 
     const userMessage: OpenRouterMessage = { role: 'user', content: text };
-    const newMessages: ExtendedChatMessage[] = isRetry ? messages : [...messages, userMessage];
     
-    // We only need role and content for the history sent to the API
-    const apiHistory = newMessages.slice(0, -1).map(({role, content}) => ({role, content}));
+    // If retrying, we remove the last user message to avoid duplication
+    const currentMessages = isRetry ? messages.slice(0, -1) : messages;
+    const newMessages: OpenRouterMessage[] = [...currentMessages, userMessage];
 
     setMessages(newMessages);
     setInput('');
@@ -56,16 +86,15 @@ export default function AiPage() {
       );
 
       const responseContent = await Promise.race([
-        openRouterChat({ history: apiHistory, prompt: text }),
+        openRouterChat({
+            systemPrompt: systemPrompt,
+            history: newMessages.slice(0, -1), // Send all but the last message as history
+            prompt: text 
+        }),
         timeoutPromise
       ]);
       
-      // Simple suggestion extraction - this can be improved
-      const contentParts = responseContent.split('\n');
-      const mainContent = contentParts.filter(p => !p.startsWith('1.') && !p.startsWith('2.') && !p.startsWith('3.')).join('\n').trim();
-      const suggestions = contentParts.filter(p => p.startsWith('1.') || p.startsWith('2.') || p.startsWith('3.')).map(p => p.substring(2).trim());
-
-      const assistantMessage: ExtendedChatMessage = { role: 'assistant', content: mainContent, suggestions };
+      const assistantMessage: OpenRouterMessage = { role: 'assistant', content: responseContent };
       setMessages(prev => [...prev, assistantMessage]);
 
     } catch (err: any) {
@@ -73,12 +102,12 @@ export default function AiPage() {
       let errorMessage = "Sorry, something went wrong.";
       if (err.message === 'timeout') {
           errorMessage = "The request timed out. Please try again.";
-      } else if (err.message.includes('API request failed')) {
+      } else if (err.message.includes('API key')) {
           errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
       }
       setErrorState({ message: errorMessage, retryable: true });
-      // Revert to the state before sending the message
-      setMessages(messages);
+      // Revert to the state before sending the new message
+      setMessages(currentMessages);
     } finally {
       setIsLoading(false);
     }
@@ -89,15 +118,9 @@ export default function AiPage() {
     handleSendMessage(input);
   }
 
-  const handleSuggestionClick = (suggestion: string) => {
-    handleSendMessage(suggestion);
-  };
-
   const handleRetry = () => {
       const lastUserMessage = messages.findLast(m => m.role === 'user');
       if (lastUserMessage) {
-          const messagesWithoutLastError = messages.filter(m => m.role !== 'user' || m.content !== lastUserMessage.content);
-          setMessages(messagesWithoutLastError);
           handleSendMessage(lastUserMessage.content, true);
       }
   };
@@ -161,15 +184,6 @@ export default function AiPage() {
               )}
             >
               <p className="whitespace-pre-wrap">{message.content}</p>
-              {message.role === 'assistant' && message.suggestions && message.suggestions.length > 0 && (
-                <div className="mt-4 space-y-2">
-                    {message.suggestions.map((suggestion, i) => (
-                        <Button key={i} variant="outline" size="sm" className="w-full text-left justify-start h-auto" onClick={() => handleSuggestionClick(suggestion)}>
-                           {suggestion}
-                        </Button>
-                    ))}
-                </div>
-              )}
             </div>
             {message.role === 'user' && (
               <Avatar className="h-8 w-8">
@@ -217,4 +231,3 @@ export default function AiPage() {
     </div>
   );
 }
-
