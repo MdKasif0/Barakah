@@ -54,14 +54,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { openRouterChat, OpenRouterChatInput, OpenRouterMessage } from '@/lib/openrouter';
 import Image from 'next/image';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
 
-// The types from chat-types.ts are now more aligned with OpenRouter
-type ChatMessage = OpenRouterMessage;
+type ChatMessage = {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+};
 
 type ChatSession = {
   id: string;
@@ -123,21 +124,29 @@ function AiChat({
     setIsLoading(true);
 
     try {
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('timeout')), CHAT_TIMEOUT)
-      );
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT);
 
-      const chatInput: OpenRouterChatInput = {
-          history: newMessages.slice(0, -1),
-          prompt: text
-      };
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            history: newMessages.slice(0, -1),
+            prompt: text
+        }),
+        signal: controller.signal,
+      });
 
-      const response = await Promise.race([
-        openRouterChat(chatInput),
-        timeoutPromise
-      ]);
+      clearTimeout(timeoutId);
 
-      const assistantMessage: ChatMessage = { role: 'assistant', content: response.content };
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'The AI service failed to respond.');
+      }
+      
+      const { content } = await response.json();
+
+      const assistantMessage: ChatMessage = { role: 'assistant', content: content };
       setMessages([...newMessages, assistantMessage]);
       // Assuming the response might contain suggestions in the future
       // setSuggestions(response.suggestions || []);
@@ -145,10 +154,10 @@ function AiChat({
     } catch (err: any) {
         console.error(err);
         let errorMessage = "Sorry, something went wrong.";
-        if (err.message === 'timeout') {
+        if (err.name === 'AbortError') {
             errorMessage = "The request timed out. Please try again.";
-        } else if (err.message.includes('API key')) {
-            errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
+        } else if (err.message) {
+            errorMessage = err.message;
         }
         
         setErrorState({ message: errorMessage, retryable: true });
@@ -526,5 +535,3 @@ export default function AiPage() {
     </SidebarProvider>
   )
 }
-
-    
