@@ -1,10 +1,35 @@
 
 "use client";
 
-import { useState, useRef, useEffect, FormEvent } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { ChevronLeft, Send, RefreshCcw, MoreVertical, Download, Copy, Plus, Sparkles } from 'lucide-react';
+import { useState, useRef, useEffect, FormEvent, useCallback } from 'react';
+import { 
+  SidebarProvider, 
+  Sidebar, 
+  SidebarTrigger, 
+  SidebarContent, 
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarMenuSkeleton
+} from '@/components/ui/sidebar';
+import { 
+  MessageCircle, 
+  Send, 
+  RefreshCcw, 
+  MoreVertical, 
+  Download, 
+  Copy, 
+  Plus, 
+  Sparkles,
+  PanelLeft,
+  ThumbsUp,
+  ThumbsDown,
+  Volume2,
+  Trash2,
+  FileEdit
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -16,44 +41,57 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { chat, ChatInput, ChatMessage } from '@/ai/flows/chat-flow';
 
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
-const HISTORY_KEY = 'barakah-ai-chat-history';
+const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
 
-export default function AiPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+type ChatSession = {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: number;
+}
+
+function AiChat({
+  activeChatId,
+  setActiveChatId,
+  sessions,
+  setSessions,
+}: {
+  activeChatId: string | null;
+  setActiveChatId: (id: string) => void;
+  sessions: ChatSession[];
+  setSessions: (sessions: ChatSession[]) => void;
+}) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
 
-  // Load history from localStorage on initial render
-  useEffect(() => {
-    try {
-      const savedHistory = localStorage.getItem(HISTORY_KEY);
-      if (savedHistory) {
-        setMessages(JSON.parse(savedHistory));
-      }
-    } catch (error) {
-      console.error("Failed to load chat history from localStorage", error);
-    }
-  }, []);
-
-  // Save history to localStorage whenever messages change
-  useEffect(() => {
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(messages));
-    } catch (error) {
-      console.error("Failed to save chat history to localStorage", error);
-    }
-  }, [messages]);
-
-
+  const activeSession = sessions.find(s => s.id === activeChatId);
+  const messages = activeSession?.messages || [];
+  
+  const setMessages = (newMessages: ChatMessage[]) => {
+    if (!activeChatId) return;
+    setSessions(sessions.map(s => s.id === activeChatId ? { ...s, messages: newMessages } : s));
+  };
+  
   const scrollToBottom = () => {
     chatContainerRef.current?.scrollTo({
       top: chatContainerRef.current.scrollHeight,
@@ -93,7 +131,7 @@ export default function AiPage() {
       ]);
 
       const assistantMessage: ChatMessage = { role: 'model', content: response.content };
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages([...newMessages, assistantMessage]);
       setSuggestions(response.suggestions || []);
 
     } catch (err: any) {
@@ -106,8 +144,7 @@ export default function AiPage() {
         }
         
         setErrorState({ message: errorMessage, retryable: true });
-        // Revert to the state before sending the new message by removing the user's last message
-        setMessages(prev => prev.slice(0, -1));
+        setMessages(messages);
     } finally {
       setIsLoading(false);
     }
@@ -136,7 +173,7 @@ export default function AiPage() {
     }
     const dataStr = JSON.stringify(messages, null, 2);
     const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-    const exportFileDefaultName = `barakah-ai-chat-${new Date().toISOString()}.json`;
+    const exportFileDefaultName = `barakah-ai-chat-${activeSession?.title || 'session'}.json`;
 
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
@@ -162,154 +199,315 @@ export default function AiPage() {
     });
   };
 
+  const startNewChat = () => {
+    const newSession: ChatSession = {
+      id: `chat-${Date.now()}`,
+      title: `New Chat ${sessions.length + 1}`,
+      messages: [],
+      createdAt: Date.now(),
+    };
+    setSessions([newSession, ...sessions]);
+    setActiveChatId(newSession.id);
+  }
 
+  const handleDeleteSession = (sessionId: string) => {
+    const newSessions = sessions.filter(s => s.id !== sessionId);
+    setSessions(newSessions);
+
+    if (activeChatId === sessionId) {
+      if (newSessions.length > 0) {
+        setActiveChatId(newSessions[0].id);
+      } else {
+        startNewChat();
+      }
+    }
+    setSessionToDelete(null);
+  };
+  
   return (
-    <div className="flex flex-col h-screen bg-background">
-      <header className="container mx-auto p-4 flex items-center justify-between border-b">
-         <div className="flex items-center gap-2">
-            <Link href="/" passHref>
-                <Button variant="ghost" size="icon">
-                    <ChevronLeft />
-                </Button>
-            </Link>
-            <div className='flex items-center gap-3'>
-                 <Avatar>
-                    <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
-                    <AvatarFallback>AI</AvatarFallback>
-                </Avatar>
-                <div>
-                    <h1 className="text-lg font-bold text-foreground">BarakahAI</h1>
-                    <p className="text-xs text-muted-foreground flex items-center">
-                        <span className="relative flex h-2 w-2 mr-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                        </span>
-                        Online
-                    </p>
-                </div>
-            </div>
-        </div>
-         <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                    <MoreVertical />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuItem onClick={handleExportChat}>
-                    <Download className="mr-2 h-4 w-4" />
-                    <span>Export Chat (JSON)</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleCopyChat}>
-                    <Copy className="mr-2 h-4 w-4" />
-                    <span>Copy Conversation</span>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
+    <div className="flex h-screen bg-background">
+      <Sidebar side="left" collapsible="icon">
+        <SidebarContent className="p-0">
+          <SidebarHeader className="p-2 border-b">
+              <div className="flex justify-between items-center">
+                  <h2 className="text-lg font-semibold px-2">Chat History</h2>
+                   <Button variant="ghost" size="icon" onClick={startNewChat}>
+                      <FileEdit className="h-5 w-5" />
+                  </Button>
+              </div>
+          </SidebarHeader>
+           <div data-sidebar="content" className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2">
+            {sessions.length > 0 ? (
+              <SidebarMenu>
+                {sessions.map(session => (
+                   <SidebarMenuItem key={session.id} className="relative">
+                    <SidebarMenuButton
+                      onClick={() => setActiveChatId(session.id)}
+                      isActive={activeChatId === session.id}
+                      className="truncate"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span className="truncate flex-1">{session.title}</span>
+                    </SidebarMenuButton>
+                     <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                        onClick={() => setSessionToDelete(session.id)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            ) : (
+              <div className="p-2">
+                {[...Array(3)].map((_, i) => <SidebarMenuSkeleton key={i} showIcon />)}
+              </div>
+            )}
+           </div>
+        </SidebarContent>
+      </Sidebar>
+      <div className="flex flex-col flex-1">
+        <header className="container mx-auto max-w-4xl p-4 flex items-center justify-between">
+           <div className="flex items-center gap-2">
+              <SidebarTrigger className="md:hidden">
+                  <PanelLeft />
+              </SidebarTrigger>
+              <div className='flex items-center gap-3'>
+                  <Avatar>
+                      <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                      <AvatarFallback>AI</AvatarFallback>
+                  </Avatar>
+                  <div>
+                      <h1 className="text-lg font-bold text-foreground">BarakahAI</h1>
+                      <p className="text-xs text-muted-foreground flex items-center">
+                          <span className="relative flex h-2 w-2 mr-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                          </span>
+                          Online
+                      </p>
+                  </div>
+              </div>
+          </div>
+           <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                      <MoreVertical />
+                  </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                  <DropdownMenuItem onClick={handleExportChat}>
+                      <Download className="mr-2 h-4 w-4" />
+                      <span>Export Chat (JSON)</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleCopyChat}>
+                      <Copy className="mr-2 h-4 w-4" />
+                      <span>Copy Conversation</span>
+                  </DropdownMenuItem>
+              </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
 
-      <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6">
-        {messages.length === 0 && !isLoading && (
-             <div className="text-center text-muted-foreground pt-16 animate-fade-in-up">
-                <Image src="/ai-logo.png" alt="BarakahAI Logo" width={80} height={80} className="mx-auto mb-4 rounded-full" />
-                <p className="text-lg font-medium">How can I help you today?</p>
-            </div>
-        )}
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            className={cn(
-              'flex items-end gap-2 animate-fade-in-up',
-              message.role === 'user' ? 'justify-end' : 'justify-start'
-            )}
-          >
-            {message.role === 'model' && (
-              <Avatar className="h-8 w-8">
-                <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
-                <AvatarFallback>AI</AvatarFallback>
-              </Avatar>
-            )}
+        <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-8 container mx-auto max-w-4xl">
+          {messages.length === 0 && !isLoading && (
+               <div className="text-center text-muted-foreground pt-16">
+                  <Image src="/ai-logo.png" alt="BarakahAI Logo" width={80} height={80} className="mx-auto mb-4 rounded-full" />
+                  <p className="text-lg font-medium">How can I help you today?</p>
+              </div>
+          )}
+          {messages.map((message, index) => (
             <div
+              key={index}
               className={cn(
-                'max-w-md rounded-2xl p-3 text-sm md:text-base',
-                message.role === 'user'
-                  ? 'bg-primary text-primary-foreground rounded-br-none'
-                  : 'bg-muted text-foreground rounded-bl-none'
+                'flex items-end gap-2',
+                message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
-              <p className="whitespace-pre-wrap">{message.content}</p>
-            </div>
-            {message.role === 'user' && (
-              <Avatar className="h-8 w-8">
-                <AvatarImage />
-                <AvatarFallback>You</AvatarFallback>
-              </Avatar>
-            )}
-          </div>
-        ))}
-         {isLoading && (
-            <div className="flex items-end gap-2 justify-start animate-fade-in-up">
-                <Avatar className="h-8 w-8">
-                    <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
-                    <AvatarFallback>AI</AvatarFallback>
+              {message.role === 'model' && (
+                <Avatar className="h-8 w-8 self-start">
+                  <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                  <AvatarFallback>AI</AvatarFallback>
                 </Avatar>
-                <div className="max-w-md rounded-2xl p-3 bg-muted text-foreground rounded-bl-none space-y-2">
-                    <Skeleton className="h-4 w-48 bg-muted-foreground/20" />
-                    <Skeleton className="h-4 w-32 bg-muted-foreground/20" />
+              )}
+              <div className="max-w-xl space-y-2">
+                <div
+                  className={cn(
+                    'rounded-2xl p-3 text-sm md:text-base',
+                    message.role === 'user'
+                      ? 'bg-muted text-foreground rounded-br-none'
+                      : 'bg-transparent text-foreground'
+                  )}
+                >
+                  <p className="whitespace-pre-wrap">{message.content}</p>
                 </div>
+                 {message.role === 'model' && (
+                    <div className="flex gap-2 items-center text-muted-foreground">
+                        <Button variant="ghost" size="icon" className="h-7 w-7"><Copy className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7"><ThumbsUp className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7"><ThumbsDown className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7"><Volume2 className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7"><RefreshCcw className="h-4 w-4"/></Button>
+                    </div>
+                )}
+              </div>
+              {message.role === 'user' && (
+                <Avatar className="h-8 w-8">
+                  <AvatarImage />
+                  <AvatarFallback>You</AvatarFallback>
+                </Avatar>
+              )}
             </div>
-        )}
-         {errorState && (
-            <div className="flex justify-center animate-fade-in-up">
-                <div className="text-center text-destructive-foreground bg-destructive/80 p-3 rounded-lg">
-                    <p>{errorState.message}</p>
-                    {errorState.retryable && (
-                        <Button variant="ghost" size="sm" className="mt-2 hover:bg-destructive-foreground/20" onClick={handleRetry}>
-                            <RefreshCcw className="mr-2 h-4 w-4" /> Try Again
-                        </Button>
-                    )}
-                </div>
-            </div>
-        )}
-      </div>
+          ))}
+           {isLoading && (
+              <div className="flex items-end gap-2 justify-start">
+                  <Avatar className="h-8 w-8">
+                      <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                      <AvatarFallback>AI</AvatarFallback>
+                  </Avatar>
+                  <div className="max-w-md rounded-2xl p-3 bg-muted text-foreground rounded-bl-none space-y-2">
+                      <Skeleton className="h-4 w-48 bg-muted-foreground/20" />
+                      <Skeleton className="h-4 w-32 bg-muted-foreground/20" />
+                  </div>
+              </div>
+          )}
+           {errorState && (
+              <div className="flex justify-center">
+                  <div className="text-center text-destructive-foreground bg-destructive/80 p-3 rounded-lg">
+                      <p>{errorState.message}</p>
+                      {errorState.retryable && (
+                          <Button variant="ghost" size="sm" className="mt-2 hover:bg-destructive-foreground/20" onClick={handleRetry}>
+                              <RefreshCcw className="mr-2 h-4 w-4" /> Try Again
+                          </Button>
+                      )}
+                  </div>
+              </div>
+          )}
+        </div>
 
-       <div className="px-4 pb-2">
-         {suggestions.length > 0 && (
-             <div className="flex gap-2 mb-2 overflow-x-auto pb-2">
-                {suggestions.map((s, i) => (
-                    <Button key={i} variant="outline" size="sm" className="rounded-full whitespace-nowrap" onClick={() => handleSuggestionClick(s)}>
-                        <Sparkles className="h-4 w-4 mr-2 text-primary" />
-                        {s}
-                    </Button>
-                ))}
-            </div>
-         )}
-      </div>
+         <div className="px-4 pb-2 container mx-auto max-w-4xl">
+           {suggestions.length > 0 && (
+               <div className="flex gap-2 mb-2 overflow-x-auto pb-2">
+                  {suggestions.map((s, i) => (
+                      <Button key={i} variant="outline" size="sm" className="rounded-full whitespace-nowrap" onClick={() => handleSuggestionClick(s)}>
+                          <Sparkles className="h-4 w-4 mr-2 text-primary" />
+                          {s}
+                      </Button>
+                  ))}
+              </div>
+           )}
+        </div>
 
-      <div className="p-4 bg-background border-t">
-        <form onSubmit={handleSubmit} className="container mx-auto flex items-center gap-2">
-            <Button type="button" variant="ghost" size="icon" className="flex-shrink-0">
-                <Plus className="h-5 w-5" />
+        <div className="p-4 bg-transparent container mx-auto max-w-4xl">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2 bg-muted/50 rounded-full p-2 border">
+              <Button type="button" variant="ghost" size="icon" className="flex-shrink-0 rounded-full">
+                  <Plus className="h-5 w-5" />
+              </Button>
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask BarakahAI..."
+              className="flex-1 resize-none rounded-full bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0"
+              rows={1}
+              disabled={isLoading}
+               onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSubmit(e);
+                  }
+              }}
+            />
+            <Button type="submit" size="icon" className="rounded-full flex-shrink-0" disabled={isLoading || input.trim() === ''}>
+              <Send className="h-5 w-5" />
             </Button>
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about Duas, meanings, or Islamic knowledge..."
-            className="flex-1 resize-none rounded-full"
-            rows={1}
-            disabled={isLoading}
-             onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSubmit(e);
-                }
-            }}
-          />
-          <Button type="submit" size="icon" className="rounded-full flex-shrink-0" disabled={isLoading || input.trim() === ''}>
-            <Send className="h-5 w-5" />
-          </Button>
-        </form>
+          </form>
+        </div>
       </div>
+      <AlertDialog open={!!sessionToDelete} onOpenChange={(open) => !open && setSessionToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this chat session. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => sessionToDelete && handleDeleteSession(sessionToDelete)}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
+}
+
+export default function AiPage() {
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  // Load sessions from localStorage
+  useEffect(() => {
+    try {
+      const savedSessions = localStorage.getItem(CHAT_SESSIONS_KEY);
+      if (savedSessions) {
+        const parsedSessions: ChatSession[] = JSON.parse(savedSessions);
+        if (parsedSessions.length > 0) {
+          setSessions(parsedSessions);
+          setActiveChatId(parsedSessions[0].id);
+        } else {
+          startNewChat();
+        }
+      } else {
+        startNewChat();
+      }
+    } catch (error) {
+      console.error("Failed to load chat history from localStorage", error);
+      startNewChat();
+    }
+    setIsInitialLoad(false);
+  }, []);
+
+  const startNewChat = useCallback(() => {
+    setSessions(prev => {
+      const newSession: ChatSession = {
+        id: `chat-${Date.now()}`,
+        title: `New Chat`,
+        messages: [],
+        createdAt: Date.now(),
+      };
+      const newSessions = [newSession, ...prev];
+      setActiveChatId(newSession.id);
+      return newSessions;
+    });
+  }, []);
+
+  // Save sessions to localStorage
+  useEffect(() => {
+    if (!isInitialLoad) {
+      try {
+        localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessions));
+      } catch (error) {
+        console.error("Failed to save chat history to localStorage", error);
+      }
+    }
+  }, [sessions, isInitialLoad]);
+
+  if (isInitialLoad) {
+    return <div className="flex h-screen w-full items-center justify-center"><Skeleton className="h-16 w-16 rounded-full" /></div>
+  }
+
+  return (
+    <SidebarProvider>
+      <AiChat 
+        activeChatId={activeChatId}
+        setActiveChatId={setActiveChatId}
+        sessions={sessions}
+        setSessions={setSessions}
+      />
+    </SidebarProvider>
+  )
 }
