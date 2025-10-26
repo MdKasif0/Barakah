@@ -1,3 +1,4 @@
+
 'use client';
 
 // Type definitions for chat messages, aligned with OpenRouter's API
@@ -28,7 +29,7 @@ export interface OpenRouterChatOutput {
 // The main client-side helper function to call the OpenRouter API
 export async function openRouterChat(input: OpenRouterChatInput): Promise<OpenRouterChatOutput> {
   const apiKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
-  const model = 'google/gemini-2.0-flash-exp:free';
+  const model = 'google/gemini-flash-1.5';
   const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
   if (!apiKey) {
