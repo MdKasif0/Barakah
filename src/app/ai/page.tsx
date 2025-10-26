@@ -12,7 +12,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarMenuSkeleton
+  SidebarMenuSkeleton,
+  useSidebar
 } from '@/components/ui/sidebar';
 import { 
   MessageCircle, 
@@ -52,11 +53,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { chat, ChatInput, ChatMessage } from '@/ai/flows/chat-flow';
+import { openRouterChat, OpenRouterChatInput, OpenRouterMessage } from '@/lib/openrouter';
 import Image from 'next/image';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
+
+// The types from chat-types.ts are now more aligned with OpenRouter
+type ChatMessage = OpenRouterMessage;
 
 type ChatSession = {
   id: string;
@@ -83,6 +87,8 @@ function AiChat({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+  const { isMobile } = useSidebar();
+
 
   const activeSession = sessions.find(s => s.id === activeChatId);
   const messages = activeSession?.messages || [];
@@ -120,19 +126,20 @@ function AiChat({
         setTimeout(() => reject(new Error('timeout')), CHAT_TIMEOUT)
       );
 
-      const chatInput: ChatInput = {
-          history: newMessages.slice(0, -1), // Send all but the last message as history
-          message: text
+      const chatInput: OpenRouterChatInput = {
+          history: newMessages.slice(0, -1),
+          prompt: text
       };
 
       const response = await Promise.race([
-        chat(chatInput),
+        openRouterChat(chatInput),
         timeoutPromise
       ]);
 
-      const assistantMessage: ChatMessage = { role: 'model', content: response.content };
+      const assistantMessage: ChatMessage = { role: 'assistant', content: response.content };
       setMessages([...newMessages, assistantMessage]);
-      setSuggestions(response.suggestions || []);
+      // Assuming the response might contain suggestions in the future
+      // setSuggestions(response.suggestions || []);
 
     } catch (err: any) {
         console.error(err);
@@ -229,7 +236,7 @@ function AiChat({
   
   return (
     <div className="flex h-screen bg-background">
-      <Sidebar side="left" collapsible="icon">
+      <Sidebar side="left" collapsible={isMobile ? "offcanvas" : "icon"}>
         <SidebarContent className="p-0">
           <SidebarHeader className="p-2 border-b">
               <div className="flex justify-between items-center">
@@ -290,9 +297,7 @@ function AiChat({
               </div>
           </div>
           <div className="flex items-center gap-2">
-            <SidebarTrigger className="md:hidden">
-                <PanelLeft />
-            </SidebarTrigger>
+            <SidebarTrigger className="md:hidden" />
            <DropdownMenu>
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon">
@@ -328,7 +333,7 @@ function AiChat({
                 message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
-              {message.role === 'model' && (
+              {message.role === 'assistant' && (
                 <Avatar className="h-8 w-8 self-start">
                   <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                   <AvatarFallback>AI</AvatarFallback>
@@ -345,7 +350,7 @@ function AiChat({
                 >
                   <p className="whitespace-pre-wrap">{message.content}</p>
                 </div>
-                 {message.role === 'model' && (
+                 {message.role === 'assistant' && (
                     <div className="flex gap-2 items-center text-muted-foreground">
                         <Button variant="ghost" size="icon" className="h-7 w-7"><Copy className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7"><ThumbsUp className="h-4 w-4"/></Button>

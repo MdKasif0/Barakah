@@ -5,9 +5,9 @@
 
 import { z } from 'genkit';
 
-// Schema for a single chat message
+// This schema should align with what OpenRouter and the local state expect.
 export const ChatMessageSchema = z.object({
-    role: z.enum(['user', 'model']),
+    role: z.enum(['user', 'assistant', 'system']),
     content: z.string(),
 });
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;

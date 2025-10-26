@@ -29,7 +29,7 @@ export interface OpenRouterChatOutput {
 // The main client-side helper function to call the OpenRouter API
 export async function openRouterChat(input: OpenRouterChatInput): Promise<OpenRouterChatOutput> {
   const apiKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
-  const model = 'google/gemini-flash-1.5:free';
+  const model = 'google/gemini-flash-1.5';
   const fallbackModel = 'mistralai/mistral-7b-instruct:free';
   const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
