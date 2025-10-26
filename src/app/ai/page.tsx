@@ -53,7 +53,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { chat, ChatInput, ChatMessage } from '@/ai/flows/chat-flow';
-
+import Image from 'next/image';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
@@ -144,6 +144,7 @@ function AiChat({
         }
         
         setErrorState({ message: errorMessage, retryable: true });
+        // Revert messages on error
         setMessages(messages);
     } finally {
       setIsLoading(false);
@@ -162,18 +163,20 @@ function AiChat({
   const handleRetry = () => {
       const lastUserMessage = messages.findLast(m => m.role === 'user');
       if (lastUserMessage) {
+          // Remove the failed attempt message if any was added.
+          setMessages(messages.filter(m => m.role === 'user'));
           handleSendMessage(lastUserMessage.content);
       }
   };
 
   const handleExportChat = () => {
-    if (messages.length === 0) {
+    if (!activeSession || activeSession.messages.length === 0) {
       toast({ variant: 'destructive', title: 'Cannot Export', description: 'There are no messages to export.' });
       return;
     }
-    const dataStr = JSON.stringify(messages, null, 2);
+    const dataStr = JSON.stringify(activeSession, null, 2);
     const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-    const exportFileDefaultName = `barakah-ai-chat-${activeSession?.title || 'session'}.json`;
+    const exportFileDefaultName = `barakah-ai-chat-${activeSession.title.replace(/\s/g, '_')}.json`;
 
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
@@ -240,7 +243,7 @@ function AiChat({
             {sessions.length > 0 ? (
               <SidebarMenu>
                 {sessions.map(session => (
-                   <SidebarMenuItem key={session.id} className="relative">
+                   <SidebarMenuItem key={session.id} className="group/menu-item">
                     <SidebarMenuButton
                       onClick={() => setActiveChatId(session.id)}
                       isActive={activeChatId === session.id}
@@ -252,7 +255,7 @@ function AiChat({
                      <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover/menu-item:opacity-100"
                         onClick={() => setSessionToDelete(session.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
@@ -261,8 +264,8 @@ function AiChat({
                 ))}
               </SidebarMenu>
             ) : (
-              <div className="p-2">
-                {[...Array(3)].map((_, i) => <SidebarMenuSkeleton key={i} showIcon />)}
+              <div className="p-4 text-center text-sm text-muted-foreground">
+                No chat history yet. Start a new conversation!
               </div>
             )}
            </div>
@@ -312,7 +315,7 @@ function AiChat({
 
         <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-8 container mx-auto max-w-4xl">
           {messages.length === 0 && !isLoading && (
-               <div className="text-center text-muted-foreground pt-16">
+               <div className="text-center text-muted-foreground pt-16 animate-fade-in-up">
                   <Image src="/ai-logo.png" alt="BarakahAI Logo" width={80} height={80} className="mx-auto mb-4 rounded-full" />
                   <p className="text-lg font-medium">How can I help you today?</p>
               </div>
@@ -321,7 +324,7 @@ function AiChat({
             <div
               key={index}
               className={cn(
-                'flex items-end gap-2',
+                'flex items-end gap-2 animate-fade-in-up',
                 message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
@@ -361,7 +364,7 @@ function AiChat({
             </div>
           ))}
            {isLoading && (
-              <div className="flex items-end gap-2 justify-start">
+              <div className="flex items-end gap-2 justify-start animate-fade-in-up">
                   <Avatar className="h-8 w-8">
                       <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                       <AvatarFallback>AI</AvatarFallback>
@@ -434,7 +437,7 @@ function AiChat({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => sessionToDelete && handleDeleteSession(sessionToDelete)}>
+            <AlertDialogAction onClick={() => sessionToDelete && handleDeleteSession(sessionToDelete)} className="bg-destructive hover:bg-destructive/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -497,7 +500,14 @@ export default function AiPage() {
   }, [sessions, isInitialLoad]);
 
   if (isInitialLoad) {
-    return <div className="flex h-screen w-full items-center justify-center"><Skeleton className="h-16 w-16 rounded-full" /></div>
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <Skeleton className="h-16 w-16 rounded-full" />
+                <p className="text-muted-foreground">Loading chats...</p>
+            </div>
+        </div>
+    );
   }
 
   return (
