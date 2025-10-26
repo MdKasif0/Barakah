@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { openRouterChat, type OpenRouterMessage } from '@/lib/openrouter';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const HISTORY_KEY = 'barakah-ai-chat-history';
@@ -64,17 +65,14 @@ export default function AiPage() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, isLoading]);
 
-  const handleSendMessage = async (text: string, isRetry: boolean = false) => {
+  const handleSendMessage = async (text: string) => {
     if (text.trim() === '' || isLoading) return;
     setErrorState(null);
 
     const userMessage: OpenRouterMessage = { role: 'user', content: text };
-    
-    // If retrying, we remove the last user message to avoid duplication
-    const currentMessages = isRetry ? messages.slice(0, -1) : messages;
-    const newMessages: OpenRouterMessage[] = [...currentMessages, userMessage];
+    const newMessages: OpenRouterMessage[] = [...messages, userMessage];
 
     setMessages(newMessages);
     setInput('');
@@ -89,11 +87,11 @@ export default function AiPage() {
         openRouterChat({
             systemPrompt: systemPrompt,
             history: newMessages.slice(0, -1), // Send all but the last message as history
-            prompt: text 
+            prompt: text
         }),
         timeoutPromise
       ]);
-      
+
       const assistantMessage: OpenRouterMessage = { role: 'assistant', content: responseContent };
       setMessages(prev => [...prev, assistantMessage]);
 
@@ -106,13 +104,13 @@ export default function AiPage() {
           errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
       }
       setErrorState({ message: errorMessage, retryable: true });
-      // Revert to the state before sending the new message
-      setMessages(currentMessages);
+      // Revert to the state before sending the new message by removing the user's last message
+      setMessages(prev => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
     }
   };
-  
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     handleSendMessage(input);
@@ -121,7 +119,7 @@ export default function AiPage() {
   const handleRetry = () => {
       const lastUserMessage = messages.findLast(m => m.role === 'user');
       if (lastUserMessage) {
-          handleSendMessage(lastUserMessage.content, true);
+          handleSendMessage(lastUserMessage.content);
       }
   };
 
@@ -155,8 +153,8 @@ export default function AiPage() {
       </header>
 
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6">
-        {messages.length === 0 && (
-             <div className="text-center text-muted-foreground pt-16">
+        {messages.length === 0 && !isLoading && (
+             <div className="text-center text-muted-foreground pt-16 animate-fade-in-up">
                 <Image src="/ai-logo.png" alt="BarakahAI Logo" width={80} height={80} className="mx-auto mb-4 rounded-full" />
                 <p className="text-lg font-medium">How can I help you today?</p>
             </div>
@@ -165,7 +163,7 @@ export default function AiPage() {
           <div
             key={index}
             className={cn(
-              'flex items-end gap-2',
+              'flex items-end gap-2 animate-fade-in-up',
               message.role === 'user' ? 'justify-end' : 'justify-start'
             )}
           >
@@ -193,8 +191,20 @@ export default function AiPage() {
             )}
           </div>
         ))}
+         {isLoading && (
+            <div className="flex items-end gap-2 justify-start animate-fade-in-up">
+                <Avatar className="h-8 w-8">
+                    <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                    <AvatarFallback>AI</AvatarFallback>
+                </Avatar>
+                <div className="max-w-md rounded-2xl p-3 bg-muted text-foreground rounded-bl-none space-y-2">
+                    <Skeleton className="h-4 w-48 bg-muted-foreground/20" />
+                    <Skeleton className="h-4 w-32 bg-muted-foreground/20" />
+                </div>
+            </div>
+        )}
          {errorState && (
-            <div className="flex justify-center">
+            <div className="flex justify-center animate-fade-in-up">
                 <div className="text-center text-destructive-foreground bg-destructive/80 p-3 rounded-lg">
                     <p>{errorState.message}</p>
                     {errorState.retryable && (
@@ -231,3 +241,4 @@ export default function AiPage() {
     </div>
   );
 }
+
