@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { useSettings } from "@/hooks/use-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
@@ -9,18 +10,32 @@ import { Switch } from "./ui/switch";
 import { CALCULATION_METHODS } from "@/lib/constants";
 import { Skeleton } from "./ui/skeleton";
 import { Separator } from "./ui/separator";
-import { BellRing, Volume2, Moon, Sun, Gem, WifiOff, BellDot, TestTube2, Clock } from "lucide-react";
+import { BellRing, Volume2, Moon, Sun, Gem, WifiOff, BellDot, TestTube2, Clock, Bot } from "lucide-react";
 import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
+import type { UsageLog } from "@/app/ai/page";
 
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const USAGE_HISTORY_KEY = 'barakah-ai-usage-history';
 
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded, subscribeToPush, unsubscribeFromPush } = useSettings();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
+  const [usageHistory, setUsageHistory] = useState<UsageLog[]>([]);
+
+  useEffect(() => {
+    try {
+      const storedUsage = localStorage.getItem(USAGE_HISTORY_KEY);
+      if (storedUsage) {
+        setUsageHistory(JSON.parse(storedUsage));
+      }
+    } catch (error) {
+      console.error("Failed to load usage history:", error);
+    }
+  }, []);
 
   const handleNotificationChange = (prayer: string, checked: boolean) => {
     const prayerKey = prayer.toLowerCase();
@@ -118,6 +133,14 @@ export default function SettingsPanel() {
         description: 'You should receive a notification shortly.',
     });
   };
+
+  const clearUsageHistory = () => {
+    localStorage.removeItem(USAGE_HISTORY_KEY);
+    setUsageHistory([]);
+    toast({ title: 'Usage History Cleared' });
+  };
+
+  const totalTokens = usageHistory.reduce((acc, log) => acc + log.promptTokens + log.completionTokens, 0);
 
 
   if (!isLoaded) {
@@ -313,6 +336,46 @@ export default function SettingsPanel() {
             </Button>
         </CardContent>
     </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Bot className="h-5 w-5" />
+            AI Usage History
+          </CardTitle>
+          <CardDescription>Track your token usage for the BarakahAI feature.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {usageHistory.length > 0 ? (
+            <>
+              <div className="rounded-lg border p-4 space-y-2">
+                <div className="text-sm text-muted-foreground">Total Tokens Used: <span className="font-bold text-foreground">{totalTokens.toLocaleString()}</span></div>
+                <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
+                  {usageHistory.slice().reverse().map(log => (
+                    <div key={log.timestamp} className="text-xs flex justify-between items-center bg-secondary/50 p-2 rounded-md">
+                      <div>
+                        <p className="font-mono">{new Date(log.timestamp).toLocaleString()}</p>
+                        <p className="text-muted-foreground">{log.model}</p>
+                      </div>
+                      <div className="text-right">
+                         <p>Prompt: {log.promptTokens}</p>
+                         <p>Completion: {log.completionTokens}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Button variant="outline" size="sm" onClick={clearUsageHistory}>
+                Clear History
+              </Button>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No AI usage has been recorded yet.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
        <Card>
         <CardHeader>

@@ -13,10 +13,23 @@ export interface OpenRouterChatInput {
   systemPrompt?: string;
 }
 
+export interface OpenRouterError extends Error {
+  status?: number;
+}
+
+export interface OpenRouterChatOutput {
+  content: string;
+  usage: {
+    prompt_tokens: number;
+    completion_tokens: number;
+  };
+  model: string;
+}
+
 // The main client-side helper function to call the OpenRouter API
-export async function openRouterChat(input: OpenRouterChatInput): Promise<string> {
+export async function openRouterChat(input: OpenRouterChatInput): Promise<OpenRouterChatOutput> {
   const apiKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
-  const model = 'google/gemini-2.0-flash-exp:free';
+  const model = 'google/gemini-flash-1.5:free';
   const fallbackModel = 'mistralai/mistral-7b-instruct:free';
   const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -31,7 +44,7 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
   messages.push(...input.history, { role: 'user', content: input.prompt });
 
 
-  const tryModel = async (modelToTry: string): Promise<string | null> => {
+  const tryModel = async (modelToTry: string): Promise<OpenRouterChatOutput | null> => {
     try {
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -47,16 +60,24 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
 
       if (!response.ok) {
         const errorData = await response.json();
+        // Create a custom error with the status code
+        const error: OpenRouterError = new Error(errorData.error?.message || `API request failed with status ${response.status}`);
+        error.status = response.status;
+        
         // Check for specific error types that might warrant a fallback
         if (response.status === 429 || response.status >= 500) {
            console.warn(`Model ${modelToTry} failed with status ${response.status}. Falling back...`);
            return null; // Signal to try the fallback
         }
-        throw new Error(errorData.error?.message || `API request failed with status ${response.status}`);
+        throw error;
       }
 
       const data = await response.json();
-      return data.choices[0]?.message?.content || "Sorry, I couldn't get a valid response.";
+      return {
+        content: data.choices[0]?.message?.content || "Sorry, I couldn't get a valid response.",
+        usage: data.usage || { prompt_tokens: 0, completion_tokens: 0 },
+        model: modelToTry,
+      };
 
     } catch (error) {
       console.error(`Error with model ${modelToTry}:`, error);
@@ -68,16 +89,16 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
     }
   }
 
-  let responseContent = await tryModel(model);
+  let responseData = await tryModel(model);
 
-  if (responseContent === null) {
+  if (responseData === null) {
       console.log('Primary model failed, trying fallback model...');
-      responseContent = await tryModel(fallbackModel);
+      responseData = await tryModel(fallbackModel);
   }
   
-  if (responseContent === null) {
+  if (responseData === null) {
       throw new Error("All models failed to generate a response. Please try again later.");
   }
   
-  return responseContent;
+  return responseData;
 }

@@ -4,16 +4,33 @@
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, Send, RefreshCcw } from 'lucide-react';
+import { ChevronLeft, Send, RefreshCcw, MoreVertical, Download, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { openRouterChat, type OpenRouterMessage } from '@/lib/openrouter';
+import { openRouterChat, type OpenRouterMessage, type OpenRouterError } from '@/lib/openrouter';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useToast } from '@/hooks/use-toast';
+
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const HISTORY_KEY = 'barakah-ai-chat-history';
+const USAGE_HISTORY_KEY = 'barakah-ai-usage-history';
+
+export interface UsageLog {
+  timestamp: number;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+}
+
 
 // The system prompt defines the AI's personality and rules.
 const systemPrompt = `You are BarakahAI, a respectful, humble, and knowledgeable Muslim assistant.
@@ -33,6 +50,7 @@ export default function AiPage() {
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
+  const { toast } = useToast();
 
   // Load history from localStorage on initial render
   useEffect(() => {
@@ -66,6 +84,22 @@ export default function AiPage() {
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+  
+  const logUsage = (usage: { prompt_tokens: number; completion_tokens: number }, model: string) => {
+    try {
+      const usageHistory: UsageLog[] = JSON.parse(localStorage.getItem(USAGE_HISTORY_KEY) || '[]');
+      const newLog: UsageLog = {
+        timestamp: Date.now(),
+        model: model,
+        promptTokens: usage.prompt_tokens,
+        completionTokens: usage.completion_tokens,
+      };
+      usageHistory.push(newLog);
+      localStorage.setItem(USAGE_HISTORY_KEY, JSON.stringify(usageHistory));
+    } catch (error) {
+      console.error("Failed to log AI usage:", error);
+    }
+  };
 
   const handleSendMessage = async (text: string) => {
     if (text.trim() === '' || isLoading) return;
@@ -83,7 +117,7 @@ export default function AiPage() {
         setTimeout(() => reject(new Error('timeout')), CHAT_TIMEOUT)
       );
 
-      const responseContent = await Promise.race([
+      const response = await Promise.race([
         openRouterChat({
             systemPrompt: systemPrompt,
             history: newMessages.slice(0, -1), // Send all but the last message as history
@@ -92,20 +126,27 @@ export default function AiPage() {
         timeoutPromise
       ]);
 
-      const assistantMessage: OpenRouterMessage = { role: 'assistant', content: responseContent };
+      const assistantMessage: OpenRouterMessage = { role: 'assistant', content: response.content };
       setMessages(prev => [...prev, assistantMessage]);
+      logUsage(response.usage, response.model);
 
     } catch (err: any) {
-      console.error(err);
-      let errorMessage = "Sorry, something went wrong.";
-      if (err.message === 'timeout') {
-          errorMessage = "The request timed out. Please try again.";
-      } else if (err.message.includes('API key')) {
-          errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
-      }
-      setErrorState({ message: errorMessage, retryable: true });
-      // Revert to the state before sending the new message by removing the user's last message
-      setMessages(prev => prev.slice(0, -1));
+        console.error(err);
+        let errorMessage = "Sorry, something went wrong.";
+        const customError = err as OpenRouterError;
+        if (customError.status === 429) {
+            errorMessage = "You've reached the free quota for today. Please try again tomorrow.";
+        } else if (err.message === 'timeout') {
+            errorMessage = "The request timed out. Please try again.";
+        } else if (err.message === 'Failed to fetch') {
+            errorMessage = "AI assistant not available. Please check your network connection and try again later.";
+        } else if (err.message.includes('API key')) {
+            errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
+        }
+        
+        setErrorState({ message: errorMessage, retryable: true });
+        // Revert to the state before sending the new message by removing the user's last message
+        setMessages(prev => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
     }
@@ -121,6 +162,39 @@ export default function AiPage() {
       if (lastUserMessage) {
           handleSendMessage(lastUserMessage.content);
       }
+  };
+
+  const handleExportChat = () => {
+    if (messages.length === 0) {
+      toast({ variant: 'destructive', title: 'Cannot Export', description: 'There are no messages to export.' });
+      return;
+    }
+    const dataStr = JSON.stringify(messages, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    const exportFileDefaultName = `barakah-ai-chat-${new Date().toISOString()}.json`;
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    toast({ title: 'Exported!', description: 'Your chat has been downloaded as a JSON file.' });
+  };
+  
+  const handleCopyChat = () => {
+    if (messages.length === 0) {
+      toast({ variant: 'destructive', title: 'Cannot Copy', description: 'There are no messages to copy.' });
+      return;
+    }
+    const chatText = messages
+      .map(msg => `${msg.role === 'user' ? 'You' : 'BarakahAI'}: ${msg.content}`)
+      .join('\n\n');
+      
+    navigator.clipboard.writeText(chatText).then(() => {
+      toast({ title: 'Copied!', description: 'The conversation has been copied to your clipboard.' });
+    }).catch(err => {
+      console.error('Failed to copy chat:', err);
+      toast({ variant: 'destructive', title: 'Copy Failed', description: 'Could not copy the conversation.' });
+    });
   };
 
 
@@ -150,6 +224,23 @@ export default function AiPage() {
                 </div>
             </div>
         </div>
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <MoreVertical />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleExportChat}>
+                    <Download className="mr-2 h-4 w-4" />
+                    <span>Export Chat (JSON)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleCopyChat}>
+                    <Copy className="mr-2 h-4 w-4" />
+                    <span>Copy Conversation</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6">
@@ -241,4 +332,3 @@ export default function AiPage() {
     </div>
   );
 }
-
