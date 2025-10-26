@@ -360,12 +360,6 @@ function AiChat({
                     </div>
                 )}
               </div>
-              {message.role === 'user' && (
-                <Avatar className="h-8 w-8">
-                  <AvatarImage />
-                  <AvatarFallback>You</AvatarFallback>
-                </Avatar>
-              )}
             </div>
           ))}
            {isLoading && (
@@ -526,3 +520,5 @@ export default function AiPage() {
     </SidebarProvider>
   )
 }
+
+    
