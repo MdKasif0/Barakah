@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   const { prompt, history, systemPrompt } = (await request.json()) as ChatRequestBody;
 
   const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = 'google/gemini-2.0-flash-exp:free';
+  const model = 'google/gemma-3-27b-it:free';
   const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
   if (!apiKey) {
