@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState, useRef, useEffect, FormEvent, useCallback } from 'react';
+import Link from 'next/link';
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -11,7 +13,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarMenuSkeleton,
   useSidebar
 } from '@/components/ui/sidebar';
 import { 
@@ -28,7 +29,8 @@ import {
   ThumbsDown,
   Volume2,
   Trash2,
-  FileEdit
+  FileEdit,
+  ChevronLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -280,6 +282,11 @@ function AiChat({
       <div className="flex flex-col flex-1">
         <header className="container mx-auto max-w-4xl p-4 flex items-center justify-between">
            <div className="flex items-center gap-3">
+             <Link href="/home" passHref>
+                <Button variant="ghost" size="icon">
+                    <ChevronLeft />
+                </Button>
+            </Link>
               <Avatar>
                   <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                   <AvatarFallback>AI</AvatarFallback>
