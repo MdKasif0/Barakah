@@ -23,7 +23,7 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
     throw new Error('OpenRouter API key is not configured.');
   }
 
-  const messages = [...input.history, { role: 'user', content: input.prompt }];
+  const messages = [...input.history, { role: 'user' as const, content: input.prompt }];
 
   const tryModel = async (modelToTry: string): Promise<string | null> => {
     try {
@@ -71,3 +71,7 @@ export async function openRouterChat(input: OpenRouterChatInput): Promise<string
   
   if (responseContent === null) {
       throw new Error("All models failed to generate a response. Please try again later.");
+  }
+  
+  return responseContent;
+}
