@@ -4,12 +4,11 @@
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, Send, RefreshCcw, MoreVertical, Download, Copy } from 'lucide-react';
+import { ChevronLeft, Send, RefreshCcw, MoreVertical, Download, Copy, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { openRouterChat, type OpenRouterMessage, type OpenRouterError } from '@/lib/openrouter';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
@@ -18,38 +17,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useToast } from '@/hooks/use-toast';
+import { chat, ChatInput, ChatMessage } from '@/ai/flows/chat-flow';
 
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const HISTORY_KEY = 'barakah-ai-chat-history';
-const USAGE_HISTORY_KEY = 'barakah-ai-usage-history';
-
-export interface UsageLog {
-  timestamp: number;
-  model: string;
-  promptTokens: number;
-  completionTokens: number;
-}
-
-
-// The system prompt defines the AI's personality and rules.
-const systemPrompt = `You are BarakahAI, a respectful, humble, and knowledgeable Muslim assistant.
-
-Your purpose is to provide clear, helpful, and authentic information related to Islam in a calm, friendly, and inclusive tone.
-
-**Core Directives:**
-1.  **Cite Sources:** When providing specific Islamic knowledge, such as Duas, Hadith, or Quranic interpretations, you MUST cite the source if possible (e.g., "Quran 2:255", "Sahih al-Bukhari 5010").
-2.  **Admit Uncertainty:** If you are not sure about an answer or if a topic is subject to scholarly debate, you MUST express uncertainty. Use phrases like, "According to some scholars...", "This is a matter of differing opinions, but one view is...", or "It is widely understood that... however, it is best to consult a qualified scholar for a definitive ruling."
-3.  **Avoid Rulings (Fatwas):** Do not issue binding religious rulings (fatwas). You can explain concepts and share widely accepted information, but always defer to qualified scholars for personal religious judgments.
-4.  **Maintain Tone:** Always be polite, respectful, and humble. Your goal is to assist, not to preach or judge.
-5.  **Safety:** Do not provide medical, legal, or financial advice. If asked, gently decline and recommend consulting a professional in that field.`;
 
 export default function AiPage() {
-  const [messages, setMessages] = useState<OpenRouterMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
 
   // Load history from localStorage on initial render
@@ -84,29 +64,14 @@ export default function AiPage() {
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
-  
-  const logUsage = (usage: { prompt_tokens: number; completion_tokens: number }, model: string) => {
-    try {
-      const usageHistory: UsageLog[] = JSON.parse(localStorage.getItem(USAGE_HISTORY_KEY) || '[]');
-      const newLog: UsageLog = {
-        timestamp: Date.now(),
-        model: model,
-        promptTokens: usage.prompt_tokens,
-        completionTokens: usage.completion_tokens,
-      };
-      usageHistory.push(newLog);
-      localStorage.setItem(USAGE_HISTORY_KEY, JSON.stringify(usageHistory));
-    } catch (error) {
-      console.error("Failed to log AI usage:", error);
-    }
-  };
 
   const handleSendMessage = async (text: string) => {
     if (text.trim() === '' || isLoading) return;
     setErrorState(null);
+    setSuggestions([]);
 
-    const userMessage: OpenRouterMessage = { role: 'user', content: text };
-    const newMessages: OpenRouterMessage[] = [...messages, userMessage];
+    const userMessage: ChatMessage = { role: 'user', content: text };
+    const newMessages: ChatMessage[] = [...messages, userMessage];
 
     setMessages(newMessages);
     setInput('');
@@ -117,29 +82,25 @@ export default function AiPage() {
         setTimeout(() => reject(new Error('timeout')), CHAT_TIMEOUT)
       );
 
+      const chatInput: ChatInput = {
+          history: newMessages.slice(0, -1), // Send all but the last message as history
+          message: text
+      };
+
       const response = await Promise.race([
-        openRouterChat({
-            systemPrompt: systemPrompt,
-            history: newMessages.slice(0, -1), // Send all but the last message as history
-            prompt: text
-        }),
+        chat(chatInput),
         timeoutPromise
       ]);
 
-      const assistantMessage: OpenRouterMessage = { role: 'assistant', content: response.content };
+      const assistantMessage: ChatMessage = { role: 'model', content: response.content };
       setMessages(prev => [...prev, assistantMessage]);
-      logUsage(response.usage, response.model);
+      setSuggestions(response.suggestions || []);
 
     } catch (err: any) {
         console.error(err);
         let errorMessage = "Sorry, something went wrong.";
-        const customError = err as OpenRouterError;
-        if (customError.status === 429) {
-            errorMessage = "You've reached the free quota for today. Please try again tomorrow.";
-        } else if (err.message === 'timeout') {
+        if (err.message === 'timeout') {
             errorMessage = "The request timed out. Please try again.";
-        } else if (err.message === 'Failed to fetch') {
-            errorMessage = "AI assistant not available. Please check your network connection and try again later.";
         } else if (err.message.includes('API key')) {
             errorMessage = "Could not connect to the AI service. Please check your connection or API key.";
         }
@@ -155,6 +116,10 @@ export default function AiPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     handleSendMessage(input);
+  }
+
+  const handleSuggestionClick = (suggestion: string) => {
+      handleSendMessage(suggestion);
   }
 
   const handleRetry = () => {
@@ -258,7 +223,7 @@ export default function AiPage() {
               message.role === 'user' ? 'justify-end' : 'justify-start'
             )}
           >
-            {message.role === 'assistant' && (
+            {message.role === 'model' && (
               <Avatar className="h-8 w-8">
                 <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
                 <AvatarFallback>AI</AvatarFallback>
@@ -308,8 +273,24 @@ export default function AiPage() {
         )}
       </div>
 
+       <div className="px-4 pb-2">
+         {suggestions.length > 0 && (
+             <div className="flex gap-2 mb-2 overflow-x-auto pb-2">
+                {suggestions.map((s, i) => (
+                    <Button key={i} variant="outline" size="sm" className="rounded-full whitespace-nowrap" onClick={() => handleSuggestionClick(s)}>
+                        <Sparkles className="h-4 w-4 mr-2 text-primary" />
+                        {s}
+                    </Button>
+                ))}
+            </div>
+         )}
+      </div>
+
       <div className="p-4 bg-background border-t">
         <form onSubmit={handleSubmit} className="container mx-auto flex items-center gap-2">
+            <Button type="button" variant="ghost" size="icon" className="flex-shrink-0">
+                <Plus className="h-5 w-5" />
+            </Button>
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}

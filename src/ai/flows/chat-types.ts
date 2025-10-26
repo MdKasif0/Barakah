@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Types and schemas for the BarakahAI chat feature.
  */
