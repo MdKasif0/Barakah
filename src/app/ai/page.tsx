@@ -468,7 +468,7 @@ function AiChat({
                     <div className="rounded-2xl p-4 text-sm md:text-base bg-transparent text-foreground border space-y-4">
                        <h3 className="text-lg font-bold">{message.content.title}</h3>
                        <p className="whitespace-pre-wrap">{message.content.summary}</p>
-                        {message.content.details && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
+                        {message.content.details && message.content.status !== 'off_topic' && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
                         {message.content.dua && (
                             <blockquote className="border-l-4 border-primary pl-4 italic">
                                 {message.content.dua}
