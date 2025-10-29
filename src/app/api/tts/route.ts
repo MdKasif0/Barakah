@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model: 'playai-tts',
         input: text,
-        voice: 'Eleanor-PlayAI', // Use a valid voice for the playai-tts model
+        voice: 'Mitch-PlayAI', // Use a valid male voice for the playai-tts model
         response_format: 'mp3',
       }),
     });
