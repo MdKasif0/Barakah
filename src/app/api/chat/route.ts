@@ -41,7 +41,7 @@ Rules:
 
 async function fetchGroqResponse(prompt: string, history: GroqMessage[]) {
     const apiKey = process.env.GROQ_API_KEY;
-    const model = 'gemma-7b-it'; // Updated model as gpt-oss-120b does not exist
+    const model = 'gemma-7b-it'; // Using a valid Groq model
     const apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
 
     if (!apiKey) {
