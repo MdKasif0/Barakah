@@ -30,7 +30,9 @@ import {
   Volume2,
   Trash2,
   FileEdit,
-  ChevronLeft
+  ChevronLeft,
+  BookOpen,
+  Link as LinkIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,13 +57,26 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
 
+// Matches the JSON structure from the system prompt
+type StructuredResponse = {
+  status: 'ok' | 'off_topic' | 'uncertain';
+  title: string;
+  summary: string;
+  details: string;
+  dua: string;
+  references: { type: string; text: string; url?: string }[];
+  disclaimer: string;
+  meta: { confidence: number; source_hint: string };
+};
+
 type ChatMessage = {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
+  role: 'user' | 'assistant';
+  content: string | StructuredResponse; // User content is string, assistant is structured
 };
 
 type ChatSession = {
@@ -117,6 +132,15 @@ function AiChat({
     setSuggestions([]);
 
     const userMessage: ChatMessage = { role: 'user', content: text };
+    
+    // Filter history to only include string content for the API call
+    const apiHistory = messages
+        .map(msg => ({
+            role: msg.role,
+            content: typeof msg.content === 'string' ? msg.content : msg.content.summary // Fallback for structured content
+        }))
+        .filter(msg => typeof msg.content === 'string');
+
     const newMessages: ChatMessage[] = [...messages, userMessage];
 
     setMessages(newMessages);
@@ -131,7 +155,7 @@ function AiChat({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            history: newMessages.slice(0, -1),
+            history: apiHistory,
             prompt: text
         }),
         signal: controller.signal,
@@ -144,12 +168,11 @@ function AiChat({
         throw new Error(errorData.error || 'The AI service failed to respond.');
       }
       
-      const { content } = await response.json();
+      const structuredContent: StructuredResponse = await response.json();
 
-      const assistantMessage: ChatMessage = { role: 'assistant', content: content };
+      const assistantMessage: ChatMessage = { role: 'assistant', content: structuredContent };
       setMessages([...newMessages, assistantMessage]);
-      // Assuming the response might contain suggestions in the future
-      // setSuggestions(response.suggestions || []);
+      // setSuggestions(structuredContent.suggestions || []);
 
     } catch (err: any) {
         console.error(err);
@@ -179,9 +202,9 @@ function AiChat({
 
   const handleRetry = () => {
       const lastUserMessage = messages.findLast(m => m.role === 'user');
-      if (lastUserMessage) {
+      if (lastUserMessage && typeof lastUserMessage.content === 'string') {
           // Remove the failed attempt message if any was added.
-          setMessages(messages.filter(m => m.role === 'user'));
+          setMessages(messages.slice(0,-1));
           handleSendMessage(lastUserMessage.content);
       }
   };
@@ -208,7 +231,14 @@ function AiChat({
       return;
     }
     const chatText = messages
-      .map(msg => `${msg.role === 'user' ? 'You' : 'BarakahAI'}: ${msg.content}`)
+      .map(msg => {
+          if(msg.role === 'user') {
+              return `You: ${msg.content}`
+          } else if (typeof msg.content === 'object') {
+              return `BarakahAI: ${msg.content.title}\n${msg.content.summary}`;
+          }
+          return '';
+      })
       .join('\n\n');
       
     navigator.clipboard.writeText(chatText).then(() => {
@@ -312,7 +342,6 @@ function AiChat({
               </div>
           </div>
           <div className="flex items-center gap-2">
-            <SidebarTrigger className="md:hidden" />
            <DropdownMenu>
               <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon">
@@ -330,6 +359,7 @@ function AiChat({
                   </DropdownMenuItem>
               </DropdownMenuContent>
           </DropdownMenu>
+           <SidebarTrigger className="md:hidden" />
           </div>
         </header>
 
@@ -355,16 +385,42 @@ function AiChat({
                 </Avatar>
               )}
               <div className="max-w-xl space-y-2">
-                <div
-                  className={cn(
-                    'rounded-2xl p-3 text-sm md:text-base',
-                    message.role === 'user'
-                      ? 'bg-muted text-foreground rounded-br-none'
-                      : 'bg-transparent text-foreground'
-                  )}
-                >
-                  <p className="whitespace-pre-wrap">{message.content}</p>
-                </div>
+                {typeof message.content === 'string' ? (
+                  <div className="rounded-2xl p-3 text-sm md:text-base bg-muted text-foreground rounded-br-none">
+                     <p className="whitespace-pre-wrap">{message.content}</p>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl p-4 text-sm md:text-base bg-transparent text-foreground border space-y-4">
+                     <h3 className="text-lg font-bold">{message.content.title}</h3>
+                     <p className="whitespace-pre-wrap">{message.content.summary}</p>
+                      {message.content.details && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
+                      {message.content.dua && (
+                          <blockquote className="border-l-4 border-primary pl-4 italic">
+                              {message.content.dua}
+                          </blockquote>
+                      )}
+                      {message.content.references && message.content.references.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                              {message.content.references.map((ref, i) => (
+                                  <Badge key={i} variant="secondary">
+                                      {ref.url ? (
+                                          <a href={ref.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
+                                              {ref.type === 'quran' || ref.type === 'hadith' ? <BookOpen className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
+                                              {ref.text}
+                                          </a>
+                                      ) : (
+                                          <span className="flex items-center gap-1">
+                                            {ref.type === 'quran' || ref.type === 'hadith' ? <BookOpen className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
+                                            {ref.text}
+                                          </span>
+                                      )}
+                                  </Badge>
+                              ))}
+                          </div>
+                      )}
+                      <p className="text-xs text-muted-foreground pt-2 border-t mt-4">{message.content.disclaimer}</p>
+                  </div>
+                )}
                  {message.role === 'assistant' && (
                     <div className="flex gap-2 items-center text-muted-foreground">
                         <Button variant="ghost" size="icon" className="h-7 w-7"><Copy className="h-4 w-4"/></Button>
@@ -496,7 +552,7 @@ export default function AiPage() {
         messages: [],
         createdAt: Date.now(),
       };
-      const newSessions = [newSession, ...prev];
+      const newSessions = [newSession, ...prev.filter(s => s.messages.length > 0)]; // Don't keep empty new chats
       setActiveChatId(newSession.id);
       return newSessions;
     });
@@ -506,7 +562,8 @@ export default function AiPage() {
   useEffect(() => {
     if (!isInitialLoad) {
       try {
-        localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessions));
+        const sessionsToSave = sessions.filter(s => s.messages.length > 0);
+        localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessionsToSave));
       } catch (error) {
         console.error("Failed to save chat history to localStorage", error);
       }
