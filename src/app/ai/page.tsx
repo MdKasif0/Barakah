@@ -88,6 +88,102 @@ type ChatSession = {
   createdAt: number;
 }
 
+
+// DuaBlock Component for handling specific dua TTS
+function DuaBlock({
+  duaText,
+  messageId,
+  speakingMessageId,
+  setSpeakingMessageId,
+  isSpeakingLoading,
+  setIsSpeakingLoading,
+  audioRef
+}: {
+  duaText: string;
+  messageId: string;
+  speakingMessageId: string | null;
+  setSpeakingMessageId: (id: string | null) => void;
+  isSpeakingLoading: boolean;
+  setIsSpeakingLoading: (loading: boolean) => void;
+  audioRef: React.RefObject<HTMLAudioElement | null>;
+}) {
+  const { toast } = useToast();
+  const duaMessageId = `${messageId}-dua`;
+  const isThisSpeaking = speakingMessageId === duaMessageId;
+
+  const handleSpeakDua = async () => {
+    if (isThisSpeaking) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
+    setIsSpeakingLoading(true);
+    setSpeakingMessageId(duaMessageId);
+    try {
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: duaText }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate audio.');
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.play();
+
+      audio.onended = () => {
+        setSpeakingMessageId(null);
+        URL.revokeObjectURL(audioUrl);
+      };
+      audio.onpause = () => {
+        setSpeakingMessageId(null);
+        if (audioRef.current) URL.revokeObjectURL(audioRef.current.src);
+      };
+
+    } catch (err: any) {
+      console.error(err);
+      toast({ variant: 'destructive', title: 'Could not play audio.', description: err.message });
+      setSpeakingMessageId(null);
+    } finally {
+      setIsSpeakingLoading(false);
+    }
+  };
+
+  return (
+    <blockquote className="border-l-4 border-primary pl-4 italic relative group/dua">
+      {duaText}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute -top-1 -right-1 h-7 w-7 opacity-0 group-hover/dua:opacity-100 transition-opacity"
+        onClick={handleSpeakDua}
+        disabled={isSpeakingLoading && !isThisSpeaking}
+      >
+        {isSpeakingLoading && isThisSpeaking ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : isThisSpeaking ? (
+          <Pause className="h-4 w-4" />
+        ) : (
+          <Volume2 className="h-4 w-4" />
+        )}
+      </Button>
+    </blockquote>
+  );
+}
+
+
 function AiChat({
   activeChatId,
   setActiveChatId,
@@ -340,10 +436,6 @@ function AiChat({
             partsToSpeak.push("Details.");
             partsToSpeak.push(content.details);
         }
-        if (content.dua) {
-            partsToSpeak.push("Dua.");
-            partsToSpeak.push(content.dua);
-        }
     }
 
     const textToSpeak = partsToSpeak.join(' ');
@@ -517,9 +609,15 @@ function AiChat({
                            </div>
                         )}
                         {message.content.dua && message.content.status !== 'off_topic' && (
-                            <blockquote className="border-l-4 border-primary pl-4 italic">
-                                {message.content.dua}
-                            </blockquote>
+                          <DuaBlock
+                            duaText={message.content.dua}
+                            messageId={messageId}
+                            speakingMessageId={speakingMessageId}
+                            setSpeakingMessageId={setSpeakingMessageId}
+                            isSpeakingLoading={isSpeakingLoading}
+                            setIsSpeakingLoading={setIsSpeakingLoading}
+                            audioRef={audioRef}
+                          />
                         )}
                         {message.content.references && message.content.references.length > 0 && message.content.status !== 'off_topic' && (
                             <div className="flex flex-wrap gap-2">
