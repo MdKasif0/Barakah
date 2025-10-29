@@ -117,9 +117,13 @@ function AiChat({
   const activeSession = sessions.find(s => s.id === activeChatId);
   const messages = activeSession?.messages || [];
   
-  const setMessages = (newMessages: ChatMessage[]) => {
+  const updateActiveSession = (update: Partial<ChatSession>) => {
     if (!activeChatId) return;
-    setSessions(sessions.map(s => s.id === activeChatId ? { ...s, messages: newMessages } : s));
+    setSessions(sessions.map(s => s.id === activeChatId ? { ...s, ...update } : s));
+  };
+  
+  const setMessages = (newMessages: ChatMessage[]) => {
+    updateActiveSession({ messages: newMessages });
   };
   
   const scrollToBottom = () => {
@@ -179,7 +183,13 @@ function AiChat({
 
       const assistantMessage: ChatMessage = { role: 'assistant', content: structuredContent };
       setMessages([...newMessages, assistantMessage]);
-      // setSuggestions(structuredContent.suggestions || []);
+
+      // If this is the first AI message in a new chat, update the session title
+      if (activeSession && activeSession.messages.length === 1 && structuredContent.title) {
+        if (activeSession.title.startsWith('New Chat')) {
+          updateActiveSession({ title: structuredContent.title });
+        }
+      }
 
     } catch (err: any) {
         console.error(err);
@@ -259,7 +269,7 @@ function AiChat({
   const startNewChat = () => {
     const newSession: ChatSession = {
       id: `chat-${Date.now()}`,
-      title: `New Chat ${sessions.length + 1}`,
+      title: `New Chat`,
       messages: [],
       createdAt: Date.now(),
     };
@@ -320,18 +330,23 @@ function AiChat({
     }
 
     const content = message.content as StructuredResponse;
-    const partsToSpeak = [content.title, content.summary];
-
+    const partsToSpeak = [];
+    if (content.summary) {
+        partsToSpeak.push("Summary.");
+        partsToSpeak.push(content.summary);
+    }
     if (content.status !== 'off_topic') {
         if (content.details) {
+            partsToSpeak.push("Details.");
             partsToSpeak.push(content.details);
         }
         if (content.dua) {
+            partsToSpeak.push("Dua.");
             partsToSpeak.push(content.dua);
         }
     }
 
-    const textToSpeak = partsToSpeak.join('. ');
+    const textToSpeak = partsToSpeak.join(' ');
 
     setIsSpeakingLoading(true);
     setSpeakingMessageId(messageId);
@@ -491,9 +506,16 @@ function AiChat({
                     </div>
                   ) : (
                     <div className="rounded-2xl p-4 text-sm md:text-base bg-transparent text-foreground border space-y-4">
-                       <h3 className="text-lg font-bold">{message.content.title}</h3>
-                       <p className="whitespace-pre-wrap">{message.content.summary}</p>
-                        {message.content.details && message.content.status !== 'off_topic' && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
+                       <div className="space-y-2">
+                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Summary</h4>
+                            <p className="whitespace-pre-wrap">{message.content.summary}</p>
+                       </div>
+                        {message.content.details && message.content.status !== 'off_topic' && (
+                           <div className="space-y-2 border-t pt-4">
+                                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Details</h4>
+                                <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>
+                           </div>
+                        )}
                         {message.content.dua && message.content.status !== 'off_topic' && (
                             <blockquote className="border-l-4 border-primary pl-4 italic">
                                 {message.content.dua}
@@ -526,7 +548,7 @@ function AiChat({
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCopy(message.content as StructuredResponse)}><Copy className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'like' && "text-primary")} onClick={() => handleFeedback(messageId, 'like')}><ThumbsUp className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'dislike' && "text-destructive")} onClick={() => handleFeedback(messageId, 'dislike')}><ThumbsDown className="h-4 w-4"/></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleSpeak(message, messageId)} disabled={isSpeakingLoading && speakingMessageId === messageId}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleSpeak(message, messageId)} disabled={isSpeakingLoading && speakingMessageId !== messageId}>
                            {isSpeakingLoading && speakingMessageId === messageId ? <Loader2 className="h-4 w-4 animate-spin" /> : speakingMessageId === messageId ? <Pause className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                         </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleRegenerate}><RefreshCcw className="h-4 w-4"/></Button>
@@ -655,7 +677,14 @@ export default function AiPage() {
         messages: [],
         createdAt: Date.now(),
       };
-      const newSessions = [newSession, ...prev.filter(s => s.messages.length > 0)]; // Don't keep empty new chats
+      // Prevent adding a new "New Chat" if one already exists and is empty
+      const firstSession = prev[0];
+      if (firstSession && firstSession.title === 'New Chat' && firstSession.messages.length === 0) {
+        setActiveChatId(firstSession.id);
+        return prev;
+      }
+      
+      const newSessions = [newSession, ...prev];
       setActiveChatId(newSession.id);
       return newSessions;
     });
@@ -665,7 +694,7 @@ export default function AiPage() {
   useEffect(() => {
     if (!isInitialLoad) {
       try {
-        const sessionsToSave = sessions.filter(s => s.messages.length > 0);
+        const sessionsToSave = sessions.filter(s => s.messages.length > 0 || s.title !== "New Chat");
         localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessionsToSave));
       } catch (error) {
         console.error("Failed to save chat history to localStorage", error);
