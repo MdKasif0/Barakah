@@ -32,7 +32,9 @@ import {
   FileEdit,
   ChevronLeft,
   BookOpen,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Pause,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -105,6 +107,11 @@ function AiChat({
   const { toast } = useToast();
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
   const { isMobile } = useSidebar();
+  
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [isSpeakingLoading, setIsSpeakingLoading] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [feedback, setFeedback] = useState<Record<string, 'like' | 'dislike'>>({});
 
 
   const activeSession = sessions.find(s => s.id === activeChatId);
@@ -274,6 +281,72 @@ function AiChat({
     setSessionToDelete(null);
   };
   
+  const handleCopy = (content: StructuredResponse) => {
+    const textToCopy = `${content.title}\n\n${content.summary}\n\n${content.details}\n\n${content.dua || ''}`.trim();
+    navigator.clipboard.writeText(textToCopy);
+    toast({ title: 'Copied to clipboard' });
+  };
+
+  const handleFeedback = (messageId: string, type: 'like' | 'dislike') => {
+    setFeedback(prev => ({
+      ...prev,
+      [messageId]: prev[messageId] === type ? undefined : type,
+    }));
+  };
+  
+  const handleRegenerate = () => {
+    const lastUserMessage = messages.findLast(msg => msg.role === 'user');
+    if (!lastUserMessage || typeof lastUserMessage.content !== 'string') return;
+
+    // Remove the last AI response if it exists
+    const newMessages = messages.slice(0, messages.length - 1);
+    setMessages(newMessages);
+
+    // Resend the last user message
+    handleSendMessage(lastUserMessage.content);
+  };
+
+  const handleSpeak = async (message: ChatMessage, messageId: string) => {
+    if (speakingMessageId === messageId) {
+        audioRef.current?.pause();
+        setSpeakingMessageId(null);
+        return;
+    }
+    
+    if (audioRef.current) audioRef.current.pause();
+
+    const content = message.content as StructuredResponse;
+    const textToSpeak = `${content.title}. ${content.summary}. ${content.details}. ${content.dua || ''}`;
+
+    setIsSpeakingLoading(true);
+    setSpeakingMessageId(messageId);
+    try {
+        const response = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: textToSpeak }),
+        });
+        if (!response.ok) throw new Error('Failed to generate audio.');
+        
+        const { audioUrl } = await response.json();
+        
+        const audio = new Audio(audioUrl);
+        audioRef.current = audio;
+        audio.play();
+
+        audio.onended = () => setSpeakingMessageId(null);
+        audio.onpause = () => setSpeakingMessageId(null);
+
+    } catch (err) {
+        console.error(err);
+        toast({ variant: 'destructive', title: 'Could not play audio.' });
+        setSpeakingMessageId(null);
+    } finally {
+        setIsSpeakingLoading(false);
+    }
+  };
+
+
   return (
     <div className="flex h-screen bg-background">
       <Sidebar side="left" collapsible={isMobile ? "offcanvas" : "icon"}>
@@ -370,69 +443,74 @@ function AiChat({
                   <p className="text-lg font-medium">How can I help you today?</p>
               </div>
           )}
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={cn(
-                'flex items-end gap-2 animate-fade-in-up',
-                message.role === 'user' ? 'justify-end' : 'justify-start'
-              )}
-            >
-              {message.role === 'assistant' && (
-                <Avatar className="h-8 w-8 self-start">
-                  <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
-                  <AvatarFallback>AI</AvatarFallback>
-                </Avatar>
-              )}
-              <div className="max-w-xl space-y-2">
-                {typeof message.content === 'string' ? (
-                  <div className="rounded-2xl p-3 text-sm md:text-base bg-muted text-foreground rounded-br-none">
-                     <p className="whitespace-pre-wrap">{message.content}</p>
-                  </div>
-                ) : (
-                  <div className="rounded-2xl p-4 text-sm md:text-base bg-transparent text-foreground border space-y-4">
-                     <h3 className="text-lg font-bold">{message.content.title}</h3>
-                     <p className="whitespace-pre-wrap">{message.content.summary}</p>
-                      {message.content.details && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
-                      {message.content.dua && (
-                          <blockquote className="border-l-4 border-primary pl-4 italic">
-                              {message.content.dua}
-                          </blockquote>
-                      )}
-                      {message.content.references && message.content.references.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                              {message.content.references.map((ref, i) => (
-                                  <Badge key={i} variant="secondary">
-                                      {ref.url ? (
-                                          <a href={ref.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
+          {messages.map((message, index) => {
+            const messageId = `${activeChatId}-${index}`;
+            return (
+              <div
+                key={messageId}
+                className={cn(
+                  'flex items-end gap-2 animate-fade-in-up',
+                  message.role === 'user' ? 'justify-end' : 'justify-start'
+                )}
+              >
+                {message.role === 'assistant' && (
+                  <Avatar className="h-8 w-8 self-start">
+                    <AvatarImage src="/ai-logo.png" alt="BarakahAI" />
+                    <AvatarFallback>AI</AvatarFallback>
+                  </Avatar>
+                )}
+                <div className="max-w-xl space-y-2">
+                  {typeof message.content === 'string' ? (
+                    <div className="rounded-2xl p-3 text-sm md:text-base bg-primary text-primary-foreground rounded-br-none">
+                       <p className="whitespace-pre-wrap">{message.content}</p>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl p-4 text-sm md:text-base bg-transparent text-foreground border space-y-4">
+                       <h3 className="text-lg font-bold">{message.content.title}</h3>
+                       <p className="whitespace-pre-wrap">{message.content.summary}</p>
+                        {message.content.details && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
+                        {message.content.dua && (
+                            <blockquote className="border-l-4 border-primary pl-4 italic">
+                                {message.content.dua}
+                            </blockquote>
+                        )}
+                        {message.content.references && message.content.references.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                                {message.content.references.map((ref, i) => (
+                                    <Badge key={i} variant="secondary">
+                                        {ref.url ? (
+                                            <a href={ref.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
+                                                {ref.type === 'quran' || ref.type === 'hadith' ? <BookOpen className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
+                                                {ref.text}
+                                            </a>
+                                        ) : (
+                                            <span className="flex items-center gap-1">
                                               {ref.type === 'quran' || ref.type === 'hadith' ? <BookOpen className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
                                               {ref.text}
-                                          </a>
-                                      ) : (
-                                          <span className="flex items-center gap-1">
-                                            {ref.type === 'quran' || ref.type === 'hadith' ? <BookOpen className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
-                                            {ref.text}
-                                          </span>
-                                      )}
-                                  </Badge>
-                              ))}
-                          </div>
-                      )}
-                      <p className="text-xs text-muted-foreground pt-2 border-t mt-4">{message.content.disclaimer}</p>
-                  </div>
-                )}
-                 {message.role === 'assistant' && (
-                    <div className="flex gap-2 items-center text-muted-foreground">
-                        <Button variant="ghost" size="icon" className="h-7 w-7"><Copy className="h-4 w-4"/></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7"><ThumbsUp className="h-4 w-4"/></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7"><ThumbsDown className="h-4 w-4"/></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7"><Volume2 className="h-4 w-4"/></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7"><RefreshCcw className="h-4 w-4"/></Button>
+                                            </span>
+                                        )}
+                                    </Badge>
+                                ))}
+                            </div>
+                        )}
+                        <p className="text-xs text-muted-foreground pt-2 border-t mt-4">{message.content.disclaimer}</p>
                     </div>
-                )}
+                  )}
+                   {message.role === 'assistant' && typeof message.content === 'object' && (
+                    <div className="flex gap-1 items-center text-muted-foreground">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCopy(message.content as StructuredResponse)}><Copy className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'like' && "text-primary")} onClick={() => handleFeedback(messageId, 'like')}><ThumbsUp className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'dislike' && "text-destructive")} onClick={() => handleFeedback(messageId, 'dislike')}><ThumbsDown className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleSpeak(message, messageId)} disabled={isSpeakingLoading && speakingMessageId === messageId}>
+                           {isSpeakingLoading && speakingMessageId === messageId ? <Loader2 className="h-4 w-4 animate-spin" /> : speakingMessageId === messageId ? <Pause className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleRegenerate}><RefreshCcw className="h-4 w-4"/></Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
            {isLoading && (
               <div className="flex items-end gap-2 justify-start animate-fade-in-up">
                   <Avatar className="h-8 w-8">
