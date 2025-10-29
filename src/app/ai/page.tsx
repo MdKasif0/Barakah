@@ -308,15 +308,19 @@ function AiChat({
 
   const handleSpeak = async (message: ChatMessage, messageId: string) => {
     if (speakingMessageId === messageId) {
-        audioRef.current?.pause();
+        if (audioRef.current) {
+            audioRef.current.pause();
+        }
         setSpeakingMessageId(null);
         return;
     }
     
-    if (audioRef.current) audioRef.current.pause();
+    if (audioRef.current) {
+        audioRef.current.pause();
+    }
 
     const content = message.content as StructuredResponse;
-    const textToSpeak = `${content.title}. ${content.summary}. ${content.details}. ${content.dua || ''}`;
+    const textToSpeak = `${content.title}. ${content.summary}. ${content.details || ''}. ${content.dua || ''}`;
 
     setIsSpeakingLoading(true);
     setSpeakingMessageId(messageId);
@@ -326,20 +330,30 @@ function AiChat({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: textToSpeak }),
         });
-        if (!response.ok) throw new Error('Failed to generate audio.');
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to generate audio.');
+        }
         
-        const { audioUrl } = await response.json();
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
         
         const audio = new Audio(audioUrl);
         audioRef.current = audio;
         audio.play();
 
-        audio.onended = () => setSpeakingMessageId(null);
-        audio.onpause = () => setSpeakingMessageId(null);
+        audio.onended = () => {
+            setSpeakingMessageId(null);
+            URL.revokeObjectURL(audioUrl);
+        };
+        audio.onpause = () => {
+            setSpeakingMessageId(null);
+            if(audioRef.current) URL.revokeObjectURL(audioRef.current.src);
+        };
 
-    } catch (err) {
+    } catch (err: any) {
         console.error(err);
-        toast({ variant: 'destructive', title: 'Could not play audio.' });
+        toast({ variant: 'destructive', title: 'Could not play audio.', description: err.message });
         setSpeakingMessageId(null);
     } finally {
         setIsSpeakingLoading(false);

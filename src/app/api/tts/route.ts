@@ -1,18 +1,48 @@
 
-import { textToSpeech } from '@/ai/flows/tts-flow';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
-  try {
-    const { text } = await request.json();
+  const { text } = await request.json();
 
-    if (!text) {
-      return NextResponse.json({ error: 'Text is required.' }, { status: 400 });
+  if (!text) {
+    return NextResponse.json({ error: 'Text is required.' }, { status: 400 });
+  }
+
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: 'Server configuration error: GROQ_API_KEY is missing.' }, { status: 500 });
+  }
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'tts-1',
+        input: text,
+        voice: 'alloy',
+        response_format: 'mp3',
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Groq TTS API Error:", errorData);
+      throw new Error(errorData.error?.message || 'Failed to generate audio from Groq.');
     }
 
-    const response = await textToSpeech({ text });
-
-    return NextResponse.json({ audioUrl: response.audioUrl });
+    const audioBlob = await response.blob();
+    
+    // Stream the audio content back to the client
+    return new NextResponse(audioBlob, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/mpeg',
+      },
+    });
 
   } catch (error) {
     console.error("TTS API Error:", error);
