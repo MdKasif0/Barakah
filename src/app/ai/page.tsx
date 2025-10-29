@@ -282,7 +282,7 @@ function AiChat({
   };
   
   const handleCopy = (content: StructuredResponse) => {
-    const textToCopy = `${content.title}\n\n${content.summary}\n\n${content.details}\n\n${content.dua || ''}`.trim();
+    const textToCopy = `${content.title}\n\n${content.summary}\n\n${content.details || ''}\n\n${content.dua || ''}`.trim();
     navigator.clipboard.writeText(textToCopy);
     toast({ title: 'Copied to clipboard' });
   };
@@ -320,7 +320,7 @@ function AiChat({
     }
 
     const content = message.content as StructuredResponse;
-    const textToSpeak = `${content.title}. ${content.summary}. ${content.details || ''}. ${content.dua || ''}`;
+    const textToSpeak = `${content.title}. ${content.summary}. ${content.status !== 'off_topic' ? (content.details || '') : ''}. ${content.dua || ''}`;
 
     setIsSpeakingLoading(true);
     setSpeakingMessageId(messageId);
@@ -463,7 +463,7 @@ function AiChat({
               <div
                 key={messageId}
                 className={cn(
-                  'flex items-end gap-2 animate-fade-in-up',
+                  'flex gap-2 animate-fade-in-up',
                   message.role === 'user' ? 'justify-end' : 'justify-start'
                 )}
               >
@@ -473,7 +473,7 @@ function AiChat({
                     <AvatarFallback>AI</AvatarFallback>
                   </Avatar>
                 )}
-                <div className="max-w-xl space-y-2">
+                <div className={cn("max-w-xl space-y-2", message.role === 'user' && 'flex items-end flex-col')}>
                   {typeof message.content === 'string' ? (
                     <div className="rounded-2xl p-3 text-sm md:text-base bg-primary text-primary-foreground rounded-br-none">
                        <p className="whitespace-pre-wrap">{message.content}</p>
@@ -483,12 +483,12 @@ function AiChat({
                        <h3 className="text-lg font-bold">{message.content.title}</h3>
                        <p className="whitespace-pre-wrap">{message.content.summary}</p>
                         {message.content.details && message.content.status !== 'off_topic' && <p className="text-muted-foreground whitespace-pre-wrap">{message.content.details}</p>}
-                        {message.content.dua && (
+                        {message.content.dua && message.content.status !== 'off_topic' && (
                             <blockquote className="border-l-4 border-primary pl-4 italic">
                                 {message.content.dua}
                             </blockquote>
                         )}
-                        {message.content.references && message.content.references.length > 0 && (
+                        {message.content.references && message.content.references.length > 0 && message.content.status !== 'off_topic' && (
                             <div className="flex flex-wrap gap-2">
                                 {message.content.references.map((ref, i) => (
                                     <Badge key={i} variant="secondary">
