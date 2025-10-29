@@ -320,7 +320,18 @@ function AiChat({
     }
 
     const content = message.content as StructuredResponse;
-    const textToSpeak = `${content.title}. ${content.summary}. ${content.status !== 'off_topic' ? (content.details || '') : ''}. ${content.dua || ''}`;
+    const partsToSpeak = [content.title, content.summary];
+
+    if (content.status !== 'off_topic') {
+        if (content.details) {
+            partsToSpeak.push(content.details);
+        }
+        if (content.dua) {
+            partsToSpeak.push(content.dua);
+        }
+    }
+
+    const textToSpeak = partsToSpeak.join('. ');
 
     setIsSpeakingLoading(true);
     setSpeakingMessageId(messageId);
