@@ -1,15 +1,15 @@
 
 import { type NextRequest, NextResponse } from 'next/server';
 
-// Type definitions for chat messages, aligned with OpenRouter's API
-interface OpenRouterMessage {
+// Type definitions for chat messages, aligned with the Groq/OpenAI API
+interface GroqMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
 }
 
 interface ChatRequestBody {
   prompt: string;
-  history: OpenRouterMessage[];
+  history: GroqMessage[];
 }
 
 const systemPrompt = `You are BarakahAI — a respectful, humble, and accurate Islamic assistant. ONLY answer questions that are directly related to Islam, Islamic practice, Qur’an, Hadith, duas, tafsir, fiqh (practice), Islamic history, Arabic translations, or spirituality. If the user's query is NOT clearly Islamic (for example: programming, general science, math puzzles, or unrelated entertainment), do NOT attempt to answer it. Instead respond with the exact JSON structure below using the 'off_topic' template.
@@ -39,65 +39,66 @@ Rules:
 6. If using retrieval/RAG, set meta.source_hint='retrieved' and list top-2 reference ids in references.`;
 
 
-export async function POST(request: NextRequest) {
-  const { prompt, history } = (await request.json()) as ChatRequestBody;
+async function fetchGroqResponse(prompt: string, history: GroqMessage[]) {
+    const apiKey = process.env.GROQ_API_KEY;
+    const model = 'gemma-7b-it'; // Updated model as gpt-oss-120b does not exist
+    const apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = 'mistralai/mistral-7b-instruct:free';
-  const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
+    if (!apiKey) {
+        throw new Error('Server configuration error: GROQ_API_KEY is missing.');
+    }
 
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'Server configuration error: API key is missing.' },
-      { status: 500 }
-    );
-  }
+    const messages: GroqMessage[] = [
+        { role: 'system', content: systemPrompt },
+        ...history,
+        { role: 'user', content: prompt }
+    ];
 
-  const messages: OpenRouterMessage[] = [
-    { role: 'system', content: systemPrompt },
-    ...history,
-    { role: 'user', content: prompt }
-  ];
-
-  try {
     const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: messages,
-        response_format: { type: "json_object" }, // Request JSON output
-      }),
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            model: model,
+            messages: messages,
+            response_format: { type: "json_object" },
+        }),
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("OpenRouter API Error:", errorData);
-      const errorMessage = errorData.error?.message || `API request failed with status ${response.status}`;
-      return NextResponse.json({ error: errorMessage }, { status: response.status });
+        const errorData = await response.json();
+        console.error("Groq API Error:", errorData);
+        const errorMessage = errorData.error?.message || `API request failed with status ${response.status}`;
+        throw new Error(errorMessage);
     }
-
+    
     const data = await response.json();
     const content = data.choices[0]?.message?.content;
-    
-    if (!content) {
-        return NextResponse.json({ error: "Sorry, I couldn't get a valid response." }, { status: 500 });
-    }
 
+    if (!content) {
+        throw new Error("Sorry, I couldn't get a valid response from the AI.");
+    }
+    
     // Attempt to parse the JSON content from the AI's response string
     try {
         const jsonResponse = JSON.parse(content);
-        return NextResponse.json(jsonResponse);
+        return jsonResponse;
     } catch (parseError) {
         console.error("Failed to parse JSON response from AI:", content);
-        return NextResponse.json({ error: "The AI returned a malformed response. Please try again." }, { status: 500 });
+        throw new Error("The AI returned a malformed response. Please try again.");
     }
+}
 
+
+export async function POST(request: NextRequest) {
+  try {
+    const { prompt, history } = (await request.json()) as ChatRequestBody;
+    const jsonResponse = await fetchGroqResponse(prompt, history);
+    return NextResponse.json(jsonResponse);
   } catch (error) {
-    console.error(`Error calling OpenRouter:`, error);
+    console.error(`Error processing chat request:`, error);
     if (error instanceof Error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
