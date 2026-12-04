@@ -46,6 +46,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { useRouter } from 'next/navigation';
+import DesktopDashboard from "@/components/home/desktop-dashboard";
 
 type Location = {
   latitude: number;
@@ -217,11 +218,9 @@ function readQuranProgress(): QuranProgress | null {
   }
 }
 
-const RecitationHighlightCard = () => {
-    const [alternatingItems, setAlternatingItems] = useState<RecitationItem[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const { playTrack } = usePlaylist();
-    const router = useRouter();
+/** Interleaves the first Quran and nasheed items; null while loading. */
+function useRecitationHighlights() {
+    const [alternatingItems, setAlternatingItems] = useState<RecitationItem[] | null>(null);
 
     useEffect(() => {
         async function fetchHighlights() {
@@ -240,14 +239,20 @@ const RecitationHighlightCard = () => {
                 setAlternatingItems(items);
             } catch (error) {
                 console.error("Failed to load recitation highlights", error);
-            } finally {
-                setIsLoading(false);
+                setAlternatingItems([]);
             }
         }
         fetchHighlights();
     }, []);
 
-    if (isLoading) {
+    return alternatingItems;
+}
+
+const RecitationHighlightCard = ({ alternatingItems }: { alternatingItems: RecitationItem[] | null }) => {
+    const { playTrack } = usePlaylist();
+    const router = useRouter();
+
+    if (!alternatingItems) {
         return (
             <div className="mt-6">
                 <Skeleton className="w-full aspect-[16/9] rounded-2xl" />
@@ -430,6 +435,7 @@ export default function PrayerDashboard() {
   const [prayerTimesDate, setPrayerTimesDate] = useState<Date | null>(null);
 
 
+  const recitationHighlights = useRecitationHighlights();
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
   const fetchPrayerTimes = useCallback(async (loc: Location, method: string) => {
@@ -629,6 +635,26 @@ export default function PrayerDashboard() {
   return (
     <div className="relative min-h-screen">
       <audio ref={adhanAudioRef} src="/adhan.mp3" preload="none"></audio>
+
+      {/* Desktop and tablet layout */}
+      <div className="hidden md:block">
+        <DesktopDashboard
+          userName={userName}
+          city={settings.location?.city ?? null}
+          currentDate={currentDate}
+          prayerTimes={prayerTimes}
+          nextPrayerInfo={nextPrayerInfo}
+          timeFormat={settings.timeFormat}
+          quranProgress={quranProgress}
+          featureIds={settings.selectedFeatures}
+          recitations={recitationHighlights}
+          onOpenLocation={() => setIsLocationModalOpen(true)}
+          onShare={handleShareApp}
+        />
+      </div>
+
+      {/* Mobile layout */}
+      <div className="md:hidden">
       {/* Header with Background Image */}
       <div className="relative h-64 w-full overflow-hidden rounded-b-3xl">
         <Image
@@ -781,7 +807,7 @@ export default function PrayerDashboard() {
         />
         
         {/* Recitation Highlight Card */}
-        <RecitationHighlightCard />
+        <RecitationHighlightCard alternatingItems={recitationHighlights} />
 
         {/* Learning Access */}
         <div className="mt-8">
@@ -892,6 +918,7 @@ export default function PrayerDashboard() {
             </div>
         </div>
 
+      </div>
       </div>
 
       {/* Location Modal */}
