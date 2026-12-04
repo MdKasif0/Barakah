@@ -1,6 +1,7 @@
 
 import Fuse from 'fuse.js';
 import type { Dua } from '@/lib/types';
+import { DUA_SEARCH_OPTIONS } from '@/lib/search-options';
 
 // Sample data for testing
 const mockDuas: Dua[] = [
@@ -46,11 +47,7 @@ license: 'public-domain',
 ];
 
 // Mock Fuse.js setup
-const fuse = new Fuse(mockDuas, {
-  keys: ['title', 'translation', 'transliteration'],
-  includeScore: true,
-  threshold: 0.3,
-});
+const fuse = new Fuse(mockDuas, DUA_SEARCH_OPTIONS);
 
 
 describe('Duas Page Logic', () => {

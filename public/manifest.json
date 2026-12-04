@@ -6,7 +6,7 @@
   "id": "/",
   "display": "standalone",
   "background_color": "#000000",
-  "theme_color": "#125C50",
+  "theme_color": "#000000",
   "orientation": "portrait",
   "lang": "en",
   "dir": "ltr",
@@ -85,8 +85,8 @@
       "description": "View daily prayer times",
       "url": "/prayer",
       "icons": [
-        { 
-          "src": "/prayer-logo.png", 
+        {
+          "src": "/icons/shortcut-prayer.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -98,8 +98,8 @@
       "description": "Read the Holy Quran",
       "url": "/quran",
       "icons": [
-        { 
-          "src": "/quran-logo.png", 
+        {
+          "src": "/icons/shortcut-quran.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -111,8 +111,8 @@
       "description": "Digital prayer beads",
       "url": "/tasbih",
       "icons": [
-        { 
-          "src": "/tasbih-logo.png", 
+        {
+          "src": "/icons/shortcut-tasbih.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -124,28 +124,12 @@
       "description": "Collection of supplications",
       "url": "/duas",
       "icons": [
-        { 
-          "src": "/duas-logo.png", 
+        {
+          "src": "/icons/shortcut-duas.png",
           "sizes": "192x192",
           "type": "image/png"
         }
       ]
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/mobile-1.png",
-      "sizes": "1284x2778",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Home Screen"
-    },
-    {
-      "src": "/screenshots/desktop-1.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Desktop Home Screen"
     }
   ],
   "share_target": {
@@ -155,13 +139,7 @@
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url",
-      "files": [
-        {
-          "name": "files",
-          "accept": ["image/*", "text/*"]
-        }
-      ]
+      "url": "url"
     }
   }
 }

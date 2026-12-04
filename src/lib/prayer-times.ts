@@ -2,13 +2,21 @@
 
 import { add, format, parse } from 'date-fns';
 import type { PrayerTimes, PrayerName } from './types';
-import { PRAYER_NAMES } from './constants';
+import { PRAYER_NAMES, CALCULATION_METHODS, DEFAULT_CALCULATION_METHOD_ID } from './constants';
 
+/**
+ * The Aladhan API only understands numeric method ids. Any other value is
+ * silently treated as its default (ISNA), so map our setting names to ids.
+ */
+export function getAladhanMethodId(method: string): number {
+  const match = CALCULATION_METHODS.find(m => m.value === method || String(m.aladhanId) === method);
+  return match ? match.aladhanId : DEFAULT_CALCULATION_METHOD_ID;
+}
 
 export async function getPrayerTimes(date: Date, coordinates: { latitude: number; longitude: number }, method: string): Promise<PrayerTimes> {
   const formattedDate = format(date, 'dd-MM-yyyy');
-  // Construct the URL using the user's coordinates and the selected calculation method.
-  const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}&method=${method}`;
+  const methodId = getAladhanMethodId(method);
+  const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${coordinates.latitude}&longitude=${coordinates.longitude}&method=${methodId}`;
 
   try {
     const response = await fetch(url);
@@ -73,7 +81,7 @@ export function getNextPrayer(prayerTimes: PrayerTimes, fromDate: Date = new Dat
 
   // If all prayers for today are done, the next prayer is Fajr of the next day.
   const fajrTime = prayerTimes['Fajr'];
-  const fajrDateTime = add(parse(fajrTime, 'HH:mm', new Date()), { days: 1 });
+  const fajrDateTime = add(parse(fajrTime, 'HH:mm', now), { days: 1 });
   return { name: 'Fajr' as PrayerName, time: fajrDateTime };
 }
 

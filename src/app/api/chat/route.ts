@@ -39,9 +39,28 @@ Rules:
 6. If using retrieval/RAG, set meta.source_hint='retrieved' and list top-2 reference ids in references.`;
 
 
+const MODEL = 'openai/gpt-oss-120b';
+const MAX_PROMPT_CHARS = 4000;
+const MAX_HISTORY_MESSAGES = 20;
+
+/**
+ * The browser controls this payload, so only accept user/assistant turns
+ * (never a client-supplied 'system' message that could override the
+ * system prompt) and cap sizes to bound token spend.
+ */
+function sanitizeHistory(history: unknown): GroqMessage[] {
+    if (!Array.isArray(history)) return [];
+    return history
+        .filter((m): m is GroqMessage =>
+            !!m && typeof m === 'object' &&
+            (m.role === 'user' || m.role === 'assistant') &&
+            typeof m.content === 'string')
+        .slice(-MAX_HISTORY_MESSAGES)
+        .map(m => ({ role: m.role, content: m.content.slice(0, MAX_PROMPT_CHARS) }));
+}
+
 async function fetchGroqResponse(prompt: string, history: GroqMessage[]) {
     const apiKey = process.env.GROQ_API_KEY;
-    const model = 'openai/gpt-oss-120b'; // Using the model specified by the user
     const apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
 
     if (!apiKey) {
@@ -61,41 +80,71 @@ async function fetchGroqResponse(prompt: string, history: GroqMessage[]) {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-            model: model,
+            model: MODEL,
             messages: messages,
             response_format: { type: "json_object" },
         }),
     });
 
     if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
         console.error("Groq API Error:", errorData);
         const errorMessage = errorData.error?.message || `API request failed with status ${response.status}`;
         throw new Error(errorMessage);
     }
     
     const data = await response.json();
-    const content = data.choices[0]?.message?.content;
+    const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
         throw new Error("Sorry, I couldn't get a valid response from the AI.");
     }
     
-    // Attempt to parse the JSON content from the AI's response string
+    let jsonResponse;
     try {
-        const jsonResponse = JSON.parse(content);
-        return jsonResponse;
-    } catch (parseError) {
+        jsonResponse = JSON.parse(content);
+    } catch {
         console.error("Failed to parse JSON response from AI:", content);
         throw new Error("The AI returned a malformed response. Please try again.");
     }
+
+    // Fill fields the UI relies on so a partial answer can't crash rendering.
+    return {
+        status: jsonResponse.status ?? 'ok',
+        title: jsonResponse.title ?? '',
+        summary: jsonResponse.summary ?? '',
+        details: jsonResponse.details ?? '',
+        dua: jsonResponse.dua ?? '',
+        references: Array.isArray(jsonResponse.references) ? jsonResponse.references : [],
+        disclaimer: jsonResponse.disclaimer ?? '',
+        meta: jsonResponse.meta ?? { confidence: 0, source_hint: 'model' },
+        usage: data.usage ? {
+            model: data.model ?? MODEL,
+            promptTokens: data.usage.prompt_tokens ?? 0,
+            completionTokens: data.usage.completion_tokens ?? 0,
+        } : undefined,
+    };
 }
 
 
 export async function POST(request: NextRequest) {
+  let body: Partial<ChatRequestBody>;
   try {
-    const { prompt, history } = (await request.json()) as ChatRequestBody;
-    const jsonResponse = await fetchGroqResponse(prompt, history);
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
+  }
+
+  const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  if (!prompt) {
+    return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });
+  }
+  if (prompt.length > MAX_PROMPT_CHARS) {
+    return NextResponse.json({ error: `Please keep your question under ${MAX_PROMPT_CHARS} characters.` }, { status: 400 });
+  }
+
+  try {
+    const jsonResponse = await fetchGroqResponse(prompt, sanitizeHistory(body.history));
     return NextResponse.json(jsonResponse);
   } catch (error) {
     console.error(`Error processing chat request:`, error);

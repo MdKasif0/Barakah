@@ -31,7 +31,7 @@ function DuaViewPageContent() {
             try {
                 const response = await fetch('/data/duas.json');
                 const allDuaData = await response.json();
-                const allDuas: Dua[] = Object.values(allDuaData).flat();
+                const allDuas: Dua[] = Object.values(allDuaData as Record<string, Dua[]>).flat();
                 const foundDua = allDuas.find(d => d.id === duaId);
                 
                 if (foundDua) {
@@ -93,7 +93,11 @@ function DuaViewPageContent() {
     
     const toggleAudio = () => {
         if (audio) {
-            isPlaying ? audio.pause() : audio.play().catch(e => console.error("Audio play failed:", e));
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                audio.play().catch(e => console.error("Audio play failed:", e));
+            }
         }
     };
 

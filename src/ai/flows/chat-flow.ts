@@ -31,14 +31,14 @@ const simpleChatFlow = ai.defineFlow(
   },
   async (prompt) => {
     
-    const { output } = await ai.generate({
+    // Uses the default model configured in src/ai/genkit.ts.
+    const { text } = await ai.generate({
       prompt: prompt,
-      model: 'googleai/gemini-1.5-flash',
       config: {
         temperature: 0.7,
       },
     });
 
-    return output() ?? "I'm sorry, I couldn't generate a response.";
+    return text || "I'm sorry, I couldn't generate a response.";
   }
 );

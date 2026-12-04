@@ -13,7 +13,7 @@ const allFeatures = [
         href: "/books",
         label: "Books",
         description: "Explore Islamic texts",
-        icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
+        icon: <Image src="/books-logo.png" alt="Books" fill sizes="80px" className="object-cover" />,
         color: "bg-blue-100/50 border-blue-200/80",
     },
     {
@@ -21,7 +21,7 @@ const allFeatures = [
         href: "/history",
         label: "History",
         description: "Learn about Islamic history",
-        icon: <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />,
+        icon: <Image src="/history-logo.png" alt="History" fill sizes="80px" className="object-cover" />,
         color: "bg-orange-100/50 border-orange-200/80",
     },
     {
@@ -29,7 +29,7 @@ const allFeatures = [
         href: "/teaching",
         label: "Teaching",
         description: "Guidance and lessons",
-        icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
+        icon: <Image src="/teaching-logo.png" alt="Teaching" fill sizes="80px" className="object-cover" />,
         color: "bg-green-100/50 border-green-200/80",
     },
     {
@@ -37,7 +37,7 @@ const allFeatures = [
         href: "/sunnah",
         label: "Sunnah",
         description: "Follow the Prophet's way",
-        icon: <Image src="/sunnah-logo.png" alt="Sunnah" layout="fill" objectFit="cover" />,
+        icon: <Image src="/sunnah-logo.png" alt="Sunnah" fill sizes="80px" className="object-cover" />,
         color: "bg-purple-100/50 border-purple-200/80",
     },
     {
@@ -45,7 +45,7 @@ const allFeatures = [
         href: "/haram-things",
         label: "Haram Things",
         description: "What to avoid",
-        icon: <Image src="/haram-things-logo.png" alt="Haram things" layout="fill" objectFit="cover" />,
+        icon: <Image src="/haram-things-logo.png" alt="Haram things" fill sizes="80px" className="object-cover" />,
         color: "bg-red-100/50 border-red-200/80",
     },
     {
@@ -53,7 +53,7 @@ const allFeatures = [
         href: "/duas",
         label: "Duas",
         description: "Collection of supplications",
-        icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
+        icon: <Image src="/dua-logo.png" alt="Duas" fill sizes="80px" className="object-cover" />,
         color: "bg-emerald-100/50 border-emerald-200/80",
     },
 ];

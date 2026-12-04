@@ -150,7 +150,7 @@ export const sajdaMetadata: SajdaMetadata[] = [
 	{ sura: 27, aya: 26, type: 'recommended' },
 	{ sura: 32, aya: 15, type: 'obligatory' },
 	{ sura: 38, aya: 24, type: 'recommended' },
-	{ sura: 41, ayas: 38, type: 'obligatory' },
+	{ sura: 41, aya: 38, type: 'obligatory' },
 	{ sura: 53, aya: 62, type: 'obligatory' },
 	{ sura: 84, aya: 21, type: 'recommended' },
 	{ sura: 96, aya: 19, type: 'obligatory' },

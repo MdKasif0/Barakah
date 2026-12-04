@@ -15,10 +15,9 @@ import type { PrayerName } from "@/lib/types";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { UsageLog } from "@/app/ai/page";
+import { USAGE_HISTORY_KEY, type UsageLog } from "@/lib/ai-usage";
 
 const PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const USAGE_HISTORY_KEY = 'barakah-ai-usage-history';
 
 export default function SettingsPanel() {
   const { settings, updateSettings, isLoaded, subscribeToPush, unsubscribeFromPush } = useSettings();
@@ -102,11 +101,13 @@ export default function SettingsPanel() {
 
         const success = await subscribeToPush();
         if (success) {
-            toast({ title: 'Push Notifications Enabled', description: 'You will now receive timely prayer reminders.' });
+            toast({ title: 'Prayer Notifications Enabled', description: 'You will receive reminders while Barakah is open or running in the background.' });
         } else {
-            // The subscribeToPush function will have already shown an error toast if needed.
-            // We just ensure the state is correct.
-            updateSettings({ pushNotificationsEnabled: false });
+            toast({
+                variant: 'destructive',
+                title: 'Notifications Not Enabled',
+                description: 'Notification permission was not granted or is not supported by this browser.',
+            });
         }
     } else {
         await unsubscribeFromPush();
@@ -124,10 +125,12 @@ export default function SettingsPanel() {
         return;
     }
     
-    const registration = await navigator.serviceWorker.ready;
-    registration.active?.postMessage({
-        type: 'test-notification',
-    });
+    const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+    if (registration?.active) {
+        registration.active.postMessage({ type: 'test-notification' });
+    } else {
+        new Notification('Test Notification', { body: 'This is a test notification from Barakah!', icon: '/barakah-logo-192.png' });
+    }
     toast({
         title: 'Test Notification Sent',
         description: 'You should receive a notification shortly.',

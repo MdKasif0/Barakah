@@ -36,7 +36,6 @@ export default function IslamicCalendar() {
   const [isLoadingPrayerTimes, setIsLoadingPrayerTimes] = useState(true);
   const { settings, updateSettings, isLoaded: settingsLoaded } = useSettings();
   const [month, setMonth] = useState(new Date());
-  const calendarRef = useRef<any>(null);
 
   const hijriDate = useMemo(() => {
     if (!date) return '';
@@ -103,7 +102,6 @@ export default function IslamicCalendar() {
     const today = new Date();
     setDate(today);
     setMonth(today);
-    calendarRef.current?.goToMonth(today);
   };
 
   const DayCellContent = ({ date }: { date: Date }) => {
@@ -163,7 +161,6 @@ export default function IslamicCalendar() {
             <Card>
             <CardContent className="p-2">
                 <Calendar
-                ref={calendarRef}
                 mode="single"
                 selected={date}
                 onSelect={setDate}

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { DuaCard } from '@/components/duas/dua-card';
 import type { Dua } from '@/lib/types';
 import Fuse from 'fuse.js';
+import { DUA_SEARCH_OPTIONS } from '@/lib/search-options';
 import { useDebounce } from '@/hooks/use-debounce';
 
 // Helper function to format category keys into readable names
@@ -46,12 +47,12 @@ function DuaCategoryPageContent() {
         let duasForCategory: Dua[] = [];
         if (categoryUrlSlug === 'favorites') {
             const storedFavorites = JSON.parse(localStorage.getItem('dua-favorites') || '[]');
-            const allDuas = Object.values(data).flat();
+            const allDuas = Object.values(data as Record<string, Dua[]>).flat();
             duasForCategory = allDuas.filter(dua => storedFavorites.includes(dua.id));
         } else {
             const categoryKey = Object.keys(data).find(k => formatCategoryName(k).toLowerCase() === categoryUrlSlug.replace(/-/g, ' '));
             if (categoryKey) {
-                 duasForCategory = data[categoryKey];
+                 duasForCategory = (data as Record<string, Dua[]>)[categoryKey];
             } else {
                  console.error(`Dua list for category "${categoryUrlSlug}" not found.`);
             }
@@ -94,13 +95,7 @@ function DuaCategoryPageContent() {
 
   const fuse = useMemo(() => {
     if (!categoryDuas.length) return null;
-    return new Fuse(categoryDuas, {
-      keys: ['title', 'translation', 'transliteration', 'tags'],
-      includeScore: true,
-      includeMatches: true,
-      threshold: 0.3,
-      minMatchCharLength: 2,
-    });
+    return new Fuse(categoryDuas, DUA_SEARCH_OPTIONS);
   }, [categoryDuas]);
 
   const searchResults = useMemo(() => {

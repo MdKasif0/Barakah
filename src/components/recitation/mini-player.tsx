@@ -4,13 +4,11 @@
 import { usePlaylist } from "@/hooks/use-playlist";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, SkipForward, X } from "lucide-react";
-import YouTube from 'react-youtube';
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from 'next/link';
 import { Progress } from "@/components/ui/progress";
-import React, { useEffect, useState, useRef } from "react";
-import type { YouTubePlayer } from 'react-youtube';
+import React, { useState } from "react";
 import { usePathname } from 'next/navigation';
 
 export default function MiniPlayer() {
@@ -20,35 +18,12 @@ export default function MiniPlayer() {
     isPlaying, 
     togglePlayPause, 
     playNext, 
-    clearPlayer
+    clearPlayer,
+    currentTime,
+    duration,
   } = usePlaylist();
-  
-  const [progress, setProgress] = useState(0);
-  const playerRef = useRef<YouTubePlayer | null>(null);
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isPlaying && currentTrack) {
-        interval = setInterval(async () => {
-            if (playerRef.current) {
-                const elapsed = await playerRef.current.getCurrentTime();
-                const duration = await playerRef.current.getDuration();
-                if (duration && elapsed !== undefined) {
-                    setProgress((elapsed / duration) * 100);
-                }
-            }
-      }, 1000);
-    }
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [isPlaying, currentTrack]);
-  
-  const onEnd = () => {
-    playNext();
-  };
+  const [thumbnailFailed, setThumbnailFailed] = useState<string | null>(null);
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   const handleClose = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -56,13 +31,19 @@ export default function MiniPlayer() {
     clearPlayer();
   };
 
-  // Hide mini player on the main player page
-  if (!currentTrack || pathname.startsWith('/recitation/player/')) {
+  // Hide on the full player page, and on full-screen pages where it would
+  // cover the content (splash/welcome, onboarding, AI chat composer).
+  const isHiddenRoute =
+    pathname === '/' ||
+    pathname === '/ai' ||
+    pathname.startsWith('/onboarding') ||
+    pathname.startsWith('/recitation/player/');
+  if (!currentTrack || isHiddenRoute) {
     return null;
   }
 
-  const thumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/default.jpg`;
-  const fallbackThumbnail = `/default-thumbnail.png`;
+  const remoteThumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/default.jpg`;
+  const thumbnail = thumbnailFailed === remoteThumbnail ? '/default-thumbnail.png' : remoteThumbnail;
 
   return (
     <>
@@ -82,8 +63,9 @@ export default function MiniPlayer() {
                       src={thumbnail} 
                       alt={currentTrack.title} 
                       fill 
+                      sizes="48px"
                       className="object-cover" 
-                      onError={(e) => { e.currentTarget.src = fallbackThumbnail; }}
+                      onError={() => setThumbnailFailed(remoteThumbnail)}
                     />
               </div>
               <div className="flex-1 overflow-hidden">
@@ -105,25 +87,6 @@ export default function MiniPlayer() {
           </div>
         </Link>
       </div>
-      {/* Hidden YouTube player */}
-      {currentTrack.youtubeId && isPlaying && (
-          <div className="absolute w-0 h-0 overflow-hidden">
-              <YouTube
-                  videoId={currentTrack.youtubeId}
-                  opts={{
-                      height: '0',
-                      width: '0',
-                      playerVars: {
-                          autoplay: 1,
-                          controls: 0,
-                      },
-                  }}
-                  onReady={(e) => { playerRef.current = e.target; }}
-                  onEnd={onEnd}
-                  onError={(e) => console.error("YouTube Player Error:", e)}
-              />
-          </div>
-      )}
     </>
   );
 }

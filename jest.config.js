@@ -5,5 +5,6 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
-  setupFilesAfterEnv: ['<rootDir>/src/__tests__/setup-tests.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/test/setup-tests.ts'],
+  testPathIgnorePatterns: ['/node_modules/', '/.next/'],
 };
