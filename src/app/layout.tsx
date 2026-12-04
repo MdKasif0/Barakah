@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { SettingsProvider } from '@/hooks/use-settings';
 import { PlaylistProvider } from '@/hooks/use-playlist';
 import MiniPlayer from '@/components/recitation/mini-player';
+import ServiceWorkerRegister from '@/components/service-worker-register';
 
 const APP_NAME = "Barakah";
 const APP_URL = "https://barakah-v3.netlify.app/";
@@ -76,6 +77,7 @@ export default function RootLayout({
                 <MainNav />
               </div>
               <Toaster />
+              <ServiceWorkerRegister />
             </ThemeProvider>
           </PlaylistProvider>
         </SettingsProvider>

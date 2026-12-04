@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useRef, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -21,8 +21,6 @@ import {
   SkipForward, 
   ListMusic 
 } from 'lucide-react';
-import YouTube from 'react-youtube';
-import type { YouTubePlayer } from 'react-youtube';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -43,64 +41,57 @@ function PlayerPageContent() {
     isFavorite,
     toggleFavorite,
     shuffleQueue,
+    currentTime,
+    duration,
+    seekTo,
   } = usePlaylist();
 
   const [isLoading, setIsLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [currentTime, setCurrentTime] = useState(0);
-  const playerRef = useRef<YouTubePlayer | null>(null);
+  const [thumbnailFailed, setThumbnailFailed] = useState<string | null>(null);
+  // The URL id we have already resolved into the playlist. Until then, the
+  // current track may still be the previous one and must not drive the URL.
+  const [resolvedId, setResolvedId] = useState<string | null>(null);
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const routeId = typeof id === 'string' ? id : null;
 
-
+  // Load the track named in the URL (deep links, refreshes).
   useEffect(() => {
-    async function fetchAndPlayItem() {
-      if (id) {
-        setIsLoading(true);
-        if (currentTrack?.id === id) {
-          setIsLoading(false);
-          return;
-        }
+    if (!routeId || resolvedId === routeId) return;
+    let cancelled = false;
 
-        const data = await loadRecitationData();
-        const allItems = Object.values(data).flat();
-        const foundItem = allItems.find(i => i.id === id);
-        
-        if (foundItem) {
-          playTrack(foundItem);
-        } else {
-          router.push('/recitation');
-        }
+    async function resolveTrack() {
+      if (currentTrack?.id === routeId) {
+        setResolvedId(routeId);
         setIsLoading(false);
+        return;
+      }
+      setIsLoading(true);
+      const data = await loadRecitationData();
+      if (cancelled) return;
+      const foundItem = Object.values(data).flat().find(i => i.id === routeId);
+      if (foundItem) {
+        playTrack(foundItem);
+        setResolvedId(routeId);
+        setIsLoading(false);
+      } else {
+        router.replace('/recitation');
       }
     }
-    fetchAndPlayItem();
-  }, [id, router, playTrack, currentTrack?.id]);
+    resolveTrack();
+    return () => { cancelled = true; };
+  }, [routeId, resolvedId, currentTrack?.id, playTrack, router]);
 
+  // When next/prev/shuffle changes the track, keep the URL in step.
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isPlaying && playerRef.current) {
-       interval = setInterval(async () => {
-        const elapsed = await playerRef.current?.getCurrentTime();
-        const trackDuration = await playerRef.current?.getDuration();
-        if(trackDuration && elapsed !== undefined) {
-          setDuration(trackDuration);
-          setCurrentTime(elapsed);
-          setProgress((elapsed / trackDuration) * 100);
-        }
-      }, 1000);
+    if (resolvedId && resolvedId === routeId && currentTrack && currentTrack.id !== routeId) {
+      setResolvedId(currentTrack.id);
+      router.replace(`/recitation/player/${currentTrack.id}`);
     }
-    return () => {
-        if (interval) {
-            clearInterval(interval);
-        }
-    };
-  }, [isPlaying]);
-  
+  }, [currentTrack, resolvedId, routeId, router]);
+
   const handleSliderChange = (value: number[]) => {
-    if (playerRef.current && duration) {
-      const newTime = (value[0] / 100) * duration;
-      playerRef.current.seekTo(newTime, true);
-      setProgress(value[0]);
+    if (duration) {
+      seekTo((value[0] / 100) * duration);
     }
   };
 
@@ -124,8 +115,8 @@ function PlayerPageContent() {
     return <PlayerSkeleton />;
   }
 
-  const thumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/hqdefault.jpg`;
-  const fallbackThumbnail = `/default-thumbnail.png`;
+  const remoteThumbnail = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.youtubeId}/hqdefault.jpg`;
+  const thumbnail = thumbnailFailed === remoteThumbnail ? '/default-thumbnail.png' : remoteThumbnail;
   const favorite = isFavorite(currentTrack.id);
 
   const formatTime = (seconds: number) => {
@@ -137,32 +128,19 @@ function PlayerPageContent() {
 
   return (
     <div className="relative min-h-screen bg-background pb-8 text-foreground flex flex-col">
-       {/* Hidden YouTube player */}
-        {currentTrack.youtubeId && isPlaying && (
-            <div className={cn("absolute w-0 h-0 overflow-hidden")}>
-                <YouTube
-                    videoId={currentTrack.youtubeId}
-                    opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0 } }}
-                    onReady={(event) => { playerRef.current = event.target; }}
-                    onEnd={playNext}
-                    onError={(e) => console.error("YouTube Player Error:", e)}
-                />
-            </div>
-        )}
-
       {/* Blurred background */}
       <div className="absolute inset-x-0 top-0 h-1/2 z-0">
-        <Image src={thumbnail} alt="background" fill className="object-cover blur-3xl scale-110 opacity-30" />
+        <Image src={thumbnail} alt="" fill sizes="100vw" className="object-cover blur-3xl scale-110 opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
       </div>
 
       <div className="relative z-10 flex flex-col flex-1 h-full px-6">
         <header className="py-4 flex items-center justify-between">
             <Button asChild variant="ghost" size="icon" className="bg-foreground/5 dark:bg-white/10 hover:bg-foreground/10 dark:hover:bg-white/20 rounded-full h-11 w-11">
-                <Link href="/recitation"><ChevronLeft className="h-6 w-6"/></Link>
+                <Link href="/recitation" aria-label="Back to recitations"><ChevronLeft className="h-6 w-6"/></Link>
             </Button>
             <h1 className="font-semibold text-foreground/80">Now Playing</h1>
-            <Button variant="ghost" size="icon" className="bg-foreground/5 dark:bg-white/10 hover:bg-foreground/10 dark:hover:bg-white/20 rounded-full h-11 w-11" onClick={handleFavoriteClick}>
+            <Button variant="ghost" size="icon" className="bg-foreground/5 dark:bg-white/10 hover:bg-foreground/10 dark:hover:bg-white/20 rounded-full h-11 w-11" onClick={handleFavoriteClick} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}>
                 <Heart className={cn("h-6 w-6 text-foreground/80", favorite && "fill-red-500 text-red-500")} />
             </Button>
         </header>
@@ -175,7 +153,7 @@ function PlayerPageContent() {
                     width={320} 
                     height={320}
                     className="object-cover w-full h-full"
-                    onError={(e) => { e.currentTarget.src = fallbackThumbnail; }}
+                    onError={() => setThumbnailFailed(remoteThumbnail)}
                 />
             </div>
 
@@ -206,20 +184,20 @@ function PlayerPageContent() {
         
         <footer className="pt-8 pb-4">
             <div className="flex items-center justify-center gap-2">
-                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50" onClick={handleShuffleClick}>
+                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50" onClick={handleShuffleClick} aria-label="Shuffle">
                       <Shuffle className="h-6 w-6" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev}>
+                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playPrev} aria-label="Previous">
                       <SkipBack className="h-8 w-8" />
                   </Button>
-                  <Button variant="default" size="icon" className="h-20 w-20 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg" onClick={togglePlayPause}>
+                  <Button variant="default" size="icon" className="h-20 w-20 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg" onClick={togglePlayPause} aria-label={isPlaying ? 'Pause' : 'Play'}>
                       {isPlaying ? <Pause className="h-10 w-10 fill-current"/> : <Play className="h-10 w-10 fill-current ml-1"/>}
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext}>
+                  <Button variant="ghost" size="icon" className="h-16 w-16" onClick={playNext} aria-label="Next">
                       <SkipForward className="h-8 w-8" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-16 w-16 text-foreground/50">
-                      <ListMusic className="h-6 w-6" />
+                  <Button asChild variant="ghost" size="icon" className="h-16 w-16 text-foreground/50" aria-label="Browse recitations">
+                      <Link href="/recitation"><ListMusic className="h-6 w-6" /></Link>
                   </Button>
               </div>
         </footer>

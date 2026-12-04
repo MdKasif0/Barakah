@@ -16,16 +16,11 @@ import {
   LocateFixed,
   MapPin,
   BookOpen,
-  Sun,
-  CloudSun,
-  Sunset,
-  MoonStar,
-  Cloudy,
   PlayCircle,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
-import { format, formatDistanceToNowStrict, parse } from "date-fns";
+import { format, formatDistanceToNowStrict, isSameDay, parse } from "date-fns";
 import { Progress } from "./ui/progress";
 import Link from "next/link";
 import {
@@ -39,7 +34,8 @@ import {
 import { Label } from "./ui/label";
 import { getHijriDate } from "@/lib/hijri-date";
 import { cn } from "@/lib/utils";
-import { Switch } from "./ui/switch";
+import { suraMetadata } from "@/lib/quran-metadata";
+import { QURAN_PROGRESS_KEY, TOTAL_QURAN_AYAHS } from "@/lib/constants";
 import { loadRecitationData } from "@/lib/recitation-loader";
 import { usePlaylist } from "@/hooks/use-playlist";
 import {
@@ -62,103 +58,103 @@ const allFeatures = [
         id: "donate",
         href: "/donate",
         label: "Donate",
-        icon: <Image src="/donate-logo.png" alt="Donate" layout="fill" objectFit="cover" />,
+        icon: <Image src="/donate-logo.png" alt="Donate" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "moodverse",
         href: "/moodverse",
         label: "MoodVerse",
-        icon: <Image src="/moodverses-logo.png" alt="MoodVerse" layout="fill" objectFit="cover" />,
+        icon: <Image src="/moodverses-logo.png" alt="MoodVerse" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "ai",
         href: "/ai",
         label: "AI",
-        icon: <Image src="/ai-logo.png" alt="AI" layout="fill" objectFit="cover" />,
+        icon: <Image src="/ai-logo.png" alt="AI" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "tasbih",
         href: "/tasbih",
         label: "Tasbih",
-        icon: <Image src="/tasbih-logo.png" alt="Tasbih" layout="fill" objectFit="cover" />,
+        icon: <Image src="/tasbih-logo.png" alt="Tasbih" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "qibla",
         href: "/qibla",
         label: "Qibla",
-        icon: <Image src="/qibla-logo.png" alt="Qibla" layout="fill" objectFit="cover" />,
+        icon: <Image src="/qibla-logo.png" alt="Qibla" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "meditation",
         href: "/meditation",
         label: "Meditation",
-        icon: <Image src="/meditation-logo.jpg" alt="Meditation" layout="fill" objectFit="cover" />,
+        icon: <Image src="/meditation-logo.jpg" alt="Meditation" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "calendar",
         href: "/calendar",
         label: "Calendar",
-        icon: <Image src="/calendar-logo.png" alt="Calendar" layout="fill" objectFit="cover" />,
+        icon: <Image src="/calendar-logo.png" alt="Calendar" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "duas",
         href: "/duas",
         label: "Duas",
-        icon: <Image src="/dua-logo.png" alt="Duas" layout="fill" objectFit="cover" />,
+        icon: <Image src="/dua-logo.png" alt="Duas" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "books",
         href: "/books",
         label: "Books",
-        icon: <Image src="/books-logo.png" alt="Books" layout="fill" objectFit="cover" />,
+        icon: <Image src="/books-logo.png" alt="Books" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "zakat",
         href: "/zakat",
         label: "Zakat",
-        icon: <Image src="/zakat-logo.png" alt="Zakat" layout="fill" objectFit="cover" />,
+        icon: <Image src="/zakat-logo.png" alt="Zakat" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "daily-updates",
         href: "/daily-updates",
         label: "Daily Updates",
-        icon: <Image src="/daily-updates.png" alt="Daily Updates" layout="fill" objectFit="cover" />,
+        icon: <Image src="/daily-updates.png" alt="Daily Updates" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "sunnah",
         href: "/sunnah",
         label: "Sunnah",
-        icon: <Image src="/sunnah-logo.png" alt="Sunnah" layout="fill" objectFit="cover" />,
+        icon: <Image src="/sunnah-logo.png" alt="Sunnah" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "history",
         href: "/history",
         label: "History",
-        icon: <Image src="/history-logo.png" alt="History" layout="fill" objectFit="cover" />,
+        icon: <Image src="/history-logo.png" alt="History" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "haram-things",
         href: "/haram-things",
         label: "Haram things",
-        icon: <Image src="/haram-things-logo.png" alt="Haram things" layout="fill" objectFit="cover" />,
+        icon: <Image src="/haram-things-logo.png" alt="Haram things" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "teaching",
         href: "/teaching",
         label: "Teaching",
-        icon: <Image src="/teaching-logo.png" alt="Teaching" layout="fill" objectFit="cover" />,
+        icon: <Image src="/teaching-logo.png" alt="Teaching" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "recitation",
         href: "/recitation",
         label: "Recitation",
-        icon: <Image src="/recitation-logo.png" alt="Recitation" layout="fill" objectFit="cover" />,
+        icon: <Image src="/recitation-logo.png" alt="Recitation" fill className="object-cover" sizes="80px" />,
     },
     {
         id: "quran",
         href: "/quran",
         label: "Quran",
-        icon: <Image src="/quran-logo.png" alt="Quran" layout="fill" objectFit="cover" />,
+        icon: <Image src="/quran-logo.png" alt="Quran" fill className="object-cover" sizes="80px" />,
     },
 ];
 
@@ -200,13 +196,26 @@ const FeatureButton = ({
 );
 
 
-const prayerIcons: { [key in Exclude<PrayerName, 'Sunrise'>]: React.ReactNode } = {
-  Fajr: <Sun className="h-6 w-6" />,
-  Dhuhr: <CloudSun className="h-6 w-6" />,
-  Asr: <Cloudy className="h-6 w-6" />,
-  Maghrib: <Sunset className="h-6 w-6" />,
-  Isha: <MoonStar className="h-6 w-6" />,
-};
+const NOTIFIABLE_PRAYERS: Exclude<PrayerName, 'Sunrise'>[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+type QuranProgress = { suraName: string; percent: number };
+
+function readQuranProgress(): QuranProgress | null {
+  try {
+    const raw = localStorage.getItem(QURAN_PROGRESS_KEY);
+    if (!raw) return null;
+    const { sura } = JSON.parse(raw) as { sura: number };
+    const meta = suraMetadata[sura];
+    if (!meta) return null;
+    const ayahsThrough = meta.start + meta.ayas;
+    return {
+      suraName: meta.tname,
+      percent: Math.round((ayahsThrough / TOTAL_QURAN_AYAHS) * 100),
+    };
+  } catch {
+    return null;
+  }
+}
 
 const RecitationHighlightCard = () => {
     const [alternatingItems, setAlternatingItems] = useState<RecitationItem[]>([]);
@@ -330,7 +339,7 @@ const NamazTimingsCard = ({
         <div className="rounded-2xl shadow-lg overflow-hidden border border-border/10">
             {/* Top part */}
             <div className="relative text-white p-4 h-48 flex flex-col justify-between">
-                <Image src="/namaz-timing.png" alt="Mosque background" layout="fill" objectFit="cover" className="z-0" />
+                <Image src="/namaz-timing.png" alt="Mosque background" fill sizes="100vw" className="z-0 object-cover" />
                 <div className="absolute inset-0 bg-black/30 z-0"></div>
                 <div className="relative z-10">
                     {currentDate ? (
@@ -417,15 +426,26 @@ export default function PrayerDashboard() {
   const adhanAudioRef = useRef<HTMLAudioElement>(null);
   const [currentDate, setCurrentDate] = useState<{ islamic: string; gregorian: string } | null>(null);
   const [userName, setUserName] = useState('');
-  const [hasReadQuran, setHasReadQuran] = useState(false);
+  const [quranProgress, setQuranProgress] = useState<QuranProgress | null>(null);
+  const [prayerTimesDate, setPrayerTimesDate] = useState<Date | null>(null);
 
 
   const displayedFeatures = allFeatures.filter(feature => settings.selectedFeatures.includes(feature.id));
 
   const fetchPrayerTimes = useCallback(async (loc: Location, method: string) => {
-    const times = await getPrayerTimes(new Date(), loc, method);
-    setPrayerTimes(times);
-  }, []);
+    const today = new Date();
+    try {
+      const times = await getPrayerTimes(today, loc, method);
+      setPrayerTimes(times);
+      setPrayerTimesDate(today);
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "Could not load prayer times",
+        description: "Check your internet connection and try again.",
+      });
+    }
+  }, [toast]);
 
   const handleGeolocation = () => {
     if (!navigator.geolocation) {
@@ -447,7 +467,7 @@ export default function PrayerDashboard() {
         toast({ title: "Location updated successfully!" });
         setIsLocationModalOpen(false);
       },
-      (error) => {
+      () => {
         toast({
           variant: "destructive",
           title: "Geolocation Error",
@@ -457,24 +477,10 @@ export default function PrayerDashboard() {
     );
   };
 
-  const requestNotificationPermission = async () => {
-    if ("Notification" in window && Notification.permission === "default") {
-      const permission = await Notification.requestPermission();
-      if (permission === "denied") {
-        toast({
-          variant: "destructive",
-          title: "Notification Permission Denied",
-          description: "You will not receive prayer alerts. You can enable them in your browser settings.",
-        });
-      }
-    }
-  };
-
   useEffect(() => {
     // This will only run on the client, after initial hydration
     setUserName(localStorage.getItem('userName') || 'User');
-    const quranProgress = localStorage.getItem('quranProgress');
-    setHasReadQuran(!!quranProgress);
+    setQuranProgress(readQuranProgress());
 
     setCurrentDate({
         islamic: getHijriDate(new Date()),
@@ -487,83 +493,96 @@ export default function PrayerDashboard() {
       } else {
         setIsLocationModalOpen(true);
       }
-      requestNotificationPermission();
     }
   }, [settings.location, settings.calculationMethod, settingsLoaded, fetchPrayerTimes]);
 
+  // Countdown to the next prayer. Also refetches when the day rolls over so
+  // the times never go stale in a long-lived tab or installed PWA.
   useEffect(() => {
     if (!prayerTimes) return;
 
-    const scheduleAndCountdown = () => {
-        const now = new Date();
-        const prayer = getNextPrayer(prayerTimes, now);
-        
-        // Update countdown
-        const newCountdown = formatDistanceToNowStrict(prayer.time, { addSuffix: false });
-        const formattedTime = formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat);
-        setNextPrayerInfo({
-            name: prayer.name,
-            countdown: newCountdown, 
-            time: formattedTime,
+    const updateCountdown = () => {
+      const now = new Date();
+      if (prayerTimesDate && !isSameDay(prayerTimesDate, now) && settings.location) {
+        fetchPrayerTimes(settings.location, settings.calculationMethod);
+        setCurrentDate({
+          islamic: getHijriDate(now),
+          gregorian: format(now, "EEEE, MMMM d, yyyy"),
         });
-
-        // Schedule notifications
-        if (settings.pushNotificationsEnabled && Notification.permission === 'granted') {
-            (async () => {
-                const registration = await navigator.serviceWorker.ready;
-                const existingNotifications = await registration.getNotifications({ tag: 'barakah-prayer-reminder' });
-                existingNotifications.forEach(notification => notification.close());
-
-                Object.entries(prayerTimes).forEach(([prayerName, prayerTimeStr]) => {
-                    if (prayerName === "Sunrise") return;
-
-                    const prayerKey = prayerName.toLowerCase() as keyof typeof settings.notifications;
-                    const isNotifEnabled = settings.notifications[prayerKey];
-                    const isAudioEnabled = settings.adhanAudio[prayerKey];
-
-                    if (isNotifEnabled || isAudioEnabled) {
-                        const prayerTime = parse(prayerTimeStr, "HH:mm", now);
-                        if (prayerTime > now) {
-                            const timeToPrayer = prayerTime.getTime() - now.getTime();
-                            
-                            setTimeout(() => {
-                                const payload = {
-                                    title: `${prayerName} Prayer Time`,
-                                    body: `It's time for the ${prayerName} prayer.`,
-                                    icon: "/barakah-logo.png",
-                                    badge: '/barakah-badge.png',
-                                    tag: `barakah-prayer-reminder-${prayerName}`,
-                                    data: { prayerName }
-                                };
-                                if (isNotifEnabled) {
-                                    registration.showNotification(payload.title, payload);
-                                }
-                                if (isAudioEnabled && adhanAudioRef.current) {
-                                    adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
-                                }
-                            }, timeToPrayer);
-                        }
-                    }
-                });
-            })();
-        }
+      }
+      const prayer = getNextPrayer(prayerTimes, now);
+      setNextPrayerInfo({
+        name: prayer.name,
+        countdown: formatDistanceToNowStrict(prayer.time, { addSuffix: false }),
+        time: formatPrayerTime(prayerTimes[prayer.name as keyof PrayerTimes], settings.timeFormat),
+      });
     };
 
-    scheduleAndCountdown(); // Initial call
-    const interval = setInterval(scheduleAndCountdown, 60000); // Update every minute
-
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 30000);
     return () => clearInterval(interval);
-  }, [prayerTimes, settings.notifications, settings.adhanAudio, settings.timeFormat, settings.pushNotificationsEnabled]);
+  }, [prayerTimes, prayerTimesDate, settings.timeFormat, settings.location, settings.calculationMethod, fetchPrayerTimes]);
+
+  // Schedule today's remaining prayer alerts once per prayer-times change.
+  // Timers are cleared on every re-run so alerts are never duplicated.
+  const { notifications, adhanAudio, pushNotificationsEnabled } = settings;
+  useEffect(() => {
+    if (!prayerTimes || !pushNotificationsEnabled) return;
+    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const now = new Date();
+
+    for (const prayerName of NOTIFIABLE_PRAYERS) {
+      const prayerKey = prayerName.toLowerCase() as keyof typeof notifications;
+      const isNotifEnabled = notifications[prayerKey];
+      const isAudioEnabled = adhanAudio[prayerKey];
+      if (!isNotifEnabled && !isAudioEnabled) continue;
+
+      const prayerTime = parse(prayerTimes[prayerName], "HH:mm", now);
+      const delay = prayerTime.getTime() - now.getTime();
+      if (delay <= 0) continue;
+
+      timers.push(setTimeout(async () => {
+        if (isNotifEnabled) {
+          const options: NotificationOptions = {
+            body: `It's time for the ${prayerName} prayer.`,
+            icon: "/barakah-logo-192.png",
+            badge: "/barakah-badge.png",
+            tag: `barakah-prayer-reminder-${prayerName}`,
+            data: { prayerName, url: '/prayer' },
+          };
+          try {
+            const registration = 'serviceWorker' in navigator
+              ? await navigator.serviceWorker.getRegistration()
+              : undefined;
+            if (registration) {
+              await registration.showNotification(`${prayerName} Prayer Time`, options);
+            } else {
+              new Notification(`${prayerName} Prayer Time`, options);
+            }
+          } catch (e) {
+            console.error("Could not show prayer notification:", e);
+          }
+        }
+        if (isAudioEnabled && adhanAudioRef.current) {
+          adhanAudioRef.current.play().catch(e => console.error("Error playing adhan:", e));
+        }
+      }, delay));
+    }
+
+    return () => timers.forEach(clearTimeout);
+  }, [prayerTimes, notifications, adhanAudio, pushNotificationsEnabled]);
 
   const handleManualLocationSubmit = async () => {
     const lat = parseFloat(manualLocation.lat);
     const lon = parseFloat(manualLocation.lon);
 
-    if (isNaN(lat) || isNaN(lon)) {
+    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
       toast({
         variant: "destructive",
         title: "Invalid Coordinates",
-        description: "Please enter valid latitude and longitude.",
+        description: "Latitude must be between -90 and 90, longitude between -180 and 180.",
       });
       return;
     }
@@ -597,6 +616,7 @@ export default function PrayerDashboard() {
         });
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return; // user closed the share sheet
       console.error('Error sharing:', error);
       toast({
         variant: 'destructive',
@@ -608,15 +628,16 @@ export default function PrayerDashboard() {
 
   return (
     <div className="relative min-h-screen">
-      <audio ref={adhanAudioRef} src="/adhan.mp3" preload="auto"></audio>
+      <audio ref={adhanAudioRef} src="/adhan.mp3" preload="none"></audio>
       {/* Header with Background Image */}
       <div className="relative h-64 w-full overflow-hidden rounded-b-3xl">
         <Image
           src="/home-page-header-icon.png"
           alt="Mosque"
           fill
-          objectFit="cover"
-          className="z-0"
+          priority
+          sizes="100vw"
+          className="z-0 object-cover"
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative z-10 flex flex-col justify-between h-full p-4 text-white">
@@ -677,7 +698,8 @@ export default function PrayerDashboard() {
         </div>
         
         {/* Quran Card: Conditional */}
-        {hasReadQuran ? (
+        {quranProgress ? (
+          <Link href="/quran" className="block">
           <div className="mt-6 overflow-hidden rounded-2xl border border-border/10 dark:border-white/10 bg-card/80 dark:bg-white/10 p-4 shadow-lg backdrop-blur-sm">
             <div className="flex items-center justify-between">
               <div className="w-2/3 text-foreground dark:text-white">
@@ -686,11 +708,11 @@ export default function PrayerDashboard() {
                   <ChevronRight className="h-4 w-4" />
                 </div>
                 <p className="text-xs text-muted-foreground dark:text-white/60 mt-1">
-                  Last read Al-Baqarah 117
+                  Last read {quranProgress.suraName}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <Progress value={4} className="h-2 bg-primary/20 dark:bg-white/20" />
-                  <span className="text-xs font-semibold text-foreground dark:text-white">4%</span>
+                  <Progress value={quranProgress.percent} className="h-2 bg-primary/20 dark:bg-white/20" />
+                  <span className="text-xs font-semibold text-foreground dark:text-white">{quranProgress.percent}%</span>
                 </div>
               </div>
               <Image
@@ -702,6 +724,7 @@ export default function PrayerDashboard() {
               />
             </div>
           </div>
+          </Link>
         ) : (
           <Link href="/quran">
              <div className="mt-6 block overflow-hidden rounded-2xl border border-border/10 bg-card/80 p-6 shadow-lg backdrop-blur-sm transition-transform hover:scale-105 dark:border-white/10 dark:bg-white/10">
@@ -844,7 +867,7 @@ export default function PrayerDashboard() {
               <h3 className="text-lg font-bold mb-4">Get in Touch</h3>
               <Link href="/contact">
                   <Card className="relative aspect-[3/2] bg-cyan-100/50 overflow-hidden group">
-                      <Image src="/contact-us.png" alt="Contact Us" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
+                      <Image src="/contact-us.png" alt="Contact Us" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
                       <div className="absolute inset-0 bg-black/40" />
                       <CardContent className="p-4 relative h-full flex flex-col justify-end text-white">
                           <h4 className="font-semibold text-lg">Contact Us</h4>
@@ -856,11 +879,15 @@ export default function PrayerDashboard() {
 
             <div>
               <h3 className="text-lg font-bold mb-4">Share Barakah</h3>
-               <Card 
+                              <Card
                   onClick={handleShareApp}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleShareApp(); } }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Share Barakah"
                   className="relative aspect-[3/2] overflow-hidden group cursor-pointer"
                >
-                  <Image src="/share-barakah.png" alt="Share Barakah" layout="fill" objectFit="cover" className="transition-transform duration-300 group-hover:scale-105" />
+                  <Image src="/share-barakah.png" alt="Share Barakah" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
               </Card>
             </div>
         </div>

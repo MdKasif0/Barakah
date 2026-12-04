@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect, FormEvent, useCallback } from 'react';
+import { useState, useRef, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
 import { 
   SidebarProvider, 
@@ -22,7 +22,7 @@ import {
   MoreVertical, 
   Download, 
   Copy, 
-  Plus, 
+   
   Sparkles,
   PanelLeft,
   ThumbsUp,
@@ -60,6 +60,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import { recordUsage } from '@/lib/ai-usage';
 
 const CHAT_TIMEOUT = 25000; // 25 seconds
 const CHAT_SESSIONS_KEY = 'barakah-ai-chat-sessions';
@@ -88,6 +89,44 @@ type ChatSession = {
   createdAt: number;
 }
 
+type ChatErrorState = {
+  message: string;
+  retryable: boolean;
+  // What to resend on retry: the prompt and the conversation it followed.
+  prompt: string;
+  baseMessages: ChatMessage[];
+};
+
+const NEW_CHAT_TITLE = 'New Chat';
+
+// Shared player logic for the dua and full-answer TTS buttons.
+async function playTts(
+  text: string,
+  audioRef: React.MutableRefObject<HTMLAudioElement | null>,
+  onDone: () => void,
+) {
+  const response = await fetch('/api/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Failed to generate audio.');
+  }
+
+  const audioUrl = URL.createObjectURL(await response.blob());
+  const audio = new Audio(audioUrl);
+  audioRef.current = audio;
+  const cleanup = () => {
+    URL.revokeObjectURL(audioUrl);
+    onDone();
+  };
+  audio.onended = cleanup;
+  audio.onpause = cleanup;
+  await audio.play();
+}
+
 
 // DuaBlock Component for handling specific dua TTS
 function DuaBlock({
@@ -105,7 +144,7 @@ function DuaBlock({
   setSpeakingMessageId: (id: string | null) => void;
   isSpeakingLoading: boolean;
   setIsSpeakingLoading: (loading: boolean) => void;
-  audioRef: React.RefObject<HTMLAudioElement | null>;
+  audioRef: React.MutableRefObject<HTMLAudioElement | null>;
 }) {
   const { toast } = useToast();
   const duaMessageId = `${messageId}-dua`;
@@ -127,31 +166,7 @@ function DuaBlock({
     setIsSpeakingLoading(true);
     setSpeakingMessageId(duaMessageId);
     try {
-      const response = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: duaText }),
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate audio.');
-      }
-
-      const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
-      audio.play();
-
-      audio.onended = () => {
-        setSpeakingMessageId(null);
-        URL.revokeObjectURL(audioUrl);
-      };
-      audio.onpause = () => {
-        setSpeakingMessageId(null);
-        if (audioRef.current) URL.revokeObjectURL(audioRef.current.src);
-      };
-
+      await playTts(duaText, audioRef, () => setSpeakingMessageId(null));
     } catch (err: any) {
       console.error(err);
       toast({ variant: 'destructive', title: 'Could not play audio.', description: err.message });
@@ -167,8 +182,9 @@ function DuaBlock({
       <Button
         variant="ghost"
         size="icon"
-        className="absolute -top-1 -right-1 h-7 w-7 opacity-0 group-hover/dua:opacity-100 transition-opacity"
+        className="absolute -top-1 -right-1 h-7 w-7 transition-opacity sm:opacity-0 sm:group-hover/dua:opacity-100 focus-visible:opacity-100"
         onClick={handleSpeakDua}
+        aria-label={isThisSpeaking ? 'Stop reading dua' : 'Read dua aloud'}
         disabled={isSpeakingLoading && !isThisSpeaking}
       >
         {isSpeakingLoading && isThisSpeaking ? (
@@ -193,12 +209,12 @@ function AiChat({
   activeChatId: string | null;
   setActiveChatId: (id: string) => void;
   sessions: ChatSession[];
-  setSessions: (sessions: ChatSession[]) => void;
+  setSessions: React.Dispatch<React.SetStateAction<ChatSession[]>>;
 }) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const [errorState, setErrorState] = useState<{ message: string, retryable: boolean } | null>(null);
+  const [errorState, setErrorState] = useState<ChatErrorState | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
@@ -207,19 +223,16 @@ function AiChat({
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [isSpeakingLoading, setIsSpeakingLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [feedback, setFeedback] = useState<Record<string, 'like' | 'dislike'>>({});
+  const [feedback, setFeedback] = useState<Record<string, 'like' | 'dislike' | undefined>>({});
 
 
   const activeSession = sessions.find(s => s.id === activeChatId);
   const messages = activeSession?.messages || [];
   
-  const updateActiveSession = (update: Partial<ChatSession>) => {
-    if (!activeChatId) return;
-    setSessions(sessions.map(s => s.id === activeChatId ? { ...s, ...update } : s));
-  };
-  
-  const setMessages = (newMessages: ChatMessage[]) => {
-    updateActiveSession({ messages: newMessages });
+    // Always update through the functional form: responses arrive after an
+  // await, when the `sessions` captured by this render is already stale.
+  const updateSession = (sessionId: string, update: (session: ChatSession) => ChatSession) => {
+    setSessions(prev => prev.map(s => (s.id === sessionId ? update(s) : s)));
   };
   
   const scrollToBottom = () => {
@@ -231,33 +244,31 @@ function AiChat({
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isLoading]);
+  }, [activeSession?.messages, isLoading]);
 
-  const handleSendMessage = async (text: string) => {
-    if (text.trim() === '' || isLoading) return;
+  useEffect(() => {
+    return () => audioRef.current?.pause();
+  }, []);
+
+  const handleSendMessage = async (text: string, baseMessages: ChatMessage[] = messages) => {
+    const chatId = activeChatId;
+    if (!chatId || text.trim() === '' || isLoading) return;
     setErrorState(null);
     setSuggestions([]);
 
     const userMessage: ChatMessage = { role: 'user', content: text };
-    
-    // Filter history to only include string content for the API call
-    const apiHistory = messages
-        .map(msg => ({
-            role: msg.role,
-            content: typeof msg.content === 'string' ? msg.content : msg.content.summary // Fallback for structured content
-        }))
-        .filter(msg => typeof msg.content === 'string');
+    const apiHistory = baseMessages.map(msg => ({
+      role: msg.role,
+      content: typeof msg.content === 'string' ? msg.content : msg.content.summary,
+    }));
 
-    const newMessages: ChatMessage[] = [...messages, userMessage];
-
-    setMessages(newMessages);
+    updateSession(chatId, s => ({ ...s, messages: [...baseMessages, userMessage] }));
     setInput('');
     setIsLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT);
-
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -268,25 +279,25 @@ function AiChat({
         signal: controller.signal,
       });
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || 'The AI service failed to respond.');
       }
-      
-      const structuredContent: StructuredResponse = await response.json();
 
-      const assistantMessage: ChatMessage = { role: 'assistant', content: structuredContent };
-      setMessages([...newMessages, assistantMessage]);
-
-      // If this is the first AI message in a new chat, update the session title
-      if (activeSession && activeSession.messages.length === 1 && structuredContent.title) {
-        if (activeSession.title.startsWith('New Chat')) {
-          updateActiveSession({ title: structuredContent.title });
-        }
+      const { usage, ...structuredContent } = (await response.json()) as StructuredResponse & {
+        usage?: { model: string; promptTokens: number; completionTokens: number };
+      };
+      if (usage) {
+        recordUsage({ timestamp: Date.now(), ...usage });
       }
 
+      const assistantMessage: ChatMessage = { role: 'assistant', content: structuredContent };
+      updateSession(chatId, s => ({
+        ...s,
+        messages: [...s.messages, assistantMessage],
+        // Name a new chat after the first answer's title.
+        title: s.title === NEW_CHAT_TITLE && structuredContent.title ? structuredContent.title : s.title,
+      }));
     } catch (err: any) {
         console.error(err);
         let errorMessage = "Sorry, something went wrong.";
@@ -295,11 +306,12 @@ function AiChat({
         } else if (err.message) {
             errorMessage = err.message;
         }
-        
-        setErrorState({ message: errorMessage, retryable: true });
-        // Revert messages on error
-        setMessages(messages);
+
+        setErrorState({ message: errorMessage, retryable: true, prompt: text, baseMessages });
+        // Revert to the conversation as it was before this attempt.
+        updateSession(chatId, s => ({ ...s, messages: baseMessages }));
     } finally {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     }
   };
@@ -314,11 +326,8 @@ function AiChat({
   }
 
   const handleRetry = () => {
-      const lastUserMessage = messages.findLast(m => m.role === 'user');
-      if (lastUserMessage && typeof lastUserMessage.content === 'string') {
-          // Remove the failed attempt message if any was added.
-          setMessages(messages.slice(0,-1));
-          handleSendMessage(lastUserMessage.content);
+      if (errorState) {
+          handleSendMessage(errorState.prompt, errorState.baseMessages);
       }
   };
 
@@ -365,12 +374,13 @@ function AiChat({
   const startNewChat = () => {
     const newSession: ChatSession = {
       id: `chat-${Date.now()}`,
-      title: `New Chat`,
+      title: NEW_CHAT_TITLE,
       messages: [],
       createdAt: Date.now(),
     };
-    setSessions([newSession, ...sessions]);
+    setSessions(prev => [newSession, ...prev]);
     setActiveChatId(newSession.id);
+    setErrorState(null);
   }
 
   const handleDeleteSession = (sessionId: string) => {
@@ -378,6 +388,7 @@ function AiChat({
     setSessions(newSessions);
 
     if (activeChatId === sessionId) {
+      setErrorState(null);
       if (newSessions.length > 0) {
         setActiveChatId(newSessions[0].id);
       } else {
@@ -389,8 +400,9 @@ function AiChat({
   
   const handleCopy = (content: StructuredResponse) => {
     const textToCopy = `${content.title}\n\n${content.summary}\n\n${content.details || ''}\n\n${content.dua || ''}`.trim();
-    navigator.clipboard.writeText(textToCopy);
-    toast({ title: 'Copied to clipboard' });
+    navigator.clipboard.writeText(textToCopy)
+      .then(() => toast({ title: 'Copied to clipboard' }))
+      .catch(() => toast({ variant: 'destructive', title: 'Copy failed' }));
   };
 
   const handleFeedback = (messageId: string, type: 'like' | 'dislike') => {
@@ -401,15 +413,16 @@ function AiChat({
   };
   
   const handleRegenerate = () => {
-    const lastUserMessage = messages.findLast(msg => msg.role === 'user');
+    let lastUserIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'user') { lastUserIndex = i; break; }
+    }
+    const lastUserMessage = messages[lastUserIndex];
     if (!lastUserMessage || typeof lastUserMessage.content !== 'string') return;
 
-    // Remove the last AI response if it exists
-    const newMessages = messages.slice(0, messages.length - 1);
-    setMessages(newMessages);
-
-    // Resend the last user message
-    handleSendMessage(lastUserMessage.content);
+    // Resend the last question on top of the conversation that preceded it,
+    // replacing both it and the answer being regenerated.
+    handleSendMessage(lastUserMessage.content, messages.slice(0, lastUserIndex));
   };
 
   const handleSpeak = async (message: ChatMessage, messageId: string) => {
@@ -440,35 +453,10 @@ function AiChat({
 
     const textToSpeak = partsToSpeak.join(' ');
 
-    setIsSpeakingLoading(true);
+        setIsSpeakingLoading(true);
     setSpeakingMessageId(messageId);
     try {
-        const response = await fetch('/api/tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: textToSpeak }),
-        });
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to generate audio.');
-        }
-        
-        const audioBlob = await response.blob();
-        const audioUrl = URL.createObjectURL(audioBlob);
-        
-        const audio = new Audio(audioUrl);
-        audioRef.current = audio;
-        audio.play();
-
-        audio.onended = () => {
-            setSpeakingMessageId(null);
-            URL.revokeObjectURL(audioUrl);
-        };
-        audio.onpause = () => {
-            setSpeakingMessageId(null);
-            if(audioRef.current) URL.revokeObjectURL(audioRef.current.src);
-        };
-
+        await playTts(textToSpeak, audioRef, () => setSpeakingMessageId(null));
     } catch (err: any) {
         console.error(err);
         toast({ variant: 'destructive', title: 'Could not play audio.', description: err.message });
@@ -507,8 +495,9 @@ function AiChat({
                      <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover/menu-item:opacity-100"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 sm:opacity-0 sm:group-hover/menu-item:opacity-100 focus-visible:opacity-100"
                         onClick={() => setSessionToDelete(session.id)}
+                        aria-label={`Delete chat ${session.title}`}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
@@ -643,7 +632,7 @@ function AiChat({
                   )}
                    {message.role === 'assistant' && typeof message.content === 'object' && (
                     <div className="flex gap-1 items-center text-muted-foreground">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCopy(message.content as StructuredResponse)}><Copy className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copy answer" onClick={() => handleCopy(message.content as StructuredResponse)}><Copy className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'like' && "text-primary")} onClick={() => handleFeedback(messageId, 'like')}><ThumbsUp className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className={cn("h-7 w-7", feedback[messageId] === 'dislike' && "text-destructive")} onClick={() => handleFeedback(messageId, 'dislike')}><ThumbsDown className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleSpeak(message, messageId)} disabled={isSpeakingLoading && speakingMessageId !== messageId}>
@@ -697,9 +686,7 @@ function AiChat({
 
         <div className="p-4 bg-transparent container mx-auto max-w-4xl">
           <form onSubmit={handleSubmit} className="flex items-center gap-2 bg-muted/50 rounded-full p-2 border">
-              <Button type="button" variant="ghost" size="icon" className="flex-shrink-0 rounded-full">
-                  <Plus className="h-5 w-5" />
-              </Button>
+
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -714,7 +701,7 @@ function AiChat({
                   }
               }}
             />
-            <Button type="submit" size="icon" className="rounded-full flex-shrink-0" disabled={isLoading || input.trim() === ''}>
+            <Button type="submit" size="icon" className="rounded-full flex-shrink-0" aria-label="Send message" disabled={isLoading || input.trim() === ''}>
               <Send className="h-5 w-5" />
             </Button>
           </form>
@@ -747,52 +734,30 @@ export default function AiPage() {
 
   // Load sessions from localStorage
   useEffect(() => {
+    let loaded: ChatSession[] = [];
     try {
       const savedSessions = localStorage.getItem(CHAT_SESSIONS_KEY);
       if (savedSessions) {
-        const parsedSessions: ChatSession[] = JSON.parse(savedSessions);
-        if (parsedSessions.length > 0) {
-          setSessions(parsedSessions);
-          setActiveChatId(parsedSessions[0].id);
-        } else {
-          startNewChat();
-        }
-      } else {
-        startNewChat();
+        const parsed = JSON.parse(savedSessions);
+        if (Array.isArray(parsed)) loaded = parsed;
       }
     } catch (error) {
       console.error("Failed to load chat history from localStorage", error);
-      startNewChat();
     }
-    setIsInitialLoad(false);
-  }, []);
 
-  const startNewChat = useCallback(() => {
-    setSessions(prev => {
-      const newSession: ChatSession = {
-        id: `chat-${Date.now()}`,
-        title: `New Chat`,
-        messages: [],
-        createdAt: Date.now(),
-      };
-      // Prevent adding a new "New Chat" if one already exists and is empty
-      const firstSession = prev[0];
-      if (firstSession && firstSession.title === 'New Chat' && firstSession.messages.length === 0) {
-        setActiveChatId(firstSession.id);
-        return prev;
-      }
-      
-      const newSessions = [newSession, ...prev];
-      setActiveChatId(newSession.id);
-      return newSessions;
-    });
+    if (loaded.length === 0) {
+      loaded = [{ id: `chat-${Date.now()}`, title: NEW_CHAT_TITLE, messages: [], createdAt: Date.now() }];
+    }
+    setSessions(loaded);
+    setActiveChatId(loaded[0].id);
+    setIsInitialLoad(false);
   }, []);
 
   // Save sessions to localStorage
   useEffect(() => {
     if (!isInitialLoad) {
       try {
-        const sessionsToSave = sessions.filter(s => s.messages.length > 0 || s.title !== "New Chat");
+        const sessionsToSave = sessions.filter(s => s.messages.length > 0 || s.title !== NEW_CHAT_TITLE);
         localStorage.setItem(CHAT_SESSIONS_KEY, JSON.stringify(sessionsToSave));
       } catch (error) {
         console.error("Failed to save chat history to localStorage", error);
@@ -813,7 +778,7 @@ export default function AiPage() {
 
   return (
     <SidebarProvider>
-      <AiChat 
+      <AiChat
         activeChatId={activeChatId}
         setActiveChatId={setActiveChatId}
         sessions={sessions}

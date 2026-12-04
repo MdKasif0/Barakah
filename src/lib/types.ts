@@ -102,7 +102,6 @@ export interface SajdaMetadata {
   sura: number;
   aya: number;
   type: 'recommended' | 'obligatory';
-  ayas?: number; // Optional based on original file, correcting for TS
 }
 
 export interface Verse {

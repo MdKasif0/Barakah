@@ -152,7 +152,7 @@ export default function PrayerPage() {
   useEffect(() => {
     if (!prayerTimes) return;
 
-    const interval = setInterval(() => {
+    const tick = () => {
       const now = new Date();
       const prayer = getNextPrayer(prayerTimes, now);
       const countdown = formatDistanceToNowStrict(prayer.time);
@@ -174,8 +174,10 @@ export default function PrayerPage() {
         current = 'Isha'; // Before Fajr, it's still Isha time
       }
       setCurrentPrayer(current);
+    };
 
-    }, 1000);
+    tick(); // show values immediately instead of after the first second
+    const interval = setInterval(tick, 1000);
 
     return () => clearInterval(interval);
   }, [prayerTimes]);
@@ -328,13 +330,13 @@ export default function PrayerPage() {
                 <p className="text-sm">Now time is</p>
                 <div className="text-xl font-bold text-orange-600">{currentPrayer || <Skeleton className="h-7 w-20" />}</div>
                 {currentPrayer && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[currentPrayer], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
-                 <p className="text-xs mt-2 opacity-70">Uad time - {nextPrayerInfo?.countdown || '...'}</p>
+                 <p className="text-xs mt-2 opacity-70">Ends in {nextPrayerInfo?.countdown || '...'}</p>
             </Card>
              <Card className="bg-gradient-to-br from-orange-100 to-amber-200 text-amber-900 p-4 rounded-2xl shadow-lg relative overflow-hidden">
                 <p className="text-sm">Next prayer is</p>
                 <div className="text-xl font-bold text-orange-600">{nextPrayerInfo?.name || <Skeleton className="h-7 w-20" />}</div>
                  {nextPrayerInfo && prayerTimes ? <div className="text-3xl font-bold">{formatPrayerTime(prayerTimes[nextPrayerInfo.name], settings.timeFormat)}</div> : <Skeleton className="h-9 w-32 mt-1" />}
-                <div className="text-xs mt-2 opacity-70">Azan - {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
+                <div className="text-xs mt-2 opacity-70">Adhan in {nextPrayerInfo?.countdown || <Skeleton className="h-4 w-12 inline-block" />}</div>
             </Card>
         </div>
 

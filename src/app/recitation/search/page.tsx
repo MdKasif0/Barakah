@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { RecitationListItem } from '@/components/recitation/recitation-list-item';
 import { useDebounce } from '@/hooks/use-debounce';
 import Fuse from 'fuse.js';
+import { RECITATION_SEARCH_OPTIONS } from '@/lib/search-options';
 
 export default function SearchPage() {
   const { playTrack } = usePlaylist();
@@ -35,11 +36,7 @@ export default function SearchPage() {
 
   const fuse = useMemo(() => {
     if (allRecitations.length === 0) return null;
-    return new Fuse(allRecitations, {
-      keys: ['title', 'tags', 'description'],
-      includeScore: true,
-      threshold: 0.4,
-    });
+    return new Fuse(allRecitations, RECITATION_SEARCH_OPTIONS);
   }, [allRecitations]);
 
   const searchResults = useMemo(() => {

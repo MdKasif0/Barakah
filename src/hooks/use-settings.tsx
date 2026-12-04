@@ -85,7 +85,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           parsed.selectedFeatures = parsed.selectedFeatures.map((feature: string) => feature === 'sunnat' ? 'sunnah' : feature);
         }
         // Merge stored settings with defaults to avoid breakages on new settings
-        setSettings(prev => ({ ...defaultSettings, ...parsed, notifications: {...defaultSettings.notifications, ...parsed.notifications}, adhanAudio: {...defaultSettings.adhanAudio, ...parsed.adhanAudio} }));
+        setSettings(() => ({ ...defaultSettings, ...parsed, notifications: {...defaultSettings.notifications, ...parsed.notifications}, adhanAudio: {...defaultSettings.adhanAudio, ...parsed.adhanAudio} }));
       }
     } catch (error) {
       console.error("Failed to load settings from localStorage", error);
@@ -117,24 +117,41 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return outputArray;
   };
 
+  // Resolves to null when no service worker becomes active (e.g. in `next dev`,
+  // where the PWA worker is disabled) instead of hanging forever.
+  const getServiceWorkerRegistration = async (timeoutMs = 4000): Promise<ServiceWorkerRegistration | null> => {
+    if (!('serviceWorker' in navigator)) return null;
+    return Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>(resolve => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+  };
+
+  /**
+   * Turns on prayer reminders. Reminders are shown by the app itself, so they
+   * only need notification permission; registering a Web Push subscription
+   * with the server is attempted as well but is not required.
+   */
   const subscribeToPush = async (): Promise<boolean> => {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (!('Notification' in window)) {
         return false;
     }
 
-    if (Notification.permission === 'denied') {
+    const permission = Notification.permission === 'default'
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    if (permission !== 'granted') {
+        updateSettings({ pushNotificationsEnabled: false });
         return false;
     }
 
-    if (!VAPID_PUBLIC_KEY) {
-        console.error("VAPID public key is not set. Cannot subscribe to push notifications.");
-        return false;
-    }
+    updateSettings({ pushNotificationsEnabled: true });
 
     try {
-        const registration = await navigator.serviceWorker.ready;
-        let subscription = await registration.pushManager.getSubscription();
+        const registration = await getServiceWorkerRegistration();
+        if (!registration || !('PushManager' in window)) return true;
 
+        let subscription = await registration.pushManager.getSubscription();
         if (!subscription) {
              subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
@@ -153,27 +170,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
                 'Content-Type': 'application/json',
             },
         });
-
         if (!response.ok) {
-            console.error('Failed to save subscription to server.');
-            await subscription.unsubscribe();
-            updateSettings({ pushNotificationsEnabled: false });
-            return false;
+            console.warn('Server did not save the push subscription; on-device reminders still work.');
         }
-
-        updateSettings({ pushNotificationsEnabled: true });
-        return true;
     } catch (error) {
-        console.error('Failed to subscribe to push notifications:', error);
-        updateSettings({ pushNotificationsEnabled: false });
-        return false;
+        console.warn('Push subscription unavailable; on-device reminders still work.', error);
     }
+    return true;
   };
 
   const unsubscribeFromPush = async () => {
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      const registration = await getServiceWorkerRegistration();
+      const subscription = registration ? await registration.pushManager.getSubscription() : null;
       if (subscription) {
         await subscription.unsubscribe();
       }

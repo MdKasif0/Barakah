@@ -7,7 +7,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Button } from './ui/button';
 import { Compass, LocateFixed, MapPin, CheckCircle, Volume2, VolumeX } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -50,17 +49,27 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
     return R * c; // Distance in km
 }
 
-type Location = {
-    latitude: number;
-    longitude: number;
-    city: string;
-};
+type OrientationEventWithCompass = DeviceOrientationEvent & { webkitCompassHeading?: number };
+type OrientationPermissionApi = { requestPermission?: () => Promise<'granted' | 'denied'> };
+
+// Android Chrome exposes true-north headings on `deviceorientationabsolute`;
+// iOS Safari only fires `deviceorientation` (with webkitCompassHeading).
+function getOrientationEventName(): 'deviceorientationabsolute' | 'deviceorientation' {
+  return typeof window !== 'undefined' && 'ondeviceorientationabsolute' in window
+    ? 'deviceorientationabsolute'
+    : 'deviceorientation';
+}
+
+function needsOrientationPermission(): boolean {
+  return typeof DeviceOrientationEvent !== 'undefined' &&
+    typeof (DeviceOrientationEvent as unknown as OrientationPermissionApi).requestPermission === 'function';
+}
 
 
 export default function QiblaCompass() {
   const [qiblaDirection, setQiblaDirection] = useState<number>(0);
   const [distance, setDistance] = useState<number>(0);
-  const [heading, setHeading] = useState<number | null>(0);
+  const [heading, setHeading] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { settings, updateSettings, isLoaded } = useSettings();
   const { toast } = useToast();
@@ -125,30 +134,46 @@ export default function QiblaCompass() {
 
   }, [heading, qiblaDirection, settings.qiblaSound]);
 
-  const handleOrientation = (event: DeviceOrientationEvent) => {
-    // webkitCompassHeading is for iOS
-    const compassHeading = (event as any).webkitCompassHeading || (event.alpha === null ? null : (360 - event.alpha));
-    
+  const sensorWarningShown = useRef(false);
+
+  const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
+    const { webkitCompassHeading } = event as OrientationEventWithCompass;
+    let compassHeading: number | null = null;
+    if (typeof webkitCompassHeading === 'number') {
+      compassHeading = webkitCompassHeading; // iOS: already degrees clockwise from north
+    } else if (event.alpha !== null && (event.absolute || event.type === 'deviceorientationabsolute')) {
+      compassHeading = (360 - event.alpha) % 360;
+    }
+
     if (compassHeading !== null) {
       setHeading(compassHeading);
-      if(error) setError(null);
-    } else if (!error) {
-        setError("Your device isn't providing compass information. The Qibla direction is shown relative to North.");
-        toast({
-            title: "Limited Sensor Information",
-            description: "Showing static direction. Your device doesn't have a compass or it is not enabled.",
-            duration: 5000,
-        })
+      setError(null);
+    } else if (!sensorWarningShown.current) {
+      sensorWarningShown.current = true;
+      setError("Your device isn't providing compass information. The Qibla direction is shown relative to North.");
+      toast({
+        title: "Limited Sensor Information",
+        description: "Showing static direction. Your device doesn't have a compass or it is not enabled.",
+        duration: 5000,
+      });
     }
-  };
+  }, [toast]);
 
+  const startListening = useCallback(() => {
+    const eventName = getOrientationEventName();
+    window.removeEventListener(eventName, handleOrientation as EventListener, true);
+    window.addEventListener(eventName, handleOrientation as EventListener, true);
+    setIsPermissionGranted(true);
+  }, [handleOrientation]);
+
+  // iOS requires this to run from a user gesture (the "Allow" button).
   const requestPermissions = async () => {
-    if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+    const api = DeviceOrientationEvent as unknown as OrientationPermissionApi;
+    if (api.requestPermission) {
       try {
-        const permissionState = await (DeviceOrientationEvent as any).requestPermission();
+        const permissionState = await api.requestPermission();
         if (permissionState === 'granted') {
-          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-          setIsPermissionGranted(true);
+          startListening();
         } else {
           setError("Permission for device orientation was denied.");
           setIsPermissionGranted(false);
@@ -159,26 +184,28 @@ export default function QiblaCompass() {
           setIsPermissionGranted(false);
       }
     } else {
-      // For non-iOS 13+ devices, or for Android
-      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-      // We can't be certain permission is granted, but we attempt to listen
-      setIsPermissionGranted(true);
+      startListening();
     }
   };
 
   useEffect(() => {
-    requestPermissions();
+    // Browsers without a permission prompt can start straight away; iOS
+    // waits for the user to tap "Allow Sensor Access".
+    if (!needsOrientationPermission()) {
+      startListening();
+    }
+    const eventName = getOrientationEventName();
     return () => {
-      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.removeEventListener(eventName, handleOrientation as EventListener, true);
     };
-  }, []);
+  }, [startListening, handleOrientation]);
 
   const handleManualLocationSubmit = async () => {
     const lat = parseFloat(manualLocation.lat);
     const lon = parseFloat(manualLocation.lon);
 
-    if (isNaN(lat) || isNaN(lon)) {
-      toast({ variant: "destructive", title: "Invalid Coordinates" });
+    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      toast({ variant: "destructive", title: "Invalid Coordinates", description: "Latitude must be between -90 and 90, longitude between -180 and 180." });
       return;
     }
 
@@ -239,7 +266,7 @@ export default function QiblaCompass() {
     )
   }
 
-  if (isPermissionGranted === null) {
+  if (isPermissionGranted !== true) {
     return (
         <div className="flex flex-col items-center justify-center text-center gap-4 p-4 pb-24 min-h-[70vh]">
             <Compass className="h-16 w-16 text-primary" />
@@ -247,6 +274,7 @@ export default function QiblaCompass() {
             <p className="text-muted-foreground max-w-xs">
                 To provide an accurate, live compass, we need access to your device's motion and orientation sensors.
             </p>
+            {error && <p className="text-sm text-destructive max-w-xs">{error}</p>}
             <Button onClick={requestPermissions}>Allow Sensor Access</Button>
             <Alert className="mt-4">
                 <Compass className="h-4 w-4" />
@@ -281,14 +309,13 @@ export default function QiblaCompass() {
         <div className="relative w-72 h-72 md:w-80 md:h-80">
             {/* The static marker at the top */}
             <div 
-                className='absolute -top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-10'
+                className='absolute inset-0 z-10 pointer-events-none'
                 style={{
-                    transform: `translateX(-50%) rotate(${qiblaDirection - (heading ?? 0)}deg)`,
-                    transformOrigin: '50% 160px', // Center of compass
+                    transform: `rotate(${qiblaDirection - (heading ?? 0)}deg)`,
                     transition: 'transform 0.2s linear'
                 }}
             >
-                <div className='w-8 h-8 rounded-full bg-white dark:bg-zinc-800 border-2 border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-lg'>
+                <div className='absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 border-2 border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-lg'>
                      <Image src="/kaaba-logo.png" alt="Kaaba" width={20} height={20} />
                 </div>
             </div>
@@ -296,7 +323,7 @@ export default function QiblaCompass() {
             {/* The rotating compass dial */}
             <div 
                 className='w-full h-full transition-transform duration-200 ease-linear'
-                style={{ transform: `rotate(${-heading}deg)`}}
+                style={{ transform: `rotate(${-(heading ?? 0)}deg)`}}
             >
                 <div className="relative w-full h-full border-[3px] border-orange-200 dark:border-orange-800/50 rounded-full">
                     {/* Cardinal and intercardinal markers */}

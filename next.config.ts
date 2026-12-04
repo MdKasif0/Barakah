@@ -3,7 +3,9 @@ import type {NextConfig} from 'next';
 
 const withPWA = require('next-pwa')({
   dest: 'public',
-  register: true,
+  // Registered by src/components/service-worker-register.tsx: next-pwa's
+  // auto-register only targets the Pages Router entry, not the App Router.
+  register: false,
   skipWaiting: true,
   clientsClaim: true,
   cleanupOutdatedCaches: true,
@@ -11,9 +13,6 @@ const withPWA = require('next-pwa')({
   fallbacks: {
     document: '/offline',
     image: '/offline-background.png',
-    font: '/fonts/Poppins-Regular.ttf',
-    audio: '',
-    video: '',
   },
   runtimeCaching: [
     {
@@ -102,13 +101,6 @@ const withPWA = require('next-pwa')({
 });
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
     remotePatterns: [
       {

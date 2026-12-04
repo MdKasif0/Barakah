@@ -1,7 +1,7 @@
 
 import Fuse from 'fuse.js';
 import type { RecitationItem, RecitationData } from '@/lib/types';
-import { loadRecitationData } from '@/lib/recitation-loader';
+import { RECITATION_SEARCH_OPTIONS } from '@/lib/search-options';
 
 // Since we can't use fs in the test environment, we'll mock the fetch calls
 // that loadRecitationData now relies on.
@@ -59,11 +59,7 @@ const mockRecitationData: RecitationData = {
 };
 
 // Mock Fuse.js setup
-const fuse = new Fuse(allMockItems, {
-  keys: ['title', 'description', 'tags'],
-  includeScore: true,
-  threshold: 0.3,
-});
+const fuse = new Fuse(allMockItems, RECITATION_SEARCH_OPTIONS);
 
 
 describe('Recitation Feature', () => {
@@ -105,6 +101,7 @@ describe('Recitation Feature', () => {
     });
 
     it('should handle fetch errors gracefully', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
       mockFetch.mockRejectedValue(new Error('Network error'));
       
       jest.resetModules();

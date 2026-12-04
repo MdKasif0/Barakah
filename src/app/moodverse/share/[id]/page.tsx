@@ -61,7 +61,7 @@ const ShareImagePreview = React.forwardRef<HTMLDivElement, { verse: MoodVerse; g
                     <div className="flex items-center gap-4">
                         <p className="text-3xl font-bold" style={{ fontFamily: 'Poppins, sans-serif' }}>Barakah</p>
                         <div className="relative w-[80px] h-[80px]">
-                          <Image src="/barakah-logo.png" alt="Barakah App Logo" layout="fill" className="rounded-full" />
+                          <Image src="/barakah-logo.png" alt="Barakah App Logo" fill sizes="64px" className="rounded-full" />
                         </div>
                     </div>
                 </div>

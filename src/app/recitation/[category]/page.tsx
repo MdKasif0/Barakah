@@ -13,33 +13,52 @@ export default function RecitationCategoryPage() {
   const category = params.category as string;
   const [items, setItems] = useState<RecitationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMissing, setIsMissing] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchData() {
       setIsLoading(true);
+      setIsMissing(false);
       try {
         const data = await loadRecitationData();
+        if (cancelled) return;
+
+        if (category.toLowerCase() === 'trending') {
+          // No popularity data yet: show the most recently added items.
+          const latest = Object.values(data)
+            .flat()
+            .sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
+            .slice(0, 20);
+          setItems(latest);
+          return;
+        }
+
         const categoryKey = Object.keys(data).find(k => k.toLowerCase() === category.toLowerCase());
-        
         if (!categoryKey || !data[categoryKey]) {
-          notFound();
+          setIsMissing(true);
           return;
         }
         setItems(data[categoryKey]);
       } catch (error) {
         console.error(`Failed to load data for category ${category}:`, error);
-        notFound();
+        if (!cancelled) setIsMissing(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
     fetchData();
+    return () => { cancelled = true; };
   }, [category]);
 
   const title = useMemo(() => {
     if (!category) return "Recitations";
     return category.charAt(0).toUpperCase() + category.slice(1);
   }, [category]);
+
+  if (isMissing) {
+    notFound();
+  }
 
   if (isLoading) {
     return (

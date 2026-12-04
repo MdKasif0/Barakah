@@ -4,7 +4,7 @@
 import { useState, useEffect, Suspense, useRef } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft, ChevronDown, Settings, Play, Check, Bookmark, Copy, Share2 } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Settings, Check, Bookmark, Copy, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { suraMetadata } from '@/lib/quran-metadata';
@@ -22,6 +22,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { QURAN_PROGRESS_KEY } from '@/lib/constants';
 
 // Helper to convert numbers to Arabic numerals
 const toArabicNumber = (n: number) => {
@@ -92,7 +93,6 @@ Translation: ${verse.englishText}
        <div className="flex justify-between items-center mt-4 border-t border-border/50 pt-4">
             <Badge variant="outline">{surahNumber}:{verse.numberInSurah}</Badge>
             <div className="flex items-center gap-2 text-muted-foreground">
-                <Button variant="ghost" size="icon"><Play className="h-5 w-5" /></Button>
                 <Button variant="ghost" size="icon" onClick={onToggleBookmark}>
                     <Bookmark className={cn("h-5 w-5", isBookmarked && 'fill-primary text-primary')} />
                 </Button>
@@ -111,6 +111,7 @@ function SurahPageContent() {
   const [surah, setSurah] = useState<FullSurah | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -122,10 +123,19 @@ function SurahPageContent() {
     async function loadSurah() {
       try {
         setIsLoading(true);
+        setLoadError(false);
         const surahData = await getSurah(suraNumber);
         setSurah(surahData);
+        if (surahData) {
+          try {
+            localStorage.setItem(QURAN_PROGRESS_KEY, JSON.stringify({ sura: suraNumber, timestamp: Date.now() }));
+          } catch {
+            // Storage unavailable (private mode / quota); progress just isn't saved.
+          }
+        }
       } catch (error) {
         console.error("Failed to load surah:", error);
+        setLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -179,6 +189,16 @@ function SurahPageContent() {
                     </div>
                 ))}
             </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto p-4 min-h-[60vh] flex flex-col items-center justify-center text-center gap-4">
+        <p className="text-lg font-semibold">Could not load this surah.</p>
+        <p className="text-muted-foreground max-w-sm">Check your internet connection. Surahs you have opened before are available offline.</p>
+        <Button asChild variant="outline"><Link href="/quran">Back to Quran</Link></Button>
       </div>
     );
   }

@@ -41,6 +41,7 @@ export default function FavoritesPage() {
     return new Fuse(favoriteItems, {
       keys: ['title', 'tags'],
       threshold: 0.4,
+      ignoreLocation: true,
     });
   }, [favoriteItems]);
 
